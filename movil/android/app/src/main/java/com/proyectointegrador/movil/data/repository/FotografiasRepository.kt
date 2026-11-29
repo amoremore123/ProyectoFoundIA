@@ -23,7 +23,8 @@ class FotografiasLocales(context:Context):FotografiasRepository {
   val origen=Uri.parse(uri)
   if(origen.scheme!="content")throw ErrorDatos("Selecciona una imagen de tu galería.")
   val limites=BitmapFactory.Options().apply {inJustDecodeBounds=true}
-  resolver.openInputStream(origen)?.use {BitmapFactory.decodeStream(it,null,limites)}?:throw ErrorDatos("No se pudo abrir la fotografía.")
+  // Con inJustDecodeBounds, decodeStream devuelve siempre null: solo importa que el archivo se pueda abrir y leer sus medidas.
+  resolver.openInputStream(origen)?.use {BitmapFactory.decodeStream(it,null,limites);true}?:throw ErrorDatos("No se pudo abrir la fotografía.")
   if(limites.outMimeType !in listOf("image/jpeg","image/png")||limites.outWidth<1||limites.outHeight<1)throw ErrorDatos("Usa una fotografía JPEG o PNG.")
   val (ancho,alto)=com.proyectointegrador.movil.domain.ladoReducido(limites.outWidth,limites.outHeight)
   var muestreo=1
