@@ -106,14 +106,27 @@ test.describe('Sprint 4: avisos, canales, reportes del chat y versiones', () => 
     expect(texto).not.toContain(reporta.nombre);
   });
 
-  test('H70: el panel muestra las versiones restaurables y cómo ensayarlas, sin restaurar desde la web', async ({ browser }) => {
+  test('H70: el botón «Restaurar la versión …» pide la doble confirmación y se puede cancelar (sin restaurar)', async ({ browser }) => {
     const { contexto, panel } = await entrarAlPanel(browser);
     await panel.getByRole('link', { name: 'Respaldos' }).click();
     const seccion = panel.getByRole('region', { name: 'Versiones a las que se puede volver' });
     await expect(seccion.getByRole('table')).toBeVisible();
     await seccion.getByRole('button', { name: /Ver cómo restaurar la versión/ }).first().click();
     await expect(panel.getByRole('region', { name: /Cómo restaurar la versión/ })).toContainText('restaurar_version.sh');
-    await expect(panel.getByRole('button', { name: /^Restaurar$/ })).toHaveCount(0);
+
+    const abrir = seccion.getByRole('button', { name: /^Restaurar la versión / }).first();
+    const version = (await abrir.getAttribute('aria-label')).replace('Restaurar la versión ', '');
+    await abrir.click();
+    const formulario = panel.getByRole('form', { name: `Restaurar la versión ${version}` });
+    const enviar = formulario.getByRole('button', { name: 'Restaurar', exact: true });
+    await expect(enviar).toBeDisabled();
+    await formulario.getByLabel('Escribe la versión para confirmar').fill(version);
+    await expect(enviar).toBeDisabled();
+    await formulario.getByLabel('Escribe RESTAURAR').fill('RESTAURAR');
+    await expect(enviar).toBeEnabled();
+    // No se envía: restaurar reemplazaría la base. Se cancela y el formulario desaparece.
+    await formulario.getByRole('button', { name: 'Cancelar' }).click();
+    await expect(formulario).toHaveCount(0);
     await contexto.close();
   });
 });
