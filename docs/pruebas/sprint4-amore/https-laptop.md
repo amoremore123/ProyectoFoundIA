@@ -35,14 +35,17 @@ integrado de la herramienta rechaza el certificado propio) y **no se probó desd
   leen bien. No es un error de la web ni de la app.
 - **API de Django** `https://192.168.1.10:8446/api/admin/respaldos/` desde el celular (4:22 p. m.): responde «401 No autorizado»,
   que es lo correcto sin sesión. Captura `https-celular-django-8446.png` (la página salió traducida por el navegador).
+- **Panel de administración** `https://192.168.1.10:8444` desde el celular (4:27 p. m.): carga la pantalla de inicio de sesión de
+  administradores. Captura `https-celular-panel-8444.png`. Solo se abrió la pantalla de inicio de sesión; **no se entró** al panel
+  desde el celular.
 
 ## Sin probar
 
-- El **panel** (`:8444`) desde otro dispositivo: solo se informó la web de usuarios (ver arriba).
+- Iniciar sesión y usar el **panel** desde otro dispositivo: solo se vio su pantalla de inicio de sesión.
 - Que la **cámara en vivo** de la web pida permiso por HTTPS.
 - El **límite de visitas de H67** por HTTPS: lo probó Leonel el 28/11 (ver `docs/integracion/https-local.md`); aquí no se repitió.
 - La app Android por HTTPS **en un teléfono físico**: en emulador sí se probó (inicio de sesión, Firebase y WebView, ver `emulador-6-3.md`), instalando antes el certificado de la laptop.
-- De las 4 capturas que pide el PDF «Cierre final» (6.1) están la web (`:8443`), la API de Spring (`:8445`) y la de Django (`:8446`) desde el celular; **falta la del panel (`:8444`)**.
+- **Las 4 capturas del PDF «Cierre final» (6.1) ya están** (`:8443`, `:8444`, `:8445` y `:8446`), tomadas desde un celular en el mismo Wi-Fi.
 
 ## Riesgo observado
 
