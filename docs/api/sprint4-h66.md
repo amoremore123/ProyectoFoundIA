@@ -145,5 +145,4 @@ CREATE TABLE IF NOT EXISTS promociones_campana (
 
 - FoundIA no publica en ninguna red ni guarda claves de redes: solo prepara el texto y registra lo publicado,
   como pide el Sprint 4.
-- **Falta en la web (Yajaira):** preparar el texto con el botón «Copiar», el formulario para registrar la
-  publicación y la lista (ver «Lo que necesita la web»).
+- **Panel (web):** hecho el 23/11/2026 por Yajaira (commit `693f13c`); la prueba de punta a punta de C2 (`docs/pruebas/c2-playwright.md`) lo recorre.

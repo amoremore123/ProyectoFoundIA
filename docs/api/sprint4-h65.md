@@ -67,6 +67,11 @@ La restricción única protege también el caso de dos reintentos que llegan a l
 
 ## Lo que necesita Android (Amore)
 
+**Estado al 28/11/2026: hecho.** Amore agregó la clave en la cola del chat (commit `fb2e8fc`, Room 3 → 4) y
+luego la cola de publicaciones sin foto (commit `b945493`, Room 5). Probado en emulador contra la API real:
+se apagó la API, se escribió, y al volver el mensaje llegó una sola vez (`docs/integracion/entrega-amore-sprint4.md`).
+Lo que sigue es lo que se le pidió el 22/11.
+
 Revisado contra `origin/mobile/android` (8ed7330, 21/11/2026): la cola solo guarda texto y la base Room está
 en la versión 3.
 
@@ -103,5 +108,5 @@ en la versión 3.
 - Por la API real: un mensaje enviado dos veces con la misma clave respondió `201` y `200` con el mismo `id`
   y quedó guardado **una vez**; una publicación igual (`201`, `200`, una sola fila); sin clave, `201` como
   antes; clave inválida, `400`.
-- **Falta en Android (Amore):** hoy la cola de salida no envía `Idempotency-Key` (ver «Lo que necesita
-  Android»). Hasta entonces el servidor ya está listo, pero un reintento de la app todavía puede duplicar.
+- **Android:** hecho el 24/11/2026 por Amore (commits `fb2e8fc` y `b945493`): la cola envía
+  `Idempotency-Key` y un reintento ya no duplica (probado en emulador con la API real).

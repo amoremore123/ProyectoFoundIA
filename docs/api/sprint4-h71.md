@@ -140,5 +140,5 @@ CREATE TABLE IF NOT EXISTS avisos_destacados (
 | `DELETE` | `405` |
 | Vencer (fecha de fin = ayer en la base) | Desaparece de la API pública sin reiniciar nada; el panel lo muestra `VENCIDO` |
 
-- **Falta en la web (Yajaira) y en Android (Amore):** el panel de avisos destacados y mostrarlos arriba en la web
-  y en la app (ver «Lo que necesitan la web y Android»).
+- **Panel y web:** hechos el 23/11/2026 por Yajaira (commits `2e0bc9d` y `ff84947`); la prueba de punta a punta de C2 (`docs/pruebas/c2-playwright.md`) lo recorre.
+- **Android:** hecho el 24/11/2026 por Amore (commit `fb2e8fc`), probado en emulador.

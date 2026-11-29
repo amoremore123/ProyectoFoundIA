@@ -160,6 +160,4 @@ configurar Spring para leer la dirección real (`server.forward-headers-strategy
 | Límite | La 31.ª visita del minuto desde el mismo equipo respondió `429` |
 | Instalación nueva | `script.sql`, `seed.sql` y la migración sobre esa base, sin errores |
 
-- **Falta en la web (Yajaira):** guardar el origen y enviar la visita al abrir un enlace de campaña, mandar
-  `origen` en el registro y el tablero en el panel (ver «Lo que necesita la web»). Sin eso, la API funciona pero
-  nadie la llama.
+- **Web y panel:** hechos el 23/11/2026 por Yajaira (commits `693f13c` y `0c70b33`); la prueba de punta a punta de C2 (`docs/pruebas/c2-playwright.md`) lo recorre.

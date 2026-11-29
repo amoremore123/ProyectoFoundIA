@@ -217,7 +217,10 @@ CREATE TABLE IF NOT EXISTS restauraciones (
 
 - Encontrado y corregido durante la prueba: la imagen de respaldo no trae `diff`, y la primera versión del
   script daba siempre «esquema distinto». Ahora compara con `sort` y `comm`, que sí están en la imagen.
-- **Falta en la web (Yajaira):** mostrar las versiones, el comando y el historial (ver «Lo que necesita la web»).
+- **Panel (web):** las versiones, el comando y el historial, hechos el 23/11/2026 por Yajaira (commit
+  `2e0bc9d`). El botón para pedir la restauración (sección siguiente) lo hizo Amore el 27/11/2026 (commit
+  `ba4c869`). **Falta:** pedir una restauración real con ese botón y comprobar que el servicio de respaldo la
+  aplica; y actualizar las pruebas de la web que todavía dicen que el panel no restaura.
 
 ## Restaurar desde el panel (23/11/2026)
 

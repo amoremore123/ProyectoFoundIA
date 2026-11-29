@@ -164,5 +164,4 @@ ALTER TABLE notificaciones ADD COLUMN envio_masivo_id BIGINT NULL;  -- FK envios
 | Instalación nueva | `script.sql`, `seed.sql` y la migración sobre esa base, sin errores |
 
 - No cambió código de Spring: los avisos masivos son filas normales de `notificaciones` que Spring ya lee.
-- **Falta en la web (Yajaira):** el formulario con vista previa y confirmación y el historial (ver «Lo que
-  necesita la web»). Android no necesita cambios.
+- **Panel (web):** hecho el 23/11/2026 por Yajaira (commit `693f13c`); la prueba de punta a punta de C2 (`docs/pruebas/c2-playwright.md`) lo recorre. Android no necesita cambios.

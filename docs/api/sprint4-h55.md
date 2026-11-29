@@ -59,7 +59,10 @@ Correcciones hechas al integrar:
 
 Suite de Spring después de integrar: **518 pruebas, 0 fallos**.
 
-### Pendiente de decisión del equipo: privacidad de las fotos del chat (H62)
+### Privacidad de las fotos del chat (H62): resuelto el 23/11/2026
+
+Se decidió servirlas solo con sesión; el cambio está en «Cambio del 23/11/2026» más abajo. Lo que sigue es
+cómo estaba antes.
 
 Las fotos del chat se guardan en la carpeta pública `/uploads/`, como las de las publicaciones. El nombre
 es aleatorio e imposible de adivinar, pero **quien tenga la dirección puede abrir la foto sin sesión**
@@ -115,5 +118,7 @@ perfil (H64).
 | Panel (Django), reportes de mensajes | `imagenUrl`: `/api/conversaciones/1/mensajes/3/foto` |
 | Reiniciar la API | No vuelve a mover nada (2 arranques, 1 sola vez) |
 
-- **Falta en la web (Yajaira) y en Android (Amore):** pedir la foto del chat con el token de la sesión, como la
-  foto de perfil, en lugar de cargarla como imagen pública.
+- **Android:** hecho el 24/11/2026 (commit `fb2e8fc`, rama `mobile/android`); la foto se pide con la sesión.
+- **Web y panel:** hecho el 27/11/2026 por Amore (commit `0eafacb`, rama `frontend/web`). Probado contra QA:
+  sin sesión `401`, quien conversa `200`, alguien ajeno `404`, y la web la carga con la sesión
+  (`docs/pruebas/sprint4-integracion/integracion-27-11.md`).

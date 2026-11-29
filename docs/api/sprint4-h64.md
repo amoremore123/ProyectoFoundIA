@@ -145,5 +145,8 @@ y `otro.tieneFoto`.
 | Archivo por la ruta pública `/uploads/perfiles/...` | Sigue `401` |
 
 - El caso de la biblioteca se probó con las pruebas automáticas, no en QA.
-- **Falta en la web (Yajaira) y en Android (Amore):** mostrar la foto de la otra persona en el chat cuando
-  `otro.tieneFoto` es `true` (pedirla con la sesión; no es una ruta pública).
+- **Web:** hecho el 23/11/2026 por Yajaira (commit `0c70b33`): la pide con la sesión cuando
+  `otro.tieneFoto` es `true`, y la prueba de punta a punta de C2 lo comprueba.
+- **Android:** hecho el 24/11/2026 por Amore (commit `fb2e8fc`): avatar en la lista y en el chat, probado en
+  emulador con la API real.
+- **Sigue pendiente la decisión 5 del reparto** (si la foto se muestra también en las publicaciones).

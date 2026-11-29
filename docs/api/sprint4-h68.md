@@ -159,5 +159,5 @@ en un commit aparte (`dc7f247`): ahora responde `405` con `Allow`, y un tipo de 
 
 - El push real sigue sin probarse en QA (no tiene la cuenta de Firebase); la regla «solo correo no manda push» la
   cubren las pruebas con Firebase simulado, sobre el mismo despachador de H57.
-- **Falta en la web (Yajaira) y en Android (Amore):** el selector de canal junto a cada tipo de aviso (ver «Lo que
-  necesitan la web y Android»).
+- **Web:** hecha el 23/11/2026 por Yajaira (commits `ff84947` y `0c70b33`); la prueba de punta a punta de C2 (`docs/pruebas/c2-playwright.md`) lo recorre.
+- **Android:** hecho el 24/11/2026 por Amore (commit `fb2e8fc`), probado en emulador con la API real.

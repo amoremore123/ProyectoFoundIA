@@ -153,7 +153,10 @@ el estado muestra `ATENDIDA` o `RECHAZADA` (con el motivo).
 | `reaplicar_eliminaciones` | «Cuentas anonimizadas de nuevo: 1»; sus fotos se anotaron y Spring las borró otra vez. Ejecutarlo de nuevo: 0 |
 | Instalación nueva | `script.sql`, `seed.sql` y la migración sobre esa base, sin errores |
 
-- **Falta en la web (Yajaira):** la pantalla del panel (lista con fecha límite, vista previa, atender con la
-  confirmación del correo y rechazar con motivo). Android no necesita cambios.
+- **Panel (web):** hecho el 27/11/2026 por Amore (commit `964f236`, rama `frontend/web`): lista con fecha
+  límite, vista previa, atender con la confirmación del correo y rechazar con motivo. Probado contra QA con
+  una cuenta vacía (`docs/pruebas/sprint4-integracion/integracion-27-11.md`). **Falta:** atender una cuenta
+  con publicaciones, fotos y chat desde esa pantalla. Android no necesita cambios.
+- **Pendiente de confirmar con el docente:** el plazo de atención (ver «Reglas»).
 - Al actualizar: aplicar la migración, reconstruir `api` y `admin-api` (el panel necesita `MAIL_HOST` para el
   correo; ya está en `docker-compose.yml`).
