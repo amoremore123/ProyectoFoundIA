@@ -39,3 +39,24 @@ M1, M3 y M4 no se repitieron hoy: su evidencia en emulador es del 24 al 27/11 (v
 - M6 con una clave de IA real (el QA no la tiene).
 - M5 desde la pantalla de una segunda cuenta.
 - H51 (TalkBack), M1, M3 y M4 hoy (su evidencia es anterior).
+
+## M4: la ubicación mostraba otro lugar (corregido, 29/11/2026)
+
+Amore informó que «Usar mi ubicación» no detectaba dónde estaba y mostraba otros lugares.
+
+**Causa probable (en el código):** `UbicacionActual.obtener` pedía una posición nueva al GPS y, si no llegaba en 8 segundos
+(por ejemplo bajo techo), usaba **de inmediato la última posición guardada del GPS, sin mirar de cuándo era**, y ni siquiera
+probaba la ubicación por red o Wi-Fi, que es la que sí funciona adentro. Una posición guardada de hace horas suele ser de otro
+lugar.
+
+**Corrección:** ahora se pide una posición nueva a todos los proveedores a la vez y se elige la de menor margen de error; solo si
+no llega ninguna se usa la última guardada, y **únicamente si es de hace menos de 2 minutos**. Si no, la app avisa que no hay
+señal en vez de mostrar un lugar equivocado. La regla es `elegirPosicion` (`ElegirPosicionTest`, 7 pruebas).
+
+**Lo que se probó:** en el emulador, con el GPS en Lima y luego en Arequipa, la app mostró «X24V+J32, Lima» y después «C. Socabaya,
+Arequipa» (`gps-1-lima.png`, `gps-2-arequipa.png`). El caso real que falla (sin GPS y con una posición guardada vieja) se cubre
+con las pruebas unitarias; **no se reprodujo en un teléfono físico** y **no se confirmó que esta fuera la causa en el dispositivo de
+Amore** (no se sabe en qué dispositivo lo vio).
+
+**Nota del emulador:** el emulador tarda unos segundos en actualizar su GPS simulado (al mover el punto y pulsar enseguida, el
+sistema aún devolvía el anterior), y un emulador nuevo empieza en California, no donde está la persona.
