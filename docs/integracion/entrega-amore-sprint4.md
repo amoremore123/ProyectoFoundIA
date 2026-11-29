@@ -12,7 +12,7 @@ se ejecutó el 24/11 en un **moto g(20) prestado por una compañera** (Amore sol
 | M1 | Teclado sin hueco, «En custodia» en un solo lugar, categorías ordenadas | Probado en emulador |
 | M3 | Búsqueda avanzada (ubicación, fechas, radio, chips de filtros) | Probado en emulador contra la API real |
 | M4 | Ubicación con GPS, lugares del campus y mapa con el punto de la publicación: **OpenStreetMap** (gratis, sin clave) y Google Maps solo si el equipo configura una clave (la clave va fuera de Git) | GPS y mapa de OpenStreetMap probados en emulador; Google Maps no probado (Google Cloud pide facturación y no se usó) |
-| M5 | Editar y eliminar mis publicaciones | Probado en emulador el 29/11 (editar, cancelar y confirmar la eliminación) y en la API real (`403` a otra persona). Molestia: la lista no se refresca sola tras editar. Ver `emulador-6-3.md` |
+| M5 | Editar y eliminar mis publicaciones | Probado en emulador el 29/11 (editar, cancelar y confirmar la eliminación) y en la API real (`403` a otra persona). La lista se actualiza sola tras editar (corregido el 29/11). Ver `emulador-6-3.md` |
 | M6 | Búsqueda por foto | Probado en emulador el 29/11: aviso de privacidad y mensaje claro cuando el servidor no tiene IA. **Se corrigió un error que la hacía fallar siempre.** El resultado real de la búsqueda **no se probó** (el QA no tiene clave de IA) |
 | H73 | WebView restringido a nuestro servidor (JavaScript solo del dominio propio, sin acceso a archivos) | Probado en emulador el 29/11 por HTTPS: la política de privacidad abre dentro de la app y el enlace de Tecsup abre Chrome |
 | H55 a H63 | Chat: lista, envío, fotos, bloquear, reportar, solo lectura y chat con la biblioteca | Probado en emulador con el backend real |
@@ -26,7 +26,7 @@ se ejecutó el 24/11 en un **moto g(20) prestado por una compañera** (Amore sol
 
 ## Pruebas
 
-- Unitarias: **163 de 163** (corrida del 29/11; el CI corría 159 antes de las 4 pruebas nuevas de `RutaSesionTest`). `ExperienciaTest` fallaba de forma intermitente en CI (26/11) por errores de corrutinas de otras pruebas; se pasó a `runBlocking`. No se pudo leer el CI desde aquí (no hay `gh`), así que falta confirmarlo en GitHub.
+- Unitarias: **165 de 165** (corrida del 29/11; el CI corría 159 antes de `RutaSesionTest` y `RefrescarAlVolverTest`). `ExperienciaTest` fallaba de forma intermitente en CI (26/11) por errores de corrutinas de otras pruebas; se pasó a `runBlocking`. No se pudo leer el CI desde aquí (no hay `gh`), así que falta confirmarlo en GitHub.
 - Instrumentadas en el emulador: **15 ejecutadas, 0 fallas, 2 omitidas** (necesitan un servidor propio). Incluyen las migraciones
   de Room 1→2→3→4→5 (la 5 es la cola de publicaciones) y la prueba con el proyecto real de Firebase (token de push).
 - Chat contra MySQL real: 24 casos de API sin fallas. Backend integrado de Leonel: 13 de 13 casos de API.

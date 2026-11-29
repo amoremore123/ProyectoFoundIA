@@ -6,7 +6,7 @@ M1, M3 y M4 no se repitieron hoy: su evidencia en emulador es del 24 al 27/11 (v
 
 | Historia | Caso | Esperado | Obtenido | Estado |
 | --- | --- | --- | --- | --- |
-| M5 | Editar una publicación propia | Los cambios se guardan | El servidor guardó el nombre nuevo. **La lista de la app siguió mostrando el nombre viejo hasta pulsar «Actualizar publicaciones»** (`m5-4-lista-actualizada.png`) | Probado; con una molestia de interfaz |
+| M5 | Editar una publicación propia | Los cambios se guardan | El servidor guardó el nombre nuevo. **La primera vez la lista siguió mostrando el nombre viejo hasta pulsar «Actualizar publicaciones»**. Se corrigió: ahora se actualiza sola al volver (`m5-7-refresco-automatico.png`) | Probado y corregido |
 | M5 | Eliminar con «Cancelar» | No se borra | Sigue en la lista | Probado |
 | M5 | Eliminar con «Confirmar» | Pide confirmación y la publicación deja de aparecer | Muestra «Publicación eliminada. Se conserva en tu historial.»; en la base queda `ELIMINADO` y el servidor responde 404 al pedirla (`m5-5` y `m5-6`) | Probado |
 | M5 | Una persona ajena no puede editar ni eliminar | 403 | 403 en la API (27/11, `m5-m6-api-real.md`); no se probó desde la pantalla de otra cuenta | Probado en la API |
@@ -21,7 +21,8 @@ M1, M3 y M4 no se repitieron hoy: su evidencia en emulador es del 24 al 27/11 (v
    `inJustDecodeBounds` devuelve siempre `null` y el código lo tomaba como un error. Se corrigió en `FotografiasRepository.kt`
    y se agregó `FotoBusquedaTest` (instrumentada, 2 pruebas: JPEG y PNG), que pasa en el emulador. No se comprobó que la
    prueba falle sin el arreglo; el antes y el después se vio en la pantalla.
-2. **H72: la app no mandaba la sesión a `/api/auth/firebase-token`** (ver `push-firebase.md`).
+2. **M5: la lista de «Mis publicaciones» no se actualizaba al volver de editar.** La pantalla se recrea al volver, así que la decisión de recargar se movió al ViewModel (`refrescarAlVolver`, con `RefrescarAlVolverTest`, 2 pruebas). Verificado en el emulador.
+3. **H72: la app no mandaba la sesión a `/api/auth/firebase-token`** (ver `push-firebase.md`).
 
 ## Lo que esta prueba mostró del HTTPS de la presentación
 
@@ -36,5 +37,5 @@ M1, M3 y M4 no se repitieron hoy: su evidencia en emulador es del 24 al 27/11 (v
 
 - Ningún teléfono físico.
 - M6 con una clave de IA real (el QA no la tiene).
-- M5 desde la pantalla de una segunda cuenta; que la lista se refresque sola tras editar.
+- M5 desde la pantalla de una segunda cuenta.
 - H51 (TalkBack), M1, M3 y M4 hoy (su evidencia es anterior).
