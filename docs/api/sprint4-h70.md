@@ -219,8 +219,8 @@ CREATE TABLE IF NOT EXISTS restauraciones (
   script daba siempre «esquema distinto». Ahora compara con `sort` y `comm`, que sí están en la imagen.
 - **Panel (web):** las versiones, el comando y el historial, hechos el 23/11/2026 por Yajaira (commit
   `2e0bc9d`). El botón para pedir la restauración (sección siguiente) lo hizo Amore el 27/11/2026 (commit
-  `ba4c869`). **Falta:** pedir una restauración real con ese botón y comprobar que el servicio de respaldo la
-  aplica; y actualizar las pruebas de la web que todavía dicen que el panel no restaura.
+  `ba4c869`). Yajaira actualizó las pruebas de la web a ese botón el 29/11 (`d0e233e`). La restauración real
+  pedida con el botón se probó el 29/11 (ver «Verificación del 29/11/2026» al final).
 
 ## Restaurar desde el panel (23/11/2026)
 
@@ -296,3 +296,40 @@ eligió hacerlo con **modo mantenimiento**.
 - Encontrado al probar: justo después de pedirla, una escritura puede pasar durante los 2 segundos que dura el
   chequeo guardado. No hay riesgo de perder datos por eso: el servicio toma la solicitud segundos después y el
   respaldo de seguridad se hace en ese momento, con esa escritura incluida.
+
+## Verificación del 29/11/2026: restauración real con el botón del panel
+
+QA aparte (`docker compose -p foundia-qa`, MySQL 8.0.46), nunca la base de la presentación.
+
+### Primera corrida: el botón funciona, pero el modo mantenimiento tenía un hueco
+
+| Paso | Resultado |
+| --- | --- |
+| Respaldo de la versión `20261129T194108Z` (base y fotos) | Completado |
+| Después del respaldo: publicación «Paraguas verde de prueba H70» con foto | Creada (objeto 7, foto en el volumen) |
+| Panel → Respaldos → «Restaurar la versión …» | El envío queda deshabilitado hasta escribir la versión y RESTAURAR |
+| Estado | SOLICITADA → EN_PROCESO → **COMPLETADA en 24 s**; respaldo de seguridad `20261129T194426Z` con el comando para deshacer |
+| Datos | Objetos 7 → 6, archivos de fotos 1 → 0: la publicación y su foto ya no están. Se cerraron todas las sesiones |
+| Vigía: una escritura a Spring por segundo | 503 con `Retry-After: 60` de 14:44:15 a 14:44:28. **De 14:44:30 a 14:44:38, con la restauración en curso, ya no hubo 503, y a las 14:44:36 una escritura pasó el filtro (400 de validación)** |
+
+**Causa:** al cargar la versión, `restaurar_version.sh` deja en la base la tabla `restauraciones` de esa versión, sin la
+restauración en curso, hasta que devuelve el historial unos segundos después. Spring y Django decidían el
+mantenimiento solo por esa tabla.
+
+**Arreglo:** Spring (`ModoMantenimientoFiltro`) y Django (`ModoMantenimientoMiddleware`) recuerdan la restauración que
+vieron en curso y siguen en 503 hasta verla COMPLETADA o FALLIDA, con un tope de 10 minutos por si nunca vuelve.
+Pruebas nuevas en `ModoMantenimientoIntegrationTest` (Spring) y `MantenimientoHastaVerTerminadaTests` (Django):
+con el código anterior fallan; con el arreglo pasan. Spring 634 pruebas y Django 247, todas en verde.
+
+### Segunda corrida, con el arreglo
+
+| Paso | Resultado |
+| --- | --- |
+| Versión `20261129T200136Z` y después una publicación con foto | Creadas |
+| Pedido de restauración por la ruta del panel | `202`; COMPLETADA a las 20:02:01 |
+| Vigía en Spring (escritura pública, sin sesión) | **503 sin interrupción de 20:01:44 a 20:02:01**; después vuelve a aceptar |
+| Vigía en Django (escritura con sesión de admin) | **503 sin interrupción de 20:01:45 a 20:02:01**; después 401 (sesiones cerradas) |
+| Datos | La publicación y su foto ya no están |
+
+**Límite:** si Spring o Django se reinician en medio de una restauración, no recuerdan la que estaba en curso; en
+ese caso vale solo la tabla. Una restauración dura segundos y no se reinician los servicios durante ella.

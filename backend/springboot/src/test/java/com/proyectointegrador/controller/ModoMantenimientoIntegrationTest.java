@@ -112,6 +112,54 @@ class ModoMantenimientoIntegrationTest {
         assertThat(ModoMantenimientoPrueba.hay(filtro)).isFalse();  // base sin la tabla: no hay restauraciones
     }
 
+    @Test
+    @DisplayName("Sigue en 503 mientras la tabla es la de la versión cargada y hasta ver terminada la restauración")
+    void tablaDeLaVersionCargada() {
+        AtomicLong reloj = new AtomicLong(1_000_000);
+        var filtro = ModoMantenimientoPrueba.nuevo(jdbc, json, reloj::get);
+        Long id = jdbc.queryForObject("SELECT id FROM restauraciones", Long.class);
+        assertThat(ModoMantenimientoPrueba.hay(filtro)).isTrue();
+
+        // El script cargó la base de la versión: su tabla restauraciones no tiene la restauración en curso
+        jdbc.update("DELETE FROM restauraciones");
+        jdbc.update("INSERT INTO restauraciones (version, modo, estado) VALUES ('20261120T000000Z', 'APLICADA', 'COMPLETADA')");
+        reloj.addAndGet(2_500);
+        assertThat(ModoMantenimientoPrueba.hay(filtro)).isTrue();
+
+        // El script devuelve el historial: la restauración vuelve a estar EN_PROCESO
+        jdbc.update("INSERT INTO restauraciones (id, version, modo, estado) VALUES (?, '20261124T014717Z', 'APLICADA', 'EN_PROCESO')", id);
+        reloj.addAndGet(2_500);
+        assertThat(ModoMantenimientoPrueba.hay(filtro)).isTrue();
+
+        jdbc.update("UPDATE restauraciones SET estado = 'COMPLETADA' WHERE id = ?", id);
+        reloj.addAndGet(2_500);
+        assertThat(ModoMantenimientoPrueba.hay(filtro)).isFalse();
+    }
+
+    @Test
+    @DisplayName("Una restauración FALLIDA también termina el mantenimiento, y si nunca vuelve se apaga a los 10 minutos")
+    void fallidaYTope() {
+        AtomicLong reloj = new AtomicLong(1_000_000);
+        var filtro = ModoMantenimientoPrueba.nuevo(jdbc, json, reloj::get);
+        Long id = jdbc.queryForObject("SELECT id FROM restauraciones", Long.class);
+        assertThat(ModoMantenimientoPrueba.hay(filtro)).isTrue();
+        jdbc.update("UPDATE restauraciones SET estado = 'FALLIDA' WHERE id = ?", id);
+        reloj.addAndGet(2_500);
+        assertThat(ModoMantenimientoPrueba.hay(filtro)).isFalse();
+
+        // Otra restauración que desaparece de la tabla y nunca vuelve (el script falló sin poder marcarla)
+        jdbc.update("INSERT INTO restauraciones (version, modo, estado) VALUES ('20261125T000000Z', 'APLICADA', 'EN_PROCESO')");
+        reloj.addAndGet(2_500);
+        assertThat(ModoMantenimientoPrueba.hay(filtro)).isTrue();
+        jdbc.update("DELETE FROM restauraciones");
+        reloj.addAndGet(2_500);
+        assertThat(ModoMantenimientoPrueba.hay(filtro)).isTrue();
+        reloj.addAndGet(9 * 60_000);
+        assertThat(ModoMantenimientoPrueba.hay(filtro)).isTrue();
+        reloj.addAndGet(2 * 60_000);
+        assertThat(ModoMantenimientoPrueba.hay(filtro)).isFalse();
+    }
+
     private static org.hamcrest.Matcher<String> containsString(String texto) {
         return org.hamcrest.Matchers.containsString(texto);
     }
