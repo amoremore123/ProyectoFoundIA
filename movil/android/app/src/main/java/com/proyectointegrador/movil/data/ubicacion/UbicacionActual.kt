@@ -10,14 +10,20 @@ import android.location.Location
 import android.location.LocationManager
 import android.os.Build
 import android.os.CancellationSignal
+import android.os.SystemClock
 import androidx.core.content.ContextCompat
 import androidx.core.location.LocationManagerCompat
 import com.proyectointegrador.movil.domain.Coordenadas
+import com.proyectointegrador.movil.domain.PosicionCandidata
+import com.proyectointegrador.movil.domain.elegirPosicion
 import com.proyectointegrador.movil.domain.redondearCoordenada
 import java.util.Locale
 import kotlin.coroutines.resume
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
@@ -45,22 +51,38 @@ object UbicacionActual {
         val activos = listOf(LocationManager.GPS_PROVIDER, LocationManager.NETWORK_PROVIDER)
             .filter { runCatching { gestor.isProviderEnabled(it) }.getOrDefault(false) }
         if (activos.isEmpty()) return ResultadoUbicacion.Apagada
-        for (proveedor in activos) {
-            val posicion = withTimeoutOrNull(8_000) {
-                suspendCancellableCoroutine<Location?> { continuacion ->
-                    val senal = CancellationSignal()
-                    continuacion.invokeOnCancellation { senal.cancel() }
-                    runCatching {
-                        LocationManagerCompat.getCurrentLocation(gestor, proveedor, senal, ContextCompat.getMainExecutor(contexto)) {
-                            if (continuacion.isActive) continuacion.resume(it)
-                        }
-                    }.onFailure { if (continuacion.isActive) continuacion.resume(null) }
-                }
-            } ?: runCatching { gestor.getLastKnownLocation(proveedor) }.getOrNull()
-            if (posicion != null) return ResultadoUbicacion.Exito(Coordenadas(redondearCoordenada(posicion.latitude), redondearCoordenada(posicion.longitude)))
-        }
-        return ResultadoUbicacion.SinSenal
+        // Se pide una posición nueva a todos los proveedores a la vez: bajo techo el GPS no responde, pero la red sí.
+        val frescas = coroutineScope {
+            activos.map { proveedor -> async { posicionNueva(contexto, gestor, proveedor) } }.awaitAll()
+        }.filterNotNull().map { candidata(it) }
+        // Solo si no llegó ninguna se mira la última guardada, y únicamente si es reciente (ver elegirPosicion).
+        val ultimas = if (frescas.isNotEmpty()) emptyList() else activos.mapNotNull { proveedor ->
+            runCatching { gestor.getLastKnownLocation(proveedor) }.getOrNull()
+        }.map { candidata(it) }
+        val elegida = elegirPosicion(frescas, ultimas)
+            ?: return ResultadoUbicacion.SinSenal
+        return ResultadoUbicacion.Exito(Coordenadas(redondearCoordenada(elegida.latitud), redondearCoordenada(elegida.longitud)))
     }
+
+    private fun candidata(posicion: Location): PosicionCandidata {
+        val edadMs = (SystemClock.elapsedRealtimeNanos() - posicion.elapsedRealtimeNanos) / 1_000_000
+        val precision = if (posicion.hasAccuracy()) posicion.accuracy else Float.MAX_VALUE
+        return PosicionCandidata(Coordenadas(posicion.latitude, posicion.longitude), precision, edadMs)
+    }
+
+    @SuppressLint("MissingPermission")
+    private suspend fun posicionNueva(contexto: Context, gestor: LocationManager, proveedor: String): Location? =
+        withTimeoutOrNull(8_000) {
+            suspendCancellableCoroutine<Location?> { continuacion ->
+                val senal = CancellationSignal()
+                continuacion.invokeOnCancellation { senal.cancel() }
+                runCatching {
+                    LocationManagerCompat.getCurrentLocation(gestor, proveedor, senal, ContextCompat.getMainExecutor(contexto)) {
+                        if (continuacion.isActive) continuacion.resume(it)
+                    }
+                }.onFailure { if (continuacion.isActive) continuacion.resume(null) }
+            }
+        }
 
     /** Dirección legible de unas coordenadas. Null si el dispositivo no puede resolverla; entonces se usan las coordenadas. */
     suspend fun direccionDe(contexto: Context, coordenadas: Coordenadas): String? {
