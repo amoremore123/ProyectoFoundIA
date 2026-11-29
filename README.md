@@ -64,6 +64,20 @@ en las cinco capas: Spring, Django, web de usuario, panel y Android.
 Apagado por defecto. Para la demo: `SWAGGER_HABILITADO=true docker compose up -d api` y abrir
 <http://localhost:8081/swagger-ui.html>. Detalles en [`docs/api/swagger.md`](docs/api/swagger.md).
 
+### HTTPS local para la presentación (C1)
+
+FoundIA se presenta en local, en la laptop de Amore, con HTTPS mediante un proxy inverso (nginx) y un
+certificado propio. No se publica en internet (fuera del alcance). Con el certificado en `.certs-dev/` y las
+líneas de C1 de `.env.example` en `.env`:
+
+```bash
+docker compose --profile https up -d --build
+```
+
+Web `https://IP:8443`, panel `https://IP:8444`, Spring `https://IP:8445` y Django `https://IP:8446`. Sin
+`--profile https` todo sigue en `localhost` como siempre. Guía completa, firewall, Android y pruebas:
+[`docs/integracion/https-local.md`](docs/integracion/https-local.md).
+
 ### Antes de usar el backend del Sprint 4: aplicar 16 migraciones
 
 El Sprint 4 agrega cambios a la base de datos. Tu MySQL local **no los tiene** hasta que apliques
@@ -276,8 +290,14 @@ PROYECTO-INTEGRADOR/
 ```bash
 git clone https://github.com/amoremore123/ProyectoFoundIA.git
 cd ProyectoFoundIA
+cp .env.example .env
+# En .env, completa JWT_SECRET y DJANGO_SECRET_KEY con un texto largo al azar cada uno:
+#   python -c "import secrets; print(secrets.token_urlsafe(48))"
 docker compose up
 ```
+
+> **Sin `JWT_SECRET` y `DJANGO_SECRET_KEY` en `.env`, `docker compose` no arranca** y dice cuál falta.
+> El `.env` no se sube a Git. Al cambiar `JWT_SECRET`, las sesiones abiertas dejan de valer.
 
 Levanta MySQL (con `script.sql` + `seed.sql` automáticos), la API de Spring
 Boot, la API de Django y el frontend usuario.
