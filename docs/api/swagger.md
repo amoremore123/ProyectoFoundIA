@@ -27,6 +27,10 @@ Con la API corriendo en el puerto 8081:
 2. Botón **«Authorize»** → pegar el token (sin la palabra `Bearer`) → «Authorize».
 3. Las rutas protegidas ya responden con esa sesión.
 
+**Con una cuenta ADMIN** (desde el 29/11/2026), `POST /api/auth/login` responde `403`: las cuentas de
+administración solo entran por el panel. El token se saca del login del panel, `POST /api/admin/auth/login/` en
+Django (`http://localhost:8000`), y se pega igual en «Authorize»: Spring lo acepta.
+
 Abrir Swagger **no abre la API**: las rutas protegidas siguen pidiendo sesión.
 
 ## Qué cubre
