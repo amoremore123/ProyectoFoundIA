@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  C3: en la presentación la app habla por HTTPS con la laptop, que usa un certificado propio.
+  Solo en las compilaciones de depuración se confía además en los certificados que la persona instaló en el
+  teléfono (el certificado.pem de la laptop, nunca la clave). Una compilación de publicación no los acepta.
+  El tráfico sin cifrar se sigue permitiendo como hasta ahora (QA por USB con adb reverse).
+-->
+<network-security-config>
+    <base-config cleartextTrafficPermitted="true" />
+    <debug-overrides>
+        <trust-anchors>
+            <certificates src="user" />
+            <certificates src="system" />
+        </trust-anchors>
+    </debug-overrides>
+</network-security-config>
