@@ -94,6 +94,7 @@ export default function FotoPerfil({ fotoPerfilUrl, iniciales }) {
         <input
           ref={entrada} id="foto-perfil-archivo" type="file" accept="image/jpeg,image/png" className="foto-perfil-input"
           onChange={elegir} disabled={ocupado} aria-describedby="foto-perfil-ayuda"
+          aria-hidden="true" tabIndex={-1}
         />
         <button type="button" className="btn-enlace" onClick={() => entrada.current?.click()} disabled={ocupado}>
           <Icono nombre="camara" tamano={14} /> {subiendo ? 'Subiendo foto…' : url ? 'Cambiar foto' : 'Subir foto'}

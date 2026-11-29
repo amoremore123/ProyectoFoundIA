@@ -54,6 +54,8 @@
 /* H58/H59: página de respaldos */
 .respaldos-ultimos { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); gap: 16px; margin-bottom: 24px; }
 .respaldos-historial { display: grid; gap: 12px; margin-bottom: 24px; }
+/* Que la tabla de versiones no ensanche la página en celular (320 px) */
+.respaldos-historial > * { min-width: 0; }
 .respaldos-historial .seccion-titulo { margin: 0; }
 .respaldo-nombre { overflow-wrap: anywhere; }
 .respaldos-procedimiento { display: grid; gap: 10px; }
