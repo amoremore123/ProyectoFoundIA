@@ -238,7 +238,8 @@ export default function Conversacion() {
 
       {aviso && <p className="nota-suave conv-aviso" role="status">{aviso}</p>}
 
-      <ol ref={lista} className="conv-mensajes-lista" role="log" aria-live="polite" aria-label={`Mensajes con ${conversacion.otro?.nombre || 'la otra persona'}`}>
+      <div role="log" aria-live="polite" aria-label={`Mensajes con ${conversacion.otro?.nombre || 'la otra persona'}`}>
+      <ol ref={lista} className="conv-mensajes-lista">
         {mensajes.length === 0 && (
           <li className="conv-vacio">
             {conBiblioteca
@@ -266,6 +267,7 @@ export default function Conversacion() {
           );
         })}
       </ol>
+      </div>
 
       {reportando && (
         <form className="tarjeta conv-reporte" onSubmit={enviarReporte} aria-label="Reportar mensaje">
@@ -310,7 +312,8 @@ export default function Conversacion() {
             aria-invalid={Boolean(errorEnvio)} aria-describedby={`conv-contador${errorEnvio ? ' conv-error' : ''}`}
             placeholder={foto ? 'Agrega un texto a la foto (opcional)' : 'Escribe un mensaje'} />
           <div className="conv-redactar-fila">
-            <input ref={entradaFoto} id="conv-foto" type="file" accept="image/jpeg,image/png" className="conv-foto-input" onChange={elegirFoto} disabled={enviando} />
+            <input ref={entradaFoto} id="conv-foto" type="file" accept="image/jpeg,image/png" className="conv-foto-input" onChange={elegirFoto} disabled={enviando}
+              aria-hidden="true" tabIndex={-1} />
             <button type="button" className="btn btn-secundario btn-mini" onClick={() => entradaFoto.current?.click()} disabled={enviando}>
               <Icono nombre="imagen" tamano={16} /> Foto
             </button>

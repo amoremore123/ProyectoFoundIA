@@ -63,11 +63,24 @@ describe('H58/H59 - respaldos de la base y de las fotos en el panel', () => {
     expect(screen.getByRole('table')).toBeTruthy();
   });
 
-  it('muestra el procedimiento de recuperación y no ofrece restaurar desde el panel', async () => {
+  it('muestra el procedimiento de recuperación', async () => {
     await montar();
     const pasos = screen.getByRole('region', { name: /cómo recuperar/ });
     expect(within(pasos).getByText(/recuperar_todo\.sh/)).toBeTruthy();
     expect(within(pasos).getByText(/docker compose down -v/)).toBeTruthy();
-    expect(screen.queryByRole('button', { name: /Restaurar/ })).toBeNull();
+  });
+
+  it('H70: ofrece «Restaurar la versión …» solo en las versiones disponibles', async () => {
+    const version = (v, disponible, motivo = null) => ({
+      version: v, fecha: '2026-11-20T03:00:00Z', disponible, motivo,
+      base: { tamanoBytes: 6981 }, fotos: disponible ? { tamanoBytes: 1721572 } : null,
+    });
+    getVersionesRespaldo.mockResolvedValue(pagina([
+      version('20261120T030000Z', true), version('20261119T030000Z', false, 'falta el respaldo de fotos'),
+    ]));
+    await montar();
+    expect(screen.getByRole('button', { name: 'Restaurar la versión 20261120T030000Z' })).toBeTruthy();
+    expect(screen.queryByRole('button', { name: 'Restaurar la versión 20261119T030000Z' })).toBeNull();
+    expect(screen.getByText('falta el respaldo de fotos')).toBeTruthy();
   });
 });

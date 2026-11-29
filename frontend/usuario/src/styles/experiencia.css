@@ -71,7 +71,8 @@ html[data-tema='oscuro'] .navbar.con-scroll { background: rgba(11, 21, 48, 0.85)
   .bottom-nav { display: grid; }
   .app-shell { padding-bottom: 72px; }
 }
-.bottom-nav { background: var(--vidrio); backdrop-filter: saturate(180%) blur(20px); -webkit-backdrop-filter: saturate(180%) blur(20px); }
+/* Más opaco que --vidrio: con un mensaje azul debajo, las etiquetas bajaban a 3,9:1 */
+.bottom-nav { background: rgba(255, 255, 255, 0.94); backdrop-filter: saturate(180%) blur(20px); -webkit-backdrop-filter: saturate(180%) blur(20px); }
 .bottom-nav-item { transition: color 0.2s, transform 0.15s; }
 .bottom-nav-item:active { transform: scale(0.94); }
 .bottom-nav-item.activo .bottom-nav-icono { background: var(--primary-50); border-radius: 999px; padding: 2px 14px; }
