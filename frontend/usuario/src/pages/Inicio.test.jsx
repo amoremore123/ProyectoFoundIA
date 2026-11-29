@@ -55,8 +55,10 @@ describe('H6/H7 - Entrada de búsqueda desde Inicio', () => {
 
   it('marca las categorías desactivadas sin impedir buscar publicaciones antiguas', async () => {
     renderizar();
-    const option = await screen.findByRole('option', { name: 'Documentos (desactivada)' });
+    const option = await screen.findByRole('option', { name: 'Documentos (ya no se usa)' });
     expect(option.disabled).toBe(false);
+    expect(option.parentElement.tagName).toBe('OPTGROUP');
+    expect(option.parentElement.label).toBe('Categorías anteriores');
   });
 
   it('reintenta las categorías sin confundir su error con el listado reciente', async () => {

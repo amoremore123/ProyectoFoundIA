@@ -75,7 +75,9 @@ describe('H6/H7 - Búsqueda y filtros en la pantalla de resultados', () => {
     renderizar();
     await categoriasListas();
     const opciones = Array.from(screen.getByRole('combobox').options).map((opcion) => opcion.textContent);
-    expect(opciones).toEqual(['Todas', 'Celular', 'Documentos (desactivada)', 'Mochila']);
+    // Primero las activas; al final, en su grupo, las que ya no se usan
+    expect(opciones).toEqual(['Todas', 'Celular', 'Mochila', 'Documentos (ya no se usa)']);
+    expect(screen.getByRole('group', { name: 'Categorías anteriores' })).toBeTruthy();
   });
 
   it('restaura el texto, tipo y categoría de un enlace compartido', async () => {
@@ -140,7 +142,7 @@ describe('H6/H7 - Búsqueda y filtros en la pantalla de resultados', () => {
   it('identifica las categorías desactivadas y permite consultar su historial', async () => {
     const user = userEvent.setup();
     renderizar();
-    const option = await screen.findByRole('option', { name: 'Documentos (desactivada)' });
+    const option = await screen.findByRole('option', { name: 'Documentos (ya no se usa)' });
     expect(option.disabled).toBe(false);
     await user.selectOptions(screen.getByRole('combobox'), '3');
     await waitFor(() => expect(buscarObjetos).toHaveBeenLastCalledWith(
@@ -348,7 +350,7 @@ describe('H6/H7 - Búsqueda y filtros en la pantalla de resultados', () => {
     await user.type(screen.getByRole('textbox', { name: 'Buscar categoría' }), texto);
     const selector = screen.getByRole('combobox');
     expect([...selector.options].map((o) => o.value)).toEqual(['', '101', '309']);
-    expect(screen.getByRole('option', { name: 'Móvil (desactivada)' }).disabled).toBe(false);
+    expect(screen.getByRole('option', { name: 'Móvil (ya no se usa)' }).disabled).toBe(false);
     await user.selectOptions(selector, '101');
     expect(Object.fromEntries(parametrosActuales())).toEqual({ q: 'mochila', tipo: 'PERDIDO', categoriaId: '101' });
     await waitFor(() => expect(buscarObjetos).toHaveBeenLastCalledWith(
@@ -377,7 +379,8 @@ describe('H6/H7 - Búsqueda y filtros en la pantalla de resultados', () => {
     await user.type(filtro, 'mo');
     expect(screen.getByRole('combobox').options.length).toBe(2);
     await user.clear(filtro);
-    expect([...screen.getByRole('combobox').options].map((o) => o.value)).toEqual(['', '1', '3', '2']);
+    // Las activas primero (Celular, Mochila) y al final la que ya no se usa (Documentos)
+    expect([...screen.getByRole('combobox').options].map((o) => o.value)).toEqual(['', '1', '2', '3']);
     await user.type(filtro, 'mo');
     await user.click(screen.getByRole('button', { name: 'Limpiar filtros' }));
     expect(filtro.value).toBe('');

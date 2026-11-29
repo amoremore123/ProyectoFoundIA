@@ -8,6 +8,7 @@ import useCategorias, { filtrarCategorias } from '../hooks/useCategorias';
 import { buscarObjetos, mensajeError } from '../services/api';
 import { obtenerCoordenadasActuales } from '../services/geolocalizacion';
 import { CAMPOS_AVANZADOS, distanciaKm, validarFiltros } from '../utils/busqueda';
+import OpcionesCategoria from '../components/OpcionesCategoria';
 
 const OPCIONES_TIPO = [
   { valor: '', texto: 'Todos' },
@@ -208,11 +209,7 @@ export default function Buscar() {
             {categoriaNoDisponible && (
               <option value={categoriaInicial} disabled>Categoría no disponible</option>
             )}
-            {categoriasVisibles.map((c) => (
-              <option key={c.id} value={c.id}>
-                {c.nombre}{c.estado === false ? ' (desactivada)' : ''}
-              </option>
-            ))}
+            <OpcionesCategoria categorias={categoriasVisibles} />
           </select>
         </label>
         <MensajeError mensaje={errorCategorias} onReintentar={reintentarCategorias} />
