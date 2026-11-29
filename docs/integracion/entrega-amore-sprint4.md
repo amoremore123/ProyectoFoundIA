@@ -1,6 +1,6 @@
 # Entrega de Amore · Sprint 4 (Android)
 
-Rama: `mobile/android`. Fecha de esta versión: 27/11/2026 (corregida; la del 24/11 se escribió antes de usar el teléfono). Lo que dice «probado en
+Rama: `mobile/android`. Fecha de esta versión: 29/11/2026 (corregida el 27/11; la del 24/11 se escribió antes de usar el teléfono). Lo que dice «probado en
 emulador» se ejecutó en el emulador (Medium_Phone) contra el backend real de QA (MySQL 8). Lo que dice «probado en teléfono»
 se ejecutó el 24/11 en un **moto g(20) prestado por una compañera** (Amore solo tiene iPhone). Evidencias en
 `docs/pruebas/sprint4-amore/` y `docs/pruebas/sprint4-amore/telefono-fisico/`.
@@ -31,6 +31,27 @@ se ejecutó el 24/11 en un **moto g(20) prestado por una compañera** (Amore sol
   de Room 1→2→3→4→5 (la 5 es la cola de publicaciones) y la prueba con el proyecto real de Firebase (token de push).
 - Chat contra MySQL real: 24 casos de API sin fallas. Backend integrado de Leonel: 13 de 13 casos de API.
 
+## Cierre del Sprint 4 (29/11/2026): estado real de cada tarea
+
+| Tarea | Estado | Detalle |
+| --- | --- | --- |
+| 6.1 HTTPS en la laptop de la presentación | **Hecho en la laptop; sin probar desde otro dispositivo** | Los 4 puertos HTTPS responden en la laptop (ver `docs/pruebas/sprint4-amore/https-laptop.md`). Falta el firewall (requiere administrador) y abrirlo desde un teléfono |
+| 6.2 Push con la app cerrada y Firebase Auth | **Sin probar** | Falta la cuenta de servicio de Firebase en el `.env` y un Android. Hoy el servidor registra «Push apagado: falta FIREBASE_CREDENCIALES_JSON» |
+| 6.3 Pruebas en teléfono físico (H50, M1, M3, M4, M5, M6, H73, H51) | **Sin probar** (solo H52, H44 y H46 se probaron el 24/11) | Amore solo tiene iPhone; falta un Android prestado |
+| 6.4 APK por HTTPS a la laptop | **Compilado, sin instalar ni probar por Wi-Fi** | `FoundIA-Sprint4-Amore-https-laptop.apk` apunta a `https://192.168.1.10:8445/`, `:8446/` y `:8443/`. La app confía en el certificado de la laptop solo en compilaciones de depuración (`network_security_config.xml`, commit `a7afb52`). Si la laptop cambia de IP hay que recrear el certificado y recompilar |
+| 6.5 APK release firmado y Crashlytics | **Pendiente de decisión del equipo** | No se hizo. No se declara fuera del alcance hasta que el equipo lo decida por escrito |
+| Google Maps, H51, consulta al docente, H72 A o B | **Pendiente de decisión del equipo** | Las 6 decisiones del PDF «Cierre final» no tienen respuesta escrita todavía |
+| Ensayo completo y video de respaldo | **Sin hacer** | Se hace en la laptop con la base de la presentación |
+
+La base de la presentación es nueva (`script.sql` y `seed.sql` + datos de demostración de Leonel); no se tocó la base antigua `proyectofoundia`.
+
+### Cambios que hice en la capa de otras personas (con permiso del equipo)
+
+Avisado aquí como pide la regla de ramas del 28/11:
+- **Web y panel (Yajaira), 27/11:** H62 fotos privadas del chat (`0eafacb`), H70 botón de restaurar con doble confirmación (`ba4c869`) y H34 pantalla de eliminaciones de cuenta (`964f236`), más la unión de `dev/leonel` en `frontend/web` (`415777f`).
+- **Backend (Leonel), 27/11:** el servicio de respaldo reintenta en minutos si el candado sigue tomado, con su prueba (`48e8fcc`).
+- Lo de H62 y H34 se probó contra el QA real; **H70 solo se vio la lista y el botón, sin restauración real**.
+
 ## Qué NO está probado y por qué
 
 - **Push con la app cerrada** (semana 12): requiere que el servidor de Leonel envíe con la cuenta de servicio y un teléfono
@@ -59,6 +80,10 @@ Algunos commits de esta rama mezclan varias historias; no se reescribió el hist
 `adb reverse` del vigilante de `qa/telefono`. No contiene contraseñas, JWT ni la clave de la cuenta de servicio de Firebase;
 lleva la configuración **de cliente** de Firebase (`google-services.json`), que es la que todo APK con Firebase incluye. La clave de
 Google Maps está vacía. Un APK de publicación firmado requiere el keystore del equipo.
+
+`output/android/FoundIA-Sprint4-Amore-https-laptop.apk` (depuración): se conecta por HTTPS a la laptop (`192.168.1.10`). Para que
+Android confíe en el certificado propio hay que instalar `.certs-dev/certificado.pem` (solo el certificado, nunca `clave.pem`) en el
+teléfono como certificado de usuario. **Sin probar en un teléfono todavía.**
 
 ## Cómo reproducir
 

@@ -1,0 +1,36 @@
+# HTTPS en la laptop de la presentación (C1) · 29/11/2026
+
+Probado por: Amore, con apoyo de su asistente. Entorno: laptop de Amore, IP del Wi-Fi `192.168.1.10`, proyecto Docker
+`foundia-demo` con el perfil `https` (proxy nginx, base nueva con `script.sql`, `seed.sql` y los datos de demostración).
+Guía: `docs/integracion/https-local.md`.
+
+**Importante:** todo esto se comprobó **desde la propia laptop con `curl`**. No hay capturas del navegador (el navegador
+integrado de la herramienta rechaza el certificado propio) y **no se probó desde ningún otro dispositivo**.
+
+| Caso | Esperado | Obtenido |
+| --- | --- | --- |
+| `https://192.168.1.10:8443/` (web de usuarios) | 200 | 200 |
+| `https://192.168.1.10:8444/` (panel) | 200 | 200 |
+| `https://192.168.1.10:8445/api/categorias` (Spring) | 200 | 200 |
+| `https://192.168.1.10:8446/api/admin/respaldos/` (Django, sin sesión) | 401 | 401 |
+| Certificado | válido para la IP, `127.0.0.1` y `localhost` | `IP:192.168.1.10, IP:127.0.0.1, DNS:localhost`, vence el 29/11/2027 |
+| Contenido mixto en el HTML de la web y del panel | ningún `src`/`href` con `http://` | 0 en ambos |
+| CORS de Spring con el origen de la web | `Access-Control-Allow-Origin: https://192.168.1.10:8443` | Igual |
+| CORS de Django con el origen del panel | `Access-Control-Allow-Origin: https://192.168.1.10:8444` | Igual |
+| CORS con un origen ajeno | rechazado | 403 |
+| Servidor tras reiniciar Docker | vuelve con `docker compose -p foundia-demo --profile https up -d` | Volvió; la API tardó unos segundos (502 al inicio) |
+| Push | apagado sin cuenta de servicio | El log de la API dice «Push apagado: falta FIREBASE_CREDENCIALES_JSON» |
+
+## Sin probar
+
+- Abrir la web o el panel desde un **teléfono u otra PC del Wi-Fi**. Falta la regla del firewall (PowerShell como
+  administrador) y cambiar el Wi-Fi de red **pública** a **privada**.
+- Que la **cámara en vivo** de la web pida permiso por HTTPS.
+- El **límite de visitas de H67** por HTTPS: lo probó Leonel el 28/11 (ver `docs/integracion/https-local.md`); aquí no se repitió.
+- La app Android por HTTPS (ver `entrega-amore-sprint4.md`).
+- Las 4 capturas que pide el PDF «Cierre final» (6.1).
+
+## Riesgo observado
+
+Docker Desktop se detuvo solo al menos dos veces mientras se preparaba esto (27 y 29/11) y los contenedores quedaron
+apagados hasta volver a encenderlo. Antes de la presentación hay que dejar Docker corriendo y comprobar los cuatro puertos.
