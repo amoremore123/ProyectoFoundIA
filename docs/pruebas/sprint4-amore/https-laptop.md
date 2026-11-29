@@ -31,10 +31,10 @@ integrado de la herramienta rechaza el certificado propio) y **no se probó desd
 
 ## Sin probar
 
-- El **panel** (`:8444`) y la **cámara en vivo** desde otro dispositivo (solo se confirmó la web de usuarios, ver abajo).
+- El **panel** (`:8444`) desde otro dispositivo: solo se informó la web de usuarios (ver arriba).
 - Que la **cámara en vivo** de la web pida permiso por HTTPS.
 - El **límite de visitas de H67** por HTTPS: lo probó Leonel el 28/11 (ver `docs/integracion/https-local.md`); aquí no se repitió.
-- La app Android por HTTPS (ver `entrega-amore-sprint4.md`).
+- La app Android por HTTPS **en un teléfono físico**: en emulador sí se probó (inicio de sesión, Firebase y WebView, ver `emulador-6-3.md`), instalando antes el certificado de la laptop.
 - Las 4 capturas que pide el PDF «Cierre final» (6.1).
 
 ## Riesgo observado
