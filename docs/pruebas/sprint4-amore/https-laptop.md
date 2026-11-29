@@ -25,9 +25,10 @@ integrado de la herramienta rechaza el certificado propio) y **no se probó desd
 
 - Se creó la regla de firewall «FoundIA HTTPS local» (puertos 8443 a 8446, solo red privada) y el Wi-Fi pasó a **red privada**;
   la salida del comando confirmó la regla activa y los 4 puertos escuchan en `0.0.0.0`.
-- **Amore informó que abrió la web de FoundIA desde su celular, en el mismo Wi-Fi, por `https://192.168.1.10:8443`, y funciona.**
-  Es su reporte: **no hay captura de esa prueba** en el repositorio y no se anotó qué celular ni qué navegador. Para que sea
-  evidencia completa falta una captura del celular con la barra de direcciones.
+- **Amore abrió la web de FoundIA desde su celular, en el mismo Wi-Fi, por `https://192.168.1.10:8443`, y carga.** Captura:
+  `https-celular-web-8443.webp` (hora 4:20 p. m., la barra muestra `…68.1.10:8443`). El navegador del celular marca el
+  certificado con una advertencia roja: es lo esperado, porque el certificado es propio de la laptop y no está instalado en el
+  celular. No se anotó el modelo ni el navegador exacto.
 
 ## Sin probar
 
@@ -35,7 +36,7 @@ integrado de la herramienta rechaza el certificado propio) y **no se probó desd
 - Que la **cámara en vivo** de la web pida permiso por HTTPS.
 - El **límite de visitas de H67** por HTTPS: lo probó Leonel el 28/11 (ver `docs/integracion/https-local.md`); aquí no se repitió.
 - La app Android por HTTPS **en un teléfono físico**: en emulador sí se probó (inicio de sesión, Firebase y WebView, ver `emulador-6-3.md`), instalando antes el certificado de la laptop.
-- Las 4 capturas que pide el PDF «Cierre final» (6.1).
+- De las 4 capturas que pide el PDF «Cierre final» (6.1) solo está la de la web en el celular; faltan el panel (`:8444`), la API (`:8445/api/categorias`) y `:8446`.
 
 ## Riesgo observado
 
