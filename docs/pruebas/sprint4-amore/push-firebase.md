@@ -37,7 +37,11 @@ fallo era silencioso (la app seguía funcionando con su sesión normal). Se corr
 - H50 (aviso de reclamo aceptado con la app cerrada): el mecanismo es el mismo push, pero no se probó ese aviso concreto.
 - Push con un teléfono en segundo plano largo tiempo, ahorro de batería de fabricantes distintos, etc.
 
-## Pendiente de seguridad
+## Seguridad de las claves
 
-Al terminar la presentación, borrar la clave de la cuenta de servicio en la consola de Firebase (Configuración del proyecto →
-Cuentas de servicio) y quitarla del `.env`. En Descargas queda además una clave más vieja (21/11) que conviene borrar o revocar.
+- **Hecho el 29/11:** se borró la clave vieja de la cuenta de servicio (creada el 21/11, id `5b3ec40a…`) en Google Cloud y el
+  archivo que había en Descargas. La cuenta tiene ahora **una sola clave activa**, la del 29/11 (id `20d9c01c…`), y la API sigue
+  emitiendo tokens de Firebase con ella (200).
+- **Pendiente, al terminar la presentación:** borrar también la clave del 29/11 en Google Cloud (IAM y administración → Cuentas
+  de servicio → `firebase-adminsdk` → Claves) y quitarla del `.env` y de la carpeta `secretos`. No se borra antes porque el push
+  y Firebase Auth dejarían de funcionar.
