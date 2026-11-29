@@ -29,6 +29,12 @@ integrado de la herramienta rechaza el certificado propio) y **no se probó desd
   `https-celular-web-8443.webp` (hora 4:20 p. m., la barra muestra `…68.1.10:8443`). El navegador del celular marca el
   certificado con una advertencia roja: es lo esperado, porque el certificado es propio de la laptop y no está instalado en el
   celular. No se anotó el modelo ni el navegador exacto.
+- **API de Spring** `https://192.168.1.10:8445/api/categorias` desde el celular (4:21 p. m.): devuelve las 8 categorías en JSON.
+  Captura `https-celular-api-8445.png`. Los acentos se ven mal (`TelÃ©fonos`) porque el servidor responde `application/json` sin
+  `charset` y el navegador del celular adivinó mal al mostrar el JSON crudo; los bytes son UTF-8 válido y la web y la app los
+  leen bien. No es un error de la web ni de la app.
+- **API de Django** `https://192.168.1.10:8446/api/admin/respaldos/` desde el celular (4:22 p. m.): responde «401 No autorizado»,
+  que es lo correcto sin sesión. Captura `https-celular-django-8446.png` (la página salió traducida por el navegador).
 
 ## Sin probar
 
@@ -36,7 +42,7 @@ integrado de la herramienta rechaza el certificado propio) y **no se probó desd
 - Que la **cámara en vivo** de la web pida permiso por HTTPS.
 - El **límite de visitas de H67** por HTTPS: lo probó Leonel el 28/11 (ver `docs/integracion/https-local.md`); aquí no se repitió.
 - La app Android por HTTPS **en un teléfono físico**: en emulador sí se probó (inicio de sesión, Firebase y WebView, ver `emulador-6-3.md`), instalando antes el certificado de la laptop.
-- De las 4 capturas que pide el PDF «Cierre final» (6.1) solo está la de la web en el celular; faltan el panel (`:8444`), la API (`:8445/api/categorias`) y `:8446`.
+- De las 4 capturas que pide el PDF «Cierre final» (6.1) están la web (`:8443`), la API de Spring (`:8445`) y la de Django (`:8446`) desde el celular; **falta la del panel (`:8444`)**.
 
 ## Riesgo observado
 
