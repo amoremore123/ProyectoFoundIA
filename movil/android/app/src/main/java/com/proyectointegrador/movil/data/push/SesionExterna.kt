@@ -44,11 +44,13 @@ class SesionExterna(
     private suspend fun entrarEnFirebase() {
         try {
             val respuesta = api.tokenFirebase()
-            firebase.entrarConToken(respuesta.token, respuesta.uid)
+            val entro = firebase.entrarConToken(respuesta.token, respuesta.uid)
+            anotar { android.util.Log.i("FoundIA", "Firebase Auth: entrada con el token personalizado = $entro") }
         } catch (cancelado: CancellationException) {
             throw cancelado
-        } catch (_: Exception) {
+        } catch (e: Exception) {
             // 503 (Firebase apagado en el servidor), 401 o sin red: se sigue con la sesión normal.
+            anotar { android.util.Log.w("FoundIA", "Firebase Auth: no se pudo entrar (${e.javaClass.simpleName}: ${e.message})") }
         }
     }
 
@@ -78,4 +80,9 @@ class AlmacenDispositivoLocal(contexto: android.content.Context) : AlmacenDispos
     override var tokenRegistrado: String?
         get() = prefs.getString("token", null)
         set(valor) { prefs.edit().apply { if (valor == null) remove("token") else putString("token", valor) }.apply() }
+}
+
+/** El registro en el log nunca debe hacer fallar nada (en las pruebas de JVM `android.util.Log` no existe). */
+private inline fun anotar(escribir: () -> Unit) {
+    runCatching { escribir() }
 }

@@ -6,6 +6,15 @@ import retrofit2.Retrofit
 import retrofit2.converter.gson.GsonConverterFactory
 import java.util.concurrent.TimeUnit
 
+/**
+ * Las rutas públicas de autenticación (iniciar sesión, registro, recuperar contraseña) y las legales no llevan la
+ * sesión. Cerrar sesión y pedir el token de Firebase (H72) sí la necesitan: sin ella el servidor responde 401.
+ */
+internal fun rutaLlevaSesion(ruta: String): Boolean {
+    val necesitaSesion = ruta == "/api/auth/logout" || ruta == "/api/auth/logout-all" || ruta == "/api/auth/firebase-token"
+    return necesitaSesion || !(ruta.startsWith("/api/auth/") || ruta.startsWith("/api/legal/"))
+}
+
 object RetrofitClient {
 
     /** En el emulador, el host de la maquina es 10.0.2.2. */
@@ -16,10 +25,7 @@ object RetrofitClient {
             .addInterceptor { cadena ->
                 val solicitud=cadena.request()
                 val ruta = solicitud.url.encodedPath
-                val cierre = ruta == "/api/auth/logout" || ruta == "/api/auth/logout-all"
-                val token = Sesion.actual.takeUnless {
-                    !cierre && (ruta.startsWith("/api/auth/") || ruta.startsWith("/api/legal/"))
-                }
+                val token = Sesion.actual.takeIf { rutaLlevaSesion(ruta) }
                 val respuesta=cadena.proceed(solicitud.newBuilder().apply {
                     if(token != null) header("Authorization","Bearer $token")
                 }.build())
