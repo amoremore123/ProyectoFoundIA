@@ -40,6 +40,8 @@ services:
       MAIL_HOST: mailpit
       MAIL_PORT: "1025"
       MAIL_FROM: no-reply@foundia.dev
+      # Swagger/OpenAPI en /swagger-ui.html: apagado salvo que se defina SWAGGER_HABILITADO=true (demo)
+      SWAGGER_HABILITADO: ${SWAGGER_HABILITADO:-false}
       UPLOAD_DIRECTORY: /app/uploads
       # H45: el asistente usa el motor local si no se configura el proveedor.
       ASISTENTE_CLAUDE_ENABLED: ${ASISTENTE_CLAUDE_ENABLED:-false}
@@ -126,6 +128,8 @@ services:
       dockerfile: database/respaldo/Dockerfile
     container_name: foundia-respaldo
     restart: unless-stopped
+    # Si Docker lo detiene a mitad de un respaldo, le da tiempo de terminarlo y soltar el candado
+    stop_grace_period: 2m
     environment:
       DB_HOST: mysql
       DB_PORT: "3306"
@@ -140,7 +144,9 @@ services:
       FOTOS_DIR: /fotos
     volumes:
       - respaldos_data:/respaldos
-      - uploads_data:/fotos:ro
+      # H70: con escritura, para poder restaurar las fotos de una versión pedida desde el panel.
+      # Respaldar las fotos sigue sin modificarlas (H59).
+      - uploads_data:/fotos
     depends_on:
       mysql:
         condition: service_healthy
