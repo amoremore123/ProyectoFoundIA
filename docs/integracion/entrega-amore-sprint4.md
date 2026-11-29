@@ -21,12 +21,12 @@ se ejecutó el 24/11 en un **moto g(20) prestado por una compañera** (Amore sol
 | H65 | Sin conexión: el chat se lee y se escribe, y las publicaciones sin foto quedan en cola; cada envío lleva `Idempotency-Key` | Probado en emulador: se apagó la API, se escribió, y al volver llegó **una sola vez** |
 | H68 | Canal (teléfono, correo, ambos o solo bandeja) por cada tipo de aviso | Probado en emulador contra la API real |
 | H71 | Avisos destacados arriba de Inicio | Probado en emulador |
-| H57 | Registro del teléfono para push, canales `avisos` y `mensajes`, abrir la pantalla del aviso | Registro probado con Firebase real; **push con la app cerrada sin probar** |
-| H72 | Entrada a Firebase con el token personalizado | Código y pruebas unitarias; **sin probar de punta a punta** (el QA no tiene la cuenta de servicio) |
+| H57 | Registro del teléfono para push, canales `avisos` y `mensajes`, abrir la pantalla del aviso | Probado en emulador el 29/11 (push con la app cerrada, al tocar abre las novedades, permiso negado). **Sin probar en teléfono físico** |
+| H72 | Entrada a Firebase con el token personalizado | Probado en emulador el 29/11: la app entra y el usuario aparece en Firebase Authentication. Faltan «cerrar sesión en todos los dispositivos» y la decisión A o B |
 
 ## Pruebas
 
-- Unitarias: **159 de 159** (5 corridas limpias seguidas el 27/11). `ExperienciaTest` fallaba de forma intermitente en CI (26/11) por errores de corrutinas de otras pruebas; se pasó a `runBlocking`. No se pudo leer el CI desde aquí (no hay `gh`), así que falta confirmarlo en GitHub.
+- Unitarias: **163 de 163** (corrida del 29/11; el CI corría 159 antes de las 4 pruebas nuevas de `RutaSesionTest`). `ExperienciaTest` fallaba de forma intermitente en CI (26/11) por errores de corrutinas de otras pruebas; se pasó a `runBlocking`. No se pudo leer el CI desde aquí (no hay `gh`), así que falta confirmarlo en GitHub.
 - Instrumentadas en el emulador: **15 ejecutadas, 0 fallas, 2 omitidas** (necesitan un servidor propio). Incluyen las migraciones
   de Room 1→2→3→4→5 (la 5 es la cola de publicaciones) y la prueba con el proyecto real de Firebase (token de push).
 - Chat contra MySQL real: 24 casos de API sin fallas. Backend integrado de Leonel: 13 de 13 casos de API.
@@ -36,7 +36,7 @@ se ejecutó el 24/11 en un **moto g(20) prestado por una compañera** (Amore sol
 | Tarea | Estado | Detalle |
 | --- | --- | --- |
 | 6.1 HTTPS en la laptop de la presentación | **Hecho en la laptop; sin probar desde otro dispositivo** | Los 4 puertos HTTPS responden en la laptop (ver `docs/pruebas/sprint4-amore/https-laptop.md`). Falta el firewall (requiere administrador) y abrirlo desde un teléfono |
-| 6.2 Push con la app cerrada y Firebase Auth | **Sin probar** | Falta la cuenta de servicio de Firebase en el `.env` y un Android. Hoy el servidor registra «Push apagado: falta FIREBASE_CREDENCIALES_JSON» |
+| 6.2 Push con la app cerrada y Firebase Auth | **Probado en emulador; sin probar en teléfono físico** | El push llega con la app cerrada, al tocarlo abre las novedades, con el permiso negado no llega pero el aviso queda en la bandeja, y la app entra a Firebase Auth (UID visible en la consola). Se corrigió un error: la app no mandaba la sesión a `/api/auth/firebase-token` (401). Evidencia con capturas en `docs/pruebas/sprint4-amore/push-firebase.md` |
 | 6.3 Pruebas en teléfono físico (H50, M1, M3, M4, M5, M6, H73, H51) | **Sin probar** (solo H52, H44 y H46 se probaron el 24/11) | Amore solo tiene iPhone; falta un Android prestado |
 | 6.4 APK por HTTPS a la laptop | **Compilado, sin instalar ni probar por Wi-Fi** | `FoundIA-Sprint4-Amore-https-laptop.apk` apunta a `https://192.168.1.10:8445/`, `:8446/` y `:8443/`. La app confía en el certificado de la laptop solo en compilaciones de depuración (`network_security_config.xml`, commit `a7afb52`). Si la laptop cambia de IP hay que recrear el certificado y recompilar |
 | 6.5 APK release firmado y Crashlytics | **Pendiente de decisión del equipo** | No se hizo. No se declara fuera del alcance hasta que el equipo lo decida por escrito |
