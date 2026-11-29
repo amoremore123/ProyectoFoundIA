@@ -1,27 +1,43 @@
-# Push y Firebase Auth (H57 y H72) · estado al 29/11/2026
+# Push y Firebase Auth (H57 y H72) · pruebas del 29/11/2026
 
-Entorno: laptop de Amore, proyecto Docker `foundia-demo` (perfil `https`), proyecto de Firebase `foundia-2a615`.
-La cuenta de servicio se generó en la consola de Firebase el 29/11 y se guarda **fuera del proyecto y de Git** (carpeta
-`secretos` del usuario); en el servidor llega por la variable `FIREBASE_CREDENCIALES_JSON` del `.env`, que tampoco está en Git.
+**Importante: estas pruebas se hicieron en un emulador Android (Medium_Phone, Android con Google Play), no en un teléfono
+físico.** Amore no tiene un Android. Lo que solo un teléfono real demuestra se declara abajo como «sin probar».
+
+Entorno: laptop de Amore, proyecto Docker `foundia-demo` (base nueva con los datos de demostración), la app apuntando por
+HTTP a `10.0.2.2` (puertos 8081 y 8000). Proyecto de Firebase `foundia-2a615`. La cuenta de servicio se generó en la consola de
+Firebase el 29/11 y se guarda fuera del proyecto y de Git; llega al servidor por `FIREBASE_CREDENCIALES_JSON` del `.env`
+(también fuera de Git).
+
+## Resultados
 
 | Caso | Esperado | Obtenido | Estado |
 | --- | --- | --- | --- |
-| La API reconoce la cuenta de servicio | La variable llega a `api` y `admin-api` y el log ya no dice «Push apagado» | La variable está en los dos contenedores y el log ya no dice «Push apagado» | Probado |
-| H72: `POST /api/auth/firebase-token` con sesión de `ana@` | 200 con un token personalizado (antes, sin credenciales, daba 503) | 200 con `token`, `uid` y `expiraEn` | Probado en la API (por HTTPS, `:8445`) |
-| H72: la app inicia sesión en Firebase con ese token y aparece el UID en Firebase → Authentication | UID visible en la consola | — | **Sin probar** (falta un Android y la app apuntando al servidor) |
-| H72: «cerrar sesión en todos los dispositivos» revoca la sesión de Firebase | La sesión deja de renovarse | — | **Sin probar** |
-| H57: el teléfono queda registrado (fila en `dispositivos`) | Una fila nueva para la cuenta | — | **Sin probar** (falta un Android) |
-| H57/H69: push con la app cerrada desde Avisos masivos | Llega en menos de un minuto, con captura; al tocarlo abre la pantalla correcta | — | **Sin probar** (falta un Android) |
-| Push con el permiso negado y con otra cuenta | No llega el push; el aviso sí aparece en la bandeja | — | **Sin probar** |
+| La API usa la cuenta de servicio | El log ya no dice «Push apagado» | Correcto | Probado |
+| H72: `POST /api/auth/firebase-token` | 200 con un token personalizado (antes, sin credenciales, 503) | 200 | Probado en la API |
+| Firebase acepta ese token | `signInWithCustomToken` responde 200 | 200 | Probado |
+| H57: el emulador queda registrado | Una fila nueva en `dispositivos` con la cuenta | Filas `ANDROID` para `ana@` y `luis@` | Probado en emulador |
+| H57/H69: push con la app cerrada | La notificación llega desde Avisos masivos | Llegó en pocos segundos con la app cerrada (`am kill`, sin «forzar detención»). Captura `push-firebase/01-push-con-la-app-cerrada.png` | Probado en emulador |
+| Tocar la notificación | Abre la pantalla de avisos | Abre «Tus novedades» con el aviso. Captura `02-al-tocar-abre-novedades.png` | Probado en emulador |
+| Permiso de notificaciones negado | No llega push; el aviso aparece en la bandeja | 0 notificaciones en la barra; el aviso «Aviso sin permiso» está en `GET /api/notificaciones` sin leer | Probado en emulador |
+| H72: la app entra a Firebase Auth | Aparece el usuario y su fecha de acceso cambia | Con Luis (`foundia-3`, acceso 22/11) la fecha pasó a 29/11 tras iniciar sesión en la app. Captura `03-firebase-auth-usuarios-29-nov.jpg`. El log de la app dice «entrada con el token personalizado = true» | Probado en emulador |
 
-## Conclusión
+## Error encontrado y corregido
 
-El **servidor** ya tiene Firebase activo y emite tokens de Firebase Auth. **Falta todo lo que ocurre en un teléfono**:
-registro del dispositivo, llegada del push con la app cerrada y el inicio de sesión en Firebase desde la app. No se marca
-H57 ni H72 como terminados hasta tener esas pruebas con captura.
+Antes de la corrección la app **nunca entraba a Firebase Auth**: el cliente HTTP no mandaba la sesión a ninguna ruta
+`/api/auth/*` salvo cerrar sesión, así que `POST /api/auth/firebase-token` llegaba sin token y el servidor respondía 401. El
+fallo era silencioso (la app seguía funcionando con su sesión normal). Se corrigió para que esa ruta lleve la sesión
+(`rutaLlevaSesion`) y se agregó `RutaSesionTest` (4 pruebas). Ahora la app deja una línea en el log con el resultado.
+
+## Sin probar
+
+- **Ningún teléfono físico.** Todo se hizo en emulador.
+- «Cerrar sesión en todos los dispositivos» y que la sesión de Firebase deje de renovarse (depende de la decisión H72 A o B,
+  todavía sin respuesta escrita del equipo).
+- Que un push de la cuenta A **no** llegue a un dispositivo con la sesión de la cuenta B.
+- H50 (aviso de reclamo aceptado con la app cerrada): el mecanismo es el mismo push, pero no se probó ese aviso concreto.
+- Push con un teléfono en segundo plano largo tiempo, ahorro de batería de fabricantes distintos, etc.
 
 ## Pendiente de seguridad
 
 Al terminar la presentación, borrar la clave de la cuenta de servicio en la consola de Firebase (Configuración del proyecto →
-Cuentas de servicio) y quitarla del `.env`. En la carpeta Descargas queda además una clave más vieja (21/11) que conviene
-borrar o revocar.
+Cuentas de servicio) y quitarla del `.env`. En Descargas queda además una clave más vieja (21/11) que conviene borrar o revocar.
