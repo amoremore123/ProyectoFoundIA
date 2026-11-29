@@ -21,10 +21,17 @@ integrado de la herramienta rechaza el certificado propio) y **no se probó desd
 | Servidor tras reiniciar Docker | vuelve con `docker compose -p foundia-demo --profile https up -d` | Volvió; la API tardó unos segundos (502 al inicio) |
 | Push | apagado sin cuenta de servicio | El log de la API dice «Push apagado: falta FIREBASE_CREDENCIALES_JSON» |
 
+## Desde otro dispositivo (29/11/2026)
+
+- Se creó la regla de firewall «FoundIA HTTPS local» (puertos 8443 a 8446, solo red privada) y el Wi-Fi pasó a **red privada**;
+  la salida del comando confirmó la regla activa y los 4 puertos escuchan en `0.0.0.0`.
+- **Amore informó que abrió la web de FoundIA desde su celular, en el mismo Wi-Fi, por `https://192.168.1.10:8443`, y funciona.**
+  Es su reporte: **no hay captura de esa prueba** en el repositorio y no se anotó qué celular ni qué navegador. Para que sea
+  evidencia completa falta una captura del celular con la barra de direcciones.
+
 ## Sin probar
 
-- Abrir la web o el panel desde un **teléfono u otra PC del Wi-Fi**. Falta la regla del firewall (PowerShell como
-  administrador) y cambiar el Wi-Fi de red **pública** a **privada**.
+- El **panel** (`:8444`) y la **cámara en vivo** desde otro dispositivo (solo se confirmó la web de usuarios, ver abajo).
 - Que la **cámara en vivo** de la web pida permiso por HTTPS.
 - El **límite de visitas de H67** por HTTPS: lo probó Leonel el 28/11 (ver `docs/integracion/https-local.md`); aquí no se repitió.
 - La app Android por HTTPS (ver `entrega-amore-sprint4.md`).
