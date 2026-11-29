@@ -19,6 +19,8 @@ import com.proyectointegrador.movil.ui.components.*
 }
 @Composable fun PropiosScreen(volver:()->Unit,detalle:(Long)->Unit,sugerencias:(Long)->Unit,editar:(Long)->Unit={},vm:PropiosViewModel=viewModel(factory=fabrica())) {
  val estado by vm.estado.collectAsStateWithLifecycle();val accion by vm.accion.collectAsStateWithLifecycle();val porEliminar by vm.porEliminar.collectAsStateWithLifecycle()
+ // Al volver de editar (u otra pantalla) la lista se actualiza sola. La pantalla se recrea al volver, por eso la decisión vive en el ViewModel.
+ androidx.lifecycle.compose.LifecycleEventEffect(androidx.lifecycle.Lifecycle.Event.ON_RESUME) {vm.refrescarAlVolver()}
  Pagina("Mis publicaciones",volver){Consulta(estado,vm::recargar){objetos,recargar->
   TextButton(onClick=recargar){Text("Actualizar publicaciones")}
   EstadoAccion(accion)

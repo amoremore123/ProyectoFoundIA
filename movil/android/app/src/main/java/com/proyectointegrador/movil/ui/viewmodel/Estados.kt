@@ -44,5 +44,18 @@ open class CargaViewModel<T>(private val cargar:suspend()->T) : AccionViewModel(
             catch(e:Exception){_estado.value=EstadoConsulta(cargando=false,error=e.comoErrorDatos().mensaje)}
         }
     }
+    /**
+     * Al volver a la pantalla (por ejemplo, tras editar una publicación): renueva los datos sin vaciar lo que ya se ve.
+     * Si la carga inicial sigue en curso no la repite, y si la renovación falla conserva los datos anteriores.
+     */
+    fun refrescarAlVolver() {
+        if(_estado.value.cargando) return
+        carga?.cancel()
+        carga=viewModelScope.launch {
+            try {_estado.value=EstadoConsulta(datos=cargar(),cargando=false)}
+            catch(e:CancellationException){throw e}
+            catch(e:Exception){}
+        }
+    }
     protected fun actualizar(dato:T) {_estado.value=EstadoConsulta(datos=dato,cargando=false)}
 }
