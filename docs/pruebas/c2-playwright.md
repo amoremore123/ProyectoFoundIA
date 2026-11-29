@@ -30,7 +30,7 @@ con su propia pantalla.
 | `e2e/sprint4-avisos.e2e.js` | Un aviso destacado creado en el panel aparece en Inicio, abre su página y desaparece al retirarlo | H71 |
 | | El canal de cada tipo de aviso (teléfono, correo, ambos o solo la bandeja) se guarda en la cuenta | H68 |
 | | Un mensaje del chat reportado en la web se resuelve en el panel y el autor recibe la advertencia sin saber quién reportó | H56 |
-| | El panel muestra las versiones restaurables y el comando para ensayarlas, sin restaurar desde la web | H70 |
+| | El panel muestra las versiones restaurables; el botón «Restaurar la versión …» exige escribir la versión y RESTAURAR, y se cancela sin restaurar | H70 |
 | `e2e/sprint4-difusion.e2e.js` | Una visita y un registro por el enlace de una campaña aparecen en el tablero de alcance del panel (y una recarga no vuelve a contar) | H67 |
 | | El panel prepara el texto de una campaña para X con su enlace y registra lo publicado | H66 |
 | | Un aviso masivo para el personal de biblioteca se envía tras la vista previa y llega a su bandeja | H69 |
@@ -132,3 +132,40 @@ API de `frontend/web` con la migración `migracion_extra_etiquetas_qr.sql` aplic
   nueva: sus objetos comparten el nombre («Billetera», «Lentes»).
 - La comparación por imagen solo comprueba que el botón aparece: no llama a la IA para no gastar el cupo
   gratuito de Groq. El resultado real con Groq se probó a mano (lentes 95 % ALTO, casaca 0 % BAJO).
+
+## Resultado del 29/11/2026: cierre del Sprint 4 sobre lo integrado
+
+**30 de 30 pruebas en verde** (4,7 minutos), con Playwright 1.65.1 y Chrome, una a la vez.
+
+- Código: `frontend/web` igual a `dev/leonel` (`9fc3f10`), que reúne las tres ramas, más la prueba de H70 actualizada
+  al botón de restaurar del panel.
+- Servicios: proyecto de Compose aislado `foundia-qa` (MySQL 8.0 nuevo creado con `script.sql`, que trae las 16
+  migraciones; 36 tablas), Spring, Django, Mailpit y las dos webs en contenedores. No se usó la base de la
+  presentación.
+
+| Archivo | Pruebas | Resultado |
+| --- | --- | --- |
+| `chat.e2e.js` | 4 (H55, H56, H62, H63) | ✅ 4 |
+| `cuenta.e2e.js` | 3 (H11, H12, H33) | ✅ 3 |
+| `custodia.e2e.js` | 2 (H41 a H44) | ✅ 2 |
+| `extras.e2e.js` | 5 (extras 1 a 5) | ✅ 5 |
+| `panel-y-perfil.e2e.js` | 5 (H36, H58, H59, H60, H64, H73) | ✅ 5 |
+| `publicacion.e2e.js` | 3 (H1, H3, H4, H18, M1) | ✅ 3 |
+| `sprint4-avisos.e2e.js` | 4 (H56, H68, H70, H71) | ✅ 4 |
+| `sprint4-difusion.e2e.js` | 4 (H64, H66, H67, H69) | ✅ 4 |
+
+La prueba de H70 abre el formulario de restaurar, comprueba que el envío sigue deshabilitado hasta escribir la versión
+y RESTAURAR, y cancela. **No se envió ninguna restauración.** La restauración real la prueba Leonel en su QA.
+
+### Segunda corrida del 29/11/2026, después de las correcciones de pantallas
+
+**29 de 30 en verde** (4,8 minutos), sobre el mismo QA y con las correcciones de `docs/pruebas/sprint4-yajaira/pantallas.md`.
+
+- Falló `chat.e2e.js` › «H63: la biblioteca ve el mensaje en su bandeja del panel y responde»: al responder, el panel
+  mostró «Error interno del servidor». En los registros de Spring, `POST /api/conversaciones/{id}/leida` respondió 500
+  por `Duplicate entry … for key 'lecturas_chat.uq_lecturas_chat'`: dos marcas de leído de la misma conversación a la
+  vez intentan crear la misma fila (`ChatService`, buscar y luego insertar sin bloqueo). En el QA apareció 44 veces en
+  40 minutos.
+- Es intermitente: repetida dos veces sola, pasó las dos (17,1 s y 16,4 s). La primera corrida del día también pasó.
+- No es de la web: es del backend de Spring. **Pendiente de avisar a Leonel**; no se cambió su capa.
+

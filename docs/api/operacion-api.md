@@ -1,14 +1,19 @@
 # Operación de la API: Swagger, estado, caché, secretos y hora
 
-Responsable: Yajaira · Rama: `frontend/web` · 25/11/2026. Extras para Desarrollo de Aplicaciones Web.
+Responsable: Yajaira · Rama: `frontend/web` · 25/11/2026 (Swagger actualizado el 29/11/2026). Extras para Desarrollo de Aplicaciones Web.
 
 ## Swagger / OpenAPI (Spring)
 
-- **http://localhost:8081/swagger-ui.html**: la API completa para recorrerla en vivo (61 rutas).
-- **http://localhost:8081/v3/api-docs**: el contrato OpenAPI en JSON.
+**Apagado por defecto**: en producción no se publica el mapa completo de la API. Se enciende con
+`SWAGGER_HABILITADO=true` (en el `.env` de la raíz, o `SWAGGER_HABILITADO=true docker compose up -d api`).
+
+- Encendido: **http://localhost:8081/swagger-ui.html** (la API en vivo) y **http://localhost:8081/v3/api-docs**
+  (el contrato OpenAPI en JSON). Apagado, las dos rutas no existen.
 - Para probar rutas con sesión: `POST /api/auth/login`, copiar `token` y pegarlo en **Authorize**.
-- Públicos (solo lectura). Dependencia `springdoc-openapi-starter-webmvc-ui` 2.8.17; configuración en
-  `config/OpenApiConfig.java`.
+- Configuración en `config/OpenApiConfig.java` y la sección `springdoc` de `application.yml`. Lo prueban
+  `SwaggerIntegrationTest` (encendido) y `SwaggerApagadoIntegrationTest` (apagado).
+- Al integrar `dev/leonel` (27/11) había dos configuraciones de Swagger, la de Leonel (apagada salvo
+  `SWAGGER_HABILITADO`) y la de esta rama (siempre encendida): se dejó una sola, la de Leonel.
 
 ## Estado del servicio (Spring Actuator)
 

@@ -94,6 +94,8 @@ class ModoMantenimientoMiddleware:
 
     VIGENCIA_SEGUNDOS = 2
     RECUERDA_MANTENIMIENTO_SEGUNDOS = 120
+    # Tope para esperar el fin de una restauración que dejó de verse en la tabla
+    ESPERA_FIN_SEGUNDOS = 600
     METODOS_DE_ESCRITURA = ("POST", "PUT", "PATCH", "DELETE")
 
     def __init__(self, get_response):
@@ -101,20 +103,42 @@ class ModoMantenimientoMiddleware:
         self._consultado_en = 0.0
         self._en_mantenimiento = False
         self._ultimo_mantenimiento = 0.0
+        self._restauracion_vista = None  # id de la última restauración en curso que se vio
 
     def _hay_mantenimiento(self):
         ahora = time.monotonic()
         if ahora - self._consultado_en < self.VIGENCIA_SEGUNDOS:
             return self._en_mantenimiento
         try:
-            self._en_mantenimiento = restauracion_en_curso() is not None
+            en_curso = restauracion_en_curso()
+            if en_curso is not None:
+                self._restauracion_vista = en_curso.id
+                self._ultimo_mantenimiento = ahora
+                self._en_mantenimiento = True
+            else:
+                self._en_mantenimiento = self._esperando_que_termine(ahora)
         except DatabaseError:
             # La base se está reemplazando: se mantiene el mantenimiento si lo hubo hace poco
             self._en_mantenimiento = ahora - self._ultimo_mantenimiento < self.RECUERDA_MANTENIMIENTO_SEGUNDOS
-        if self._en_mantenimiento:
-            self._ultimo_mantenimiento = ahora
+            if self._en_mantenimiento:
+                self._ultimo_mantenimiento = ahora
         self._consultado_en = ahora
         return self._en_mantenimiento
+
+    def _esperando_que_termine(self, ahora):
+        """Al cargar la versión, la tabla restauraciones es la vieja hasta que el script devuelve el historial.
+
+        Si antes se vio una restauración en curso, se sigue en mantenimiento hasta verla COMPLETADA o FALLIDA,
+        con un tope por si nunca vuelve (probado el 29/11/2026: sin esto, una escritura entraba a mitad).
+        """
+        if self._restauracion_vista is None:
+            return False
+        estado = (Restauracion.objects.filter(id=self._restauracion_vista)
+                  .values_list("estado", flat=True).first())
+        if estado in ("COMPLETADA", "FALLIDA") or ahora - self._ultimo_mantenimiento >= self.ESPERA_FIN_SEGUNDOS:
+            self._restauracion_vista = None
+            return False
+        return True
 
     def __call__(self, request):
         if (request.method in self.METODOS_DE_ESCRITURA and request.path.startswith("/api/admin/")

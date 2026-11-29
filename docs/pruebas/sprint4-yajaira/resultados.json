@@ -1,0 +1,510 @@
+[
+  {
+    "pantalla": "Conversaciones",
+    "capa": "web",
+    "ancho": 320,
+    "archivo": "web-conversaciones-320.jpg",
+    "desborde": 0,
+    "contraste": 0,
+    "contrasteEjemplo": "",
+    "otras": [],
+    "tab": {
+      "alcanzados": 12,
+      "sinFoco": []
+    }
+  },
+  {
+    "pantalla": "Conversaciones",
+    "capa": "web",
+    "ancho": 375,
+    "archivo": "web-conversaciones-375.jpg",
+    "desborde": 0,
+    "contraste": 0,
+    "contrasteEjemplo": "",
+    "otras": [],
+    "tab": {
+      "alcanzados": 12,
+      "sinFoco": []
+    }
+  },
+  {
+    "pantalla": "Conversaciones",
+    "capa": "web",
+    "ancho": 1280,
+    "archivo": "web-conversaciones-1280.jpg",
+    "desborde": 0,
+    "contraste": 0,
+    "contrasteEjemplo": "",
+    "otras": [],
+    "tab": {
+      "alcanzados": 14,
+      "sinFoco": []
+    }
+  },
+  {
+    "pantalla": "Conversación (con foto)",
+    "capa": "web",
+    "ancho": 320,
+    "archivo": "web-conversacion-foto-320.jpg",
+    "desborde": 0,
+    "contraste": 0,
+    "contrasteEjemplo": "",
+    "otras": [],
+    "tab": {
+      "alcanzados": 17,
+      "sinFoco": []
+    }
+  },
+  {
+    "pantalla": "Conversación (con foto)",
+    "capa": "web",
+    "ancho": 375,
+    "archivo": "web-conversacion-foto-375.jpg",
+    "desborde": 0,
+    "contraste": 0,
+    "contrasteEjemplo": "",
+    "otras": [],
+    "tab": {
+      "alcanzados": 17,
+      "sinFoco": []
+    }
+  },
+  {
+    "pantalla": "Conversación (con foto)",
+    "capa": "web",
+    "ancho": 1280,
+    "archivo": "web-conversacion-foto-1280.jpg",
+    "desborde": 0,
+    "contraste": 0,
+    "contrasteEjemplo": "",
+    "otras": [],
+    "tab": {
+      "alcanzados": 19,
+      "sinFoco": []
+    }
+  },
+  {
+    "pantalla": "Perfil (foto)",
+    "capa": "web",
+    "ancho": 320,
+    "archivo": "web-perfil-foto-320.jpg",
+    "desborde": 0,
+    "contraste": 0,
+    "contrasteEjemplo": "",
+    "otras": [],
+    "tab": {
+      "alcanzados": 25,
+      "sinFoco": []
+    }
+  },
+  {
+    "pantalla": "Perfil (foto)",
+    "capa": "web",
+    "ancho": 375,
+    "archivo": "web-perfil-foto-375.jpg",
+    "desborde": 0,
+    "contraste": 0,
+    "contrasteEjemplo": "",
+    "otras": [],
+    "tab": {
+      "alcanzados": 25,
+      "sinFoco": []
+    }
+  },
+  {
+    "pantalla": "Perfil (foto)",
+    "capa": "web",
+    "ancho": 1280,
+    "archivo": "web-perfil-foto-1280.jpg",
+    "desborde": 0,
+    "contraste": 0,
+    "contrasteEjemplo": "",
+    "otras": [],
+    "tab": {
+      "alcanzados": 26,
+      "sinFoco": []
+    }
+  },
+  {
+    "pantalla": "Notificaciones (canal por tipo)",
+    "capa": "web",
+    "ancho": 320,
+    "archivo": "web-notificaciones-canal-320.jpg",
+    "desborde": 0,
+    "contraste": 0,
+    "contrasteEjemplo": "",
+    "otras": [],
+    "tab": {
+      "alcanzados": 19,
+      "sinFoco": []
+    }
+  },
+  {
+    "pantalla": "Notificaciones (canal por tipo)",
+    "capa": "web",
+    "ancho": 375,
+    "archivo": "web-notificaciones-canal-375.jpg",
+    "desborde": 0,
+    "contraste": 0,
+    "contrasteEjemplo": "",
+    "otras": [],
+    "tab": {
+      "alcanzados": 19,
+      "sinFoco": []
+    }
+  },
+  {
+    "pantalla": "Notificaciones (canal por tipo)",
+    "capa": "web",
+    "ancho": 1280,
+    "archivo": "web-notificaciones-canal-1280.jpg",
+    "desborde": 0,
+    "contraste": 0,
+    "contrasteEjemplo": "",
+    "otras": [],
+    "tab": {
+      "alcanzados": 21,
+      "sinFoco": []
+    }
+  },
+  {
+    "pantalla": "Inicio (avisos destacados)",
+    "capa": "web",
+    "ancho": 320,
+    "archivo": "web-inicio-avisos-320.jpg",
+    "desborde": 0,
+    "contraste": 0,
+    "contrasteEjemplo": "",
+    "otras": [],
+    "tab": {
+      "alcanzados": 30,
+      "sinFoco": [
+        "input «Buscar objeto por palabras clave»"
+      ]
+    }
+  },
+  {
+    "pantalla": "Inicio (avisos destacados)",
+    "capa": "web",
+    "ancho": 375,
+    "archivo": "web-inicio-avisos-375.jpg",
+    "desborde": 0,
+    "contraste": 0,
+    "contrasteEjemplo": "",
+    "otras": [],
+    "tab": {
+      "alcanzados": 30,
+      "sinFoco": [
+        "input «Buscar objeto por palabras clave»"
+      ]
+    }
+  },
+  {
+    "pantalla": "Inicio (avisos destacados)",
+    "capa": "web",
+    "ancho": 1280,
+    "archivo": "web-inicio-avisos-1280.jpg",
+    "desborde": 0,
+    "contraste": 0,
+    "contrasteEjemplo": "",
+    "otras": [],
+    "tab": {
+      "alcanzados": 28,
+      "sinFoco": []
+    }
+  },
+  {
+    "pantalla": "Respaldos (botón de restaurar)",
+    "capa": "panel",
+    "ancho": 320,
+    "archivo": "panel-respaldos-320.jpg",
+    "desborde": 0,
+    "contraste": 0,
+    "contrasteEjemplo": "",
+    "otras": [],
+    "tab": {
+      "alcanzados": 25,
+      "sinFoco": []
+    }
+  },
+  {
+    "pantalla": "Respaldos (botón de restaurar)",
+    "capa": "panel",
+    "ancho": 375,
+    "archivo": "panel-respaldos-375.jpg",
+    "desborde": 0,
+    "contraste": 0,
+    "contrasteEjemplo": "",
+    "otras": [],
+    "tab": {
+      "alcanzados": 25,
+      "sinFoco": []
+    }
+  },
+  {
+    "pantalla": "Respaldos (botón de restaurar)",
+    "capa": "panel",
+    "ancho": 1280,
+    "archivo": "panel-respaldos-1280.jpg",
+    "desborde": 0,
+    "contraste": 0,
+    "contrasteEjemplo": "",
+    "otras": [],
+    "tab": {
+      "alcanzados": 25,
+      "sinFoco": []
+    }
+  },
+  {
+    "pantalla": "Campañas y Alcance",
+    "capa": "panel",
+    "ancho": 320,
+    "archivo": "panel-campanas-alcance-320.jpg",
+    "desborde": 0,
+    "contraste": 0,
+    "contrasteEjemplo": "",
+    "otras": [],
+    "tab": {
+      "alcanzados": 30,
+      "sinFoco": []
+    }
+  },
+  {
+    "pantalla": "Campañas y Alcance",
+    "capa": "panel",
+    "ancho": 375,
+    "archivo": "panel-campanas-alcance-375.jpg",
+    "desborde": 0,
+    "contraste": 0,
+    "contrasteEjemplo": "",
+    "otras": [],
+    "tab": {
+      "alcanzados": 30,
+      "sinFoco": []
+    }
+  },
+  {
+    "pantalla": "Campañas y Alcance",
+    "capa": "panel",
+    "ancho": 1280,
+    "archivo": "panel-campanas-alcance-1280.jpg",
+    "desborde": 0,
+    "contraste": 0,
+    "contrasteEjemplo": "",
+    "otras": [],
+    "tab": {
+      "alcanzados": 30,
+      "sinFoco": []
+    }
+  },
+  {
+    "pantalla": "Avisos destacados",
+    "capa": "panel",
+    "ancho": 320,
+    "archivo": "panel-avisos-destacados-320.jpg",
+    "desborde": 0,
+    "contraste": 0,
+    "contrasteEjemplo": "",
+    "otras": [],
+    "tab": {
+      "alcanzados": 28,
+      "sinFoco": []
+    }
+  },
+  {
+    "pantalla": "Avisos destacados",
+    "capa": "panel",
+    "ancho": 375,
+    "archivo": "panel-avisos-destacados-375.jpg",
+    "desborde": 0,
+    "contraste": 0,
+    "contrasteEjemplo": "",
+    "otras": [],
+    "tab": {
+      "alcanzados": 28,
+      "sinFoco": []
+    }
+  },
+  {
+    "pantalla": "Avisos destacados",
+    "capa": "panel",
+    "ancho": 1280,
+    "archivo": "panel-avisos-destacados-1280.jpg",
+    "desborde": 0,
+    "contraste": 0,
+    "contrasteEjemplo": "",
+    "otras": [],
+    "tab": {
+      "alcanzados": 28,
+      "sinFoco": []
+    }
+  },
+  {
+    "pantalla": "Avisos masivos",
+    "capa": "panel",
+    "ancho": 320,
+    "archivo": "panel-avisos-masivos-320.jpg",
+    "desborde": 0,
+    "contraste": 0,
+    "contrasteEjemplo": "",
+    "otras": [],
+    "tab": {
+      "alcanzados": 28,
+      "sinFoco": []
+    }
+  },
+  {
+    "pantalla": "Avisos masivos",
+    "capa": "panel",
+    "ancho": 375,
+    "archivo": "panel-avisos-masivos-375.jpg",
+    "desborde": 0,
+    "contraste": 0,
+    "contrasteEjemplo": "",
+    "otras": [],
+    "tab": {
+      "alcanzados": 28,
+      "sinFoco": []
+    }
+  },
+  {
+    "pantalla": "Avisos masivos",
+    "capa": "panel",
+    "ancho": 1280,
+    "archivo": "panel-avisos-masivos-1280.jpg",
+    "desborde": 0,
+    "contraste": 0,
+    "contrasteEjemplo": "",
+    "otras": [],
+    "tab": {
+      "alcanzados": 28,
+      "sinFoco": []
+    }
+  },
+  {
+    "pantalla": "Reportes del chat",
+    "capa": "panel",
+    "ancho": 320,
+    "archivo": "panel-reportes-chat-320.jpg",
+    "desborde": 0,
+    "contraste": 0,
+    "contrasteEjemplo": "",
+    "otras": [],
+    "tab": {
+      "alcanzados": 26,
+      "sinFoco": []
+    }
+  },
+  {
+    "pantalla": "Reportes del chat",
+    "capa": "panel",
+    "ancho": 375,
+    "archivo": "panel-reportes-chat-375.jpg",
+    "desborde": 0,
+    "contraste": 0,
+    "contrasteEjemplo": "",
+    "otras": [],
+    "tab": {
+      "alcanzados": 26,
+      "sinFoco": []
+    }
+  },
+  {
+    "pantalla": "Reportes del chat",
+    "capa": "panel",
+    "ancho": 1280,
+    "archivo": "panel-reportes-chat-1280.jpg",
+    "desborde": 0,
+    "contraste": 0,
+    "contrasteEjemplo": "",
+    "otras": [],
+    "tab": {
+      "alcanzados": 26,
+      "sinFoco": []
+    }
+  },
+  {
+    "pantalla": "Mensajes de reclamos",
+    "capa": "panel",
+    "ancho": 320,
+    "archivo": "panel-mensajes-reclamos-320.jpg",
+    "desborde": 0,
+    "contraste": 0,
+    "contrasteEjemplo": "",
+    "otras": [],
+    "tab": {
+      "alcanzados": 28,
+      "sinFoco": []
+    }
+  },
+  {
+    "pantalla": "Mensajes de reclamos",
+    "capa": "panel",
+    "ancho": 375,
+    "archivo": "panel-mensajes-reclamos-375.jpg",
+    "desborde": 0,
+    "contraste": 0,
+    "contrasteEjemplo": "",
+    "otras": [],
+    "tab": {
+      "alcanzados": 28,
+      "sinFoco": []
+    }
+  },
+  {
+    "pantalla": "Mensajes de reclamos",
+    "capa": "panel",
+    "ancho": 1280,
+    "archivo": "panel-mensajes-reclamos-1280.jpg",
+    "desborde": 0,
+    "contraste": 0,
+    "contrasteEjemplo": "",
+    "otras": [],
+    "tab": {
+      "alcanzados": 28,
+      "sinFoco": []
+    }
+  },
+  {
+    "pantalla": "Eliminaciones de cuenta",
+    "capa": "panel",
+    "ancho": 320,
+    "archivo": "panel-eliminaciones-320.jpg",
+    "desborde": 0,
+    "contraste": 0,
+    "contrasteEjemplo": "",
+    "otras": [],
+    "tab": {
+      "alcanzados": 23,
+      "sinFoco": []
+    }
+  },
+  {
+    "pantalla": "Eliminaciones de cuenta",
+    "capa": "panel",
+    "ancho": 375,
+    "archivo": "panel-eliminaciones-375.jpg",
+    "desborde": 0,
+    "contraste": 0,
+    "contrasteEjemplo": "",
+    "otras": [],
+    "tab": {
+      "alcanzados": 23,
+      "sinFoco": []
+    }
+  },
+  {
+    "pantalla": "Eliminaciones de cuenta",
+    "capa": "panel",
+    "ancho": 1280,
+    "archivo": "panel-eliminaciones-1280.jpg",
+    "desborde": 0,
+    "contraste": 0,
+    "contrasteEjemplo": "",
+    "otras": [],
+    "tab": {
+      "alcanzados": 23,
+      "sinFoco": []
+    }
+  }
+]

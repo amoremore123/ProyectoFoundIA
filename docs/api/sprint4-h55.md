@@ -122,3 +122,23 @@ perfil (H64).
 - **Web y panel:** hecho el 27/11/2026 por Amore (commit `0eafacb`, rama `frontend/web`). Probado contra QA:
   sin sesión `401`, quien conversa `200`, alguien ajeno `404`, y la web la carga con la sesión
   (`docs/pruebas/sprint4-integracion/integracion-27-11.md`).
+
+## Arreglo del 29/11/2026: marcar como leída con pedidos simultáneos
+
+**Hallazgo de Yajaira** en la corrida de C2 del 29/11 (`docs/pruebas/c2-playwright.md`): `POST /api/conversaciones/{id}/leida`
+respondía `500` de forma intermitente (44 veces en 40 minutos en su QA). La web y el panel consultan cada pocos
+segundos, y dos pedidos del mismo usuario a la vez buscaban la lectura, no la encontraban y los dos intentaban
+crearla: el segundo chocaba con `uq_lecturas_chat`. El mismo código tenía un segundo problema: con dos
+actualizaciones a la vez, la más lenta podía bajar el último mensaje leído y volver a mostrar «sin leer».
+
+**Arreglo:** una sola sentencia que crea la fila o la actualiza y se queda con el mayor valor
+(`LecturaChatRepository.marcarLeido`: `INSERT … ON DUPLICATE KEY UPDATE ultimo_mensaje_id = GREATEST(…)`). El
+contador de sin leer se lee de la base (`ultimoLeido`). La API no cambia: sigue respondiendo `204`.
+
+| Prueba | Resultado |
+| --- | --- |
+| `LecturaChatConcurrenteIntegrationTest`, con el código anterior: 8 pedidos a la vez, 10 rondas | Falla en la ronda 0 con la violación de `uq_lecturas_chat` (reproduce el `500`) |
+| La misma prueba con el arreglo | 10 rondas sin errores; una sola fila con el último mensaje |
+| Un pedido atrasado después de uno nuevo | No baja lo ya leído |
+| MySQL 8.0.46 real (QA): 8 sentencias a la vez con valores 1 a 9, luego una con 4 | Una fila, valor 9; después sigue en 9; sin advertencias de MySQL |
+| Suite completa de Spring | 632 pruebas, 0 fallos |

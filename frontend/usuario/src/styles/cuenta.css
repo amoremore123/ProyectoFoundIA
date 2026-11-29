@@ -95,7 +95,7 @@ html[data-tema='oscuro'] .eliminacion-chip { color: #fdb022; background: rgba(25
 .decision-coincidencia > .btn { align-self: flex-start; }
 
 /* H23 - Aviso de posible coincidencia */
-.notificacion-tipo.tipo-coincidencia { background: var(--primary-50, #eef3fb); color: var(--primary); }
+.notificacion-tipo.tipo-coincidencia { background: var(--primary-50, #eef3fb); color: var(--primary-700, var(--primary)); }
 
 /* H24 - Preferencias de avisos */
 .preferencias { padding: 14px 16px; }

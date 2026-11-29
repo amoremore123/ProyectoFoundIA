@@ -1,11 +1,13 @@
 """H70: restaurar una versión desde el panel, con doble confirmación y modo mantenimiento."""
 from datetime import timedelta
+from unittest import mock
 
 import bcrypt
 from django.utils import timezone
 from rest_framework.test import APITestCase
 
 from .models import Respaldo, Restauracion, SolicitudEliminacion, Usuario
+from .restaurar_panel import ModoMantenimientoMiddleware
 from .tests import PASSWORD, token_de
 
 
@@ -113,3 +115,53 @@ class RestaurarDesdeElPanelTests(APITestCase):
         self.assertEqual(rosa.estado, "ELIMINADO")
         self.client.credentials(HTTP_AUTHORIZATION=f"Bearer {token_de(self.ana)}")
         self.assertEqual(self.client.post("/api/admin/solicitudes-eliminacion/reaplicar/").status_code, 403)
+
+
+class MantenimientoHastaVerTerminadaTests(APITestCase):
+    """Al cargar la versión, la tabla restauraciones es la vieja hasta que el script devuelve el historial.
+
+    Probado el 29/11/2026 en QA: en esos segundos el mantenimiento se apagaba y una escritura podía entrar.
+    """
+
+    def crear(self, **campos):
+        datos = {"version": "20261124T014717Z", "modo": "APLICADA", "estado": "EN_PROCESO",
+                 "respaldo_base": "b", "respaldo_fotos": "f", "iniciado_en": timezone.now()}
+        datos.update(campos)
+        return Restauracion.objects.create(**datos)
+
+    def setUp(self):
+        self.reloj = [1000.0]
+        parche = mock.patch("nucleo.restaurar_panel.time.monotonic", lambda: self.reloj[0])
+        parche.start()
+        self.addCleanup(parche.stop)
+        self.middleware = ModoMantenimientoMiddleware(lambda pedido: None)
+
+    def hay(self, avanzar=2.5):
+        self.reloj[0] += avanzar
+        return self.middleware._hay_mantenimiento()
+
+    def test_sigue_con_la_tabla_de_la_version_cargada_hasta_verla_terminada(self):
+        en_curso = self.crear()
+        self.assertTrue(self.hay())
+        # La base de la versión: su tabla no tiene la restauración en curso
+        Restauracion.objects.all().delete()
+        self.crear(version="20261120T000000Z", estado="COMPLETADA")
+        self.assertTrue(self.hay())
+        # Vuelve el historial: la restauración está otra vez EN_PROCESO
+        self.crear(id=en_curso.id)
+        self.assertTrue(self.hay())
+        Restauracion.objects.filter(id=en_curso.id).update(estado="COMPLETADA")
+        self.assertFalse(self.hay())
+
+    def test_fallida_termina_y_si_nunca_vuelve_se_apaga_a_los_10_minutos(self):
+        primera = self.crear()
+        self.assertTrue(self.hay())
+        Restauracion.objects.filter(id=primera.id).update(estado="FALLIDA")
+        self.assertFalse(self.hay())
+
+        self.crear(version="20261125T000000Z")
+        self.assertTrue(self.hay())
+        Restauracion.objects.all().delete()
+        self.assertTrue(self.hay())
+        self.assertTrue(self.hay(9 * 60))
+        self.assertFalse(self.hay(2 * 60))

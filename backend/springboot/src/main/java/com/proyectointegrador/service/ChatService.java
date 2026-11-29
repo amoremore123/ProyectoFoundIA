@@ -9,7 +9,6 @@ import com.proyectointegrador.entity.BloqueoChat;
 import com.proyectointegrador.entity.Conversacion;
 import com.proyectointegrador.entity.EstadoContacto;
 import com.proyectointegrador.entity.EstadoObjeto;
-import com.proyectointegrador.entity.LecturaChat;
 import com.proyectointegrador.entity.MensajeChat;
 import com.proyectointegrador.entity.ReporteMensaje;
 import com.proyectointegrador.entity.Rol;
@@ -405,14 +404,8 @@ public class ChatService {
     }
 
     private void marcarLeido(Long conversacionId, Long usuarioId, long hasta) {
-        LecturaChat l = lecturas.findByConversacionIdAndUsuarioId(conversacionId, usuarioId).orElseGet(() -> {
-            LecturaChat nueva = new LecturaChat();
-            nueva.setConversacionId(conversacionId);
-            nueva.setUsuarioId(usuarioId);
-            return nueva;
-        });
-        if (hasta > l.getUltimoMensajeId()) l.setUltimoMensajeId(hasta);
-        lecturas.save(l);
+        // Una sola sentencia: con varios pedidos a la vez, buscar y luego crear chocaba con uq_lecturas_chat (500)
+        lecturas.marcarLeido(conversacionId, usuarioId, hasta);
     }
 
     // --- respuestas ---
@@ -428,8 +421,7 @@ public class ChatService {
                 ? new Participante(null, "Biblioteca", false)
                 : otro == null ? null : new Participante(otro.getId(), otro.getNombre(),
                         otro.getFotoPerfilUrl() != null && !bloqueada(c, yo));
-        long leido = lecturas.findByConversacionIdAndUsuarioId(c.getId(), yo.getId())
-                .map(LecturaChat::getUltimoMensajeId).orElse(0L);
+        long leido = lecturas.ultimoLeido(c.getId(), yo.getId()).orElse(0L);
         long sinLeer = mensajes.countByConversacionIdAndIdGreaterThanAndAutorIdNot(c.getId(), leido, yo.getId());
         MensajeResponse ultimo = mensajes.findTopByConversacionIdOrderByIdDesc(c.getId()).map(this::mensaje).orElse(null);
         boolean lectura = soloLectura(c);

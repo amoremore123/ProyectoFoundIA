@@ -193,7 +193,8 @@ img { display: block; max-width: 100%; }
   .sidebar-logo { flex-direction: row; align-items: center; padding: 0; }
   .sidebar-menu { flex-direction: row; overflow-x: auto; gap: 4px; margin: 0 -4px; padding: 0 4px; scrollbar-width: none; }
   .sidebar-link { flex-shrink: 0; height: 36px; font-size: 13px; }
-  .sidebar-pie { flex-direction: row; align-items: center; justify-content: space-between; padding-top: 10px; }
+  .sidebar-pie { flex-direction: row; flex-wrap: wrap; align-items: center; justify-content: space-between; padding-top: 10px; }
+  .sidebar-pie .sidebar-legales { flex-basis: 100%; margin-top: 0; }
   .sidebar-perfil { flex: 1; padding: 0; }
   .admin-contenido { padding: 24px 16px 48px; }
 }

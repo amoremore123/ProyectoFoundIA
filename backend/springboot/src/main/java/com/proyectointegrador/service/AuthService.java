@@ -10,6 +10,7 @@ import com.proyectointegrador.dto.UsuarioResponse;
 import com.proyectointegrador.dto.VerificarRequest;
 import com.proyectointegrador.entity.EstadoUsuario;
 import com.proyectointegrador.entity.Rol;
+import org.springframework.security.access.AccessDeniedException;
 import com.proyectointegrador.entity.Usuario;
 import com.proyectointegrador.exception.CodigoVerificacionException;
 import com.proyectointegrador.exception.CuentaBloqueadaException;
@@ -49,6 +50,8 @@ public class AuthService {
 
     private static final String MENSAJE_CREDENCIALES = "Correo o contraseña incorrectos.";
     private static final String MENSAJE_CUENTA_SUSPENDIDA = "Tu cuenta está suspendida. Contacta al administrador.";
+    private static final String MENSAJE_CUENTA_ADMIN = "Esta es una cuenta de administración: entra por el panel. "
+            + "Para usar la web o la app, usa tu cuenta personal.";
     private static final SecureRandom RANDOM = new SecureRandom();
 
     private final UsuarioRepository usuarioRepository;
@@ -224,6 +227,11 @@ public class AuthService {
         }
         if (!usuario.isVerificado()) {
             throw new CuentaNoVerificadaException("Debes verificar tu correo antes de iniciar sesión.");
+        }
+        // Las cuentas de administración se usan solo en el panel (mínimo privilegio). Se comprueba después de la
+        // contraseña: a quien no la sabe no se le revela el rol. El panel entra por Django y su token sigue sirviendo.
+        if (usuario.getRol() == Rol.ADMIN) {
+            throw new AccessDeniedException(MENSAJE_CUENTA_ADMIN);
         }
 
         if (usuario.getIntentosFallidos() != 0 || usuario.getBloqueadoHasta() != null) {
