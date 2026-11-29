@@ -69,8 +69,10 @@ export default function Login() {
         setBloqueadoHasta(Date.now() + minutosDeBloqueo(mensaje) * 60 * 1000);
         setError(mensaje);
       } else if (status === 403) {
-        setSinVerificar(true);
-        setError(mensajeError(err, 'Debes verificar tu correo antes de iniciar sesión.'));
+        // 403 es «falta verificar el correo» o una cuenta de administración (solo entra por el panel)
+        const mensaje = mensajeError(err, 'Debes verificar tu correo antes de iniciar sesión.');
+        setSinVerificar(/verific/i.test(mensaje));
+        setError(mensaje);
       } else if (!err?.response) {
         setError('No hay conexión con el servidor. Revisa que la API esté encendida.');
       } else {

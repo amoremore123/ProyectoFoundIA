@@ -1,6 +1,7 @@
 package com.proyectointegrador.service;
 
 import com.proyectointegrador.entity.EstadoUsuario;
+import com.proyectointegrador.entity.Rol;
 import com.proyectointegrador.entity.Usuario;
 import com.proyectointegrador.repository.UsuarioRepository;
 import com.proyectointegrador.security.JwtService;
@@ -264,5 +265,39 @@ class AuthSecurityIntegrationTest {
                 .andExpect(status().isTooManyRequests());
         assertThat(usuarioRepository.findByCorreo(CORREO).orElseThrow().getCodigoVerificacion()).isEqualTo(nuevo);
         verify(emailService, times(1)).enviarCodigoVerificacion(anyString(), anyString(), anyString(), anyLong());
+    }
+    private void ponerRol(Rol rol) {
+        usuario.setRol(rol);
+        usuario = usuarioRepository.saveAndFlush(usuario);
+    }
+
+    @Test
+    @DisplayName("Una cuenta ADMIN no entra a la web ni a la app: 403 y se le indica el panel")
+    void adminNoEntraALaWeb() throws Exception {
+        ponerRol(Rol.ADMIN);
+        mockMvc.perform(post("/api/auth/login").contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"correo\":\"" + CORREO + "\",\"password\":\"Segura123!\"}"))
+                .andExpect(status().isForbidden())
+                .andExpect(jsonPath("$.token").doesNotExist())
+                .andExpect(jsonPath("$.mensaje").value(containsString("panel")));
+    }
+
+    @Test
+    @DisplayName("Con una contraseña incorrecta, una cuenta ADMIN recibe el mismo 401 que cualquiera (no revela el rol)")
+    void adminConPasswordIncorrectaNoRevelaElRol() throws Exception {
+        ponerRol(Rol.ADMIN);
+        mockMvc.perform(post("/api/auth/login").contentType(MediaType.APPLICATION_JSON).content(LOGIN_INCORRECTO))
+                .andExpect(status().isUnauthorized())
+                .andExpect(jsonPath("$.mensaje").value(org.hamcrest.Matchers.not(containsString("panel"))));
+    }
+
+    @Test
+    @DisplayName("Una cuenta BIBLIOTECA sigue entrando a la web (decisión pendiente del equipo)")
+    void bibliotecaSigueEntrando() throws Exception {
+        ponerRol(Rol.BIBLIOTECA);
+        mockMvc.perform(post("/api/auth/login").contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"correo\":\"" + CORREO + "\",\"password\":\"Segura123!\"}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.token").exists());
     }
 }
