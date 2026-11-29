@@ -47,6 +47,11 @@ La base de la presentación es nueva (`script.sql` y `seed.sql` + datos de demos
 
 ### Cambios que hice en la capa de otras personas (con permiso del equipo)
 
+- **29/11: integré `mobile/android` en `dev/leonel`** (Amore escribió en la rama de Leonel, con permiso del equipo según Amore y con
+  la regla del 28/11: se trajo `dev/leonel` justo antes, `git fetch` y avance solo con `--ff-only`, sin push forzado). Antes, el CI
+  de `mobile/android` con `dev/leonel` ya dentro (`4f542fd`) pasó en verde en las 5 suites. Esa integración lleva a `dev/leonel`
+  los arreglos de H72, M6, M5 y M4, las pruebas nuevas y la documentación de Android.
+
 Avisado aquí como pide la regla de ramas del 28/11:
 - **Web y panel (Yajaira), 27/11:** H62 fotos privadas del chat (`0eafacb`), H70 botón de restaurar con doble confirmación (`ba4c869`) y H34 pantalla de eliminaciones de cuenta (`964f236`), más la unión de `dev/leonel` en `frontend/web` (`415777f`).
 - **Backend (Leonel), 27/11:** el servicio de respaldo reintenta en minutos si el candado sigue tomado, con su prueba (`48e8fcc`).
