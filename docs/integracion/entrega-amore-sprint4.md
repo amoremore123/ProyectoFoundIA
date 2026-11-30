@@ -114,7 +114,7 @@ sigue sin confirmación escrita del grupo.
 - **30/11: revisión de la web que pidió Leonel** (capa de Yajaira, panel de administración): se encontró y corrigió un fallo real en
   «Objetos» del panel por HTTPS (el enlace a la página 2 llegaba con `http://`). Cambio en `frontend/admin/src/services/api.js` con
   4 pruebas, y se reconstruyó solo el contenedor del panel en la demo. Detalle, lo no revisado y la causa de fondo (Django) en
-  `docs/pruebas/sprint4-amore/revision-web-30-11.md`. Falta avisar al grupo (rama y cambio) y el CI de GitHub.
+  `docs/pruebas/sprint4-amore/revision-web-30-11.md`. Amore avisó al grupo el 30/11 (según Amore; Yaja respondió «oks», Leonel todavía no). El CI de GitHub salió verde en las 5 suites en `dev/leonel` y `mobile/android` (commit `61804b0`).
 - **30/11, repaso técnico de la demo** (solo lectura): los 8 contenedores arriba, API de Spring, web de usuario y de administración,
   y los puertos HTTPS 8443, 8444 y 8445 responden 200; la laptop tiene la IP 192.168.1.10 en esta red. La raíz del panel (8000) y del
   HTTPS 8446 responde 404, que **no se verificó si es lo normal** para esa API. Esto no reemplaza el ensayo completo.
