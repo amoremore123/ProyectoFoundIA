@@ -321,6 +321,14 @@ ul { list-style: none; margin: 0; padding: 0; }
 
 .campo-label { font-size: 13px; font-weight: 600; color: var(--text); padding: 0; }
 
+/* Contraseña con el botón para verla u ocultarla (CampoPassword) */
+.campo-password { position: relative; }
+.campo-password .input { padding-right: 52px; }
+.campo-password .input::-ms-reveal, .campo-password .input::-ms-clear { display: none; } /* Edge ya trae su propio ojito */
+.campo-password-ver { position: absolute; top: 0; right: 0; bottom: 0; display: grid; place-items: center; width: 46px; padding: 0; border: 0; border-radius: var(--radio-sm); background: none; color: var(--text-muted); cursor: pointer; }
+.campo-password-ver:hover { color: var(--text); }
+.campo-password-ver:focus-visible { outline: 2px solid var(--primary); outline-offset: -4px; }
+
 .input {
   width: 100%;
   height: 42px;

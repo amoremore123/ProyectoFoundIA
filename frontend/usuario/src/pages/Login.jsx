@@ -4,6 +4,7 @@ import { useAuth } from '../context/AuthContext';
 import AuthLayout from '../layouts/AuthLayout';
 import Logo from '../components/Logo';
 import Icono from '../components/Icono';
+import CampoPassword from '../components/CampoPassword';
 import { mensajeError, reenviarCodigo } from '../services/api';
 
 const MINUTOS_BLOQUEO = 15;
@@ -139,18 +140,14 @@ export default function Login() {
           />
         </label>
 
-        <label className="campo">
-          <span className="campo-label">Contraseña *</span>
-          <input
-            type="password"
-            className="input"
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            placeholder="••••••••"
-            required
-            autoComplete="current-password"
-          />
-        </label>
+        <CampoPassword
+          etiqueta="Contraseña"
+          value={password}
+          onChange={(e) => setPassword(e.target.value)}
+          placeholder="••••••••"
+          required
+          autoComplete="current-password"
+        />
 
         <p className="auth-olvido">
           <Link to={correo.trim() ? `/recuperar-password?correo=${encodeURIComponent(correo.trim().toLowerCase())}` : '/recuperar-password'}>
