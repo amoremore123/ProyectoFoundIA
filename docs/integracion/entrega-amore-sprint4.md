@@ -102,6 +102,12 @@ sigue sin confirmación escrita del grupo.
   la regla del 28/11: se trajo `dev/leonel` justo antes, `git fetch` y avance solo con `--ff-only`, sin push forzado). Antes, el CI
   de `mobile/android` con `dev/leonel` ya dentro (`4f542fd`) pasó en verde en las 5 suites. Esa integración lleva a `dev/leonel`
   los arreglos de H72, M6, M5 y M4, las pruebas nuevas y la documentación de Android.
+- **30/11: optimicé la lista de objetos en el backend** (`bd396ac`, escrito en `dev/leonel`, capa de Leonel; Amore lo escribió
+  con el permiso del equipo del 28/11, trayendo `dev/leonel` justo antes y sin push forzado). `ObjetoRepository.java`: los listados con
+  filtros traen autor, categoría y fotos en una sola consulta (antes 620 consultas por petición con 606 objetos, ahora 10), y
+  `application.yml`: se comprimen las respuestas JSON. **No cambia el formato de la respuesta.** Pasan las 614 pruebas de Spring.
+  Mediciones y límites en `docs/pruebas/sprint4-amore/prueba-de-carga.md`. Queda por confirmar el aviso al grupo y el CI de GitHub.
+- **30/11: H56, aviso del chat al desbloquear** (`3caaf10`): solo Android, sin tocar otras capas.
 
 Avisado aquí como pide la regla de ramas del 28/11:
 - **Web y panel (Yajaira), 27/11:** H62 fotos privadas del chat (`0eafacb`), H70 botón de restaurar con doble confirmación (`ba4c869`) y H34 pantalla de eliminaciones de cuenta (`964f236`), más la unión de `dev/leonel` en `frontend/web` (`415777f`).
