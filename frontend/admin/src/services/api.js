@@ -75,6 +75,18 @@ export function mensajeError(error, fallback = 'Ocurrió un error inesperado') {
   return error?.message || fallback;
 }
 
+// El enlace «next» de Django llega como URL absoluta y, detrás del proxy HTTPS, con http:// (Django no sabe que el visitante
+// entró por https). El navegador bloquea esa petición, así que se pide solo la ruta y la consulta, con el mismo origen de la API.
+export function rutaSiguiente(url) {
+  if (!url) return null;
+  try {
+    const u = new URL(url, API_URL);
+    return `${u.pathname}${u.search}`;
+  } catch {
+    return url;
+  }
+}
+
 // Las listas de Django vienen paginadas de 10 en 10: se recorren todas las páginas.
 async function obtenerTodas(ruta) {
   const todos = [];
@@ -83,7 +95,7 @@ async function obtenerTodas(ruta) {
     const { data } = await api.get(siguiente);
     if (Array.isArray(data)) return data;
     todos.push(...(data?.results || []));
-    siguiente = data?.next || null;
+    siguiente = rutaSiguiente(data?.next);
   }
   return todos;
 }
