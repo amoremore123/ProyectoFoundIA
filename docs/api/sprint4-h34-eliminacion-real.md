@@ -63,7 +63,8 @@ fila. Si un archivo ya no existe, igual se da por borrado.
    se envía cuando la transacción ya se confirmó, para no avisar algo que no ocurrió). Si el correo falla, la
    eliminación queda hecha igual y la respuesta lo indica (`correoEnviado: false`).
 6. Plazo (decisión 5): el Reglamento de la Ley 29733 (D.S. 003-2013-JUS) da **10 días hábiles** para atender la
-   cancelación. El panel muestra la fecha límite y las solicitudes vencidas primero. Confirmar con el docente.
+   cancelación. El panel muestra la fecha límite y las solicitudes vencidas primero. **No se pudo confirmar con el docente**
+   (PDF «Cierre definitivo», decisión 6; respuesta del 30/11/2026 informada por Amore, Scrum Master del Sprint 4).
 
 ## Rutas (Django, solo `ADMIN`)
 
@@ -157,6 +158,7 @@ el estado muestra `ATENDIDA` o `RECHAZADA` (con el motivo).
   límite, vista previa, atender con la confirmación del correo y rechazar con motivo. Probado contra QA con
   una cuenta vacía (`docs/pruebas/sprint4-integracion/integracion-27-11.md`). **Falta:** atender una cuenta
   con publicaciones, fotos y chat desde esa pantalla. Android no necesita cambios.
-- **Pendiente de confirmar con el docente:** el plazo de atención (ver «Reglas»).
+- **Sin confirmar con el docente:** el plazo de atención (ver «Reglas»). El equipo informó que no se pudo confirmar
+  (decisión 6, opción B); queda como riesgo abierto.
 - Al actualizar: aplicar la migración, reconstruir `api` y `admin-api` (el panel necesita `MAIL_HOST` para el
   correo; ya está en `docker-compose.yml`).

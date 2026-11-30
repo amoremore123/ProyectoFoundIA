@@ -89,5 +89,6 @@ error no volvió a aparecer.
 
 ## Fuera del alcance
 
-Ninguno declarado por mí. Las 6 decisiones del equipo (sección 3 del PDF «Cierre definitivo») figuran aquí como
-pendientes: no tengo una respuesta escrita del grupo que pueda citar.
+Ninguno declarado por mí. **Actualización (30/11/2026, Leonel):** Amore, Scrum Master del Sprint 4, informó las
+respuestas a las 6 decisiones del PDF «Cierre definitivo»: `1 A, 2 B, 3 B, 4 A, 5 B, 6 B`. Están registradas en
+`entrega-amore-sprint4.md` y en los contratos de H72, H64, H34 y H51. Ninguna cambia la web.
