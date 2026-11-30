@@ -19,7 +19,7 @@ async function renderizar() {
 
 beforeEach(() => {
   getReportes.mockReset(); resolverReporte.mockReset(); getPublicacion.mockReset();
-  getPublicacion.mockResolvedValue({ id: 15, nombre: 'Mochila', estado: 'OCULTO', descripcion: 'Texto reportado', fotos: ['/uploads/a.jpg'] });
+  getPublicacion.mockResolvedValue({ id: 15, nombre: 'Mochila', estado: 'OCULTO', descripcion: 'Texto reportado', publicado_por: 'Luis Ramos', fotos: ['/uploads/a.jpg'] });
   getReportes.mockResolvedValue(LISTA.map((r) => ({ ...r })));
 });
 afterEach(() => cleanup());
@@ -43,6 +43,7 @@ describe('H28 - Resolución de reportes', () => {
     const vista = await screen.findByRole('region', { name: 'Publicación reportada #15' });
     expect(vista.textContent).toContain('Texto reportado');
     expect(vista.textContent).toContain('OCULTO');
+    expect(vista.textContent).toContain('Publicado por Luis Ramos');
     expect(vista.querySelector('img').getAttribute('src')).toMatch(/\/uploads\/a\.jpg$/);
   });
 

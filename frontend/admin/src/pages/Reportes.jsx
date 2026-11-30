@@ -262,6 +262,7 @@ function VistaPublicacion({ id }) {
   return (
     <section className="vista-publicacion" aria-label={`Publicación reportada #${pub.id}`}>
       <p><strong>{pub.nombre}</strong> · {pub.estado}</p>
+      <p className="nota-tabla">Publicado por {pub.publicado_por || '—'}</p>
       <p className="nota-tabla">{pub.descripcion || 'Sin descripción.'}</p>
       {pub.fotos?.length ? (
         <div className="vista-publicacion-fotos">
