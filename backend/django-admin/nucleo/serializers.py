@@ -48,6 +48,8 @@ class CategoriaSerializer(serializers.ModelSerializer):
 class ObjetoSerializer(serializers.ModelSerializer):
     categoria_nombre = serializers.SerializerMethodField()
     publicado_por = serializers.SerializerMethodField()
+    # Para revisar un reporte desde el panel: rutas /uploads/... de las fotos de la publicación
+    fotos = serializers.SerializerMethodField()
     categoria = serializers.PrimaryKeyRelatedField(
         queryset=Categoria.objects.all(), write_only=True
     )
@@ -73,8 +75,12 @@ class ObjetoSerializer(serializers.ModelSerializer):
             "usuario",
             "categoria_nombre",
             "publicado_por",
+            "fotos",
         ]
         read_only_fields = ["id", "fecha_publicacion", "fecha_actualizacion"]
+
+    def get_fotos(self, obj) -> list:
+        return [f.url for f in obj.fotos.all()]
 
     def get_categoria_nombre(self, obj) -> str:
         return obj.categoria.nombre if obj.categoria else ""

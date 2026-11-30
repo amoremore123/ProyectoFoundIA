@@ -127,6 +127,7 @@ export const patchUsuario = async (id, payload) => {
 };
 
 export const getPublicaciones = async () => obtenerTodas('/api/admin/publicaciones/');
+export const getPublicacion = async (id) => (await api.get(`/api/admin/publicaciones/${id}/`)).data;
 
 export const patchPublicacion = async (id, payload) => {
   const { data } = await api.patch(`/api/admin/publicaciones/${id}/`, payload);

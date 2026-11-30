@@ -121,3 +121,9 @@
 .masivo-vista { padding: 12px 14px; border-radius: 8px; background: rgba(31, 111, 235, .08); border: 1px solid rgba(31, 111, 235, .3); display: grid; gap: 4px; }
 .masivo-vista p { margin: 0; }
 
+
+/* Reportes: vista previa de la publicación reportada */
+.vista-publicacion { display: grid; gap: 6px; margin: 8px 0 12px; }
+.vista-publicacion p { margin: 0; }
+.vista-publicacion-fotos { display: flex; flex-wrap: wrap; gap: 8px; }
+.vista-publicacion-fotos img { width: 120px; height: 120px; object-fit: cover; border-radius: 10px; display: block; }
