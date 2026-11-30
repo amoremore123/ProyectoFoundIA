@@ -108,6 +108,12 @@ sigue sin confirmación escrita del grupo.
   `application.yml`: se comprimen las respuestas JSON. **No cambia el formato de la respuesta.** Pasan las 614 pruebas de Spring.
   Mediciones y límites en `docs/pruebas/sprint4-amore/prueba-de-carga.md`. Amore avisó al grupo el 30/11 (según Amore). El CI de GitHub salió verde en las 5 suites en `dev/leonel` y `mobile/android` (commit `1ef1ab7`, que incluye este cambio).
 - **30/11: H56, aviso del chat al desbloquear** (`3caaf10`): solo Android, sin tocar otras capas.
+- **30/11: listas perezosas** en Mis publicaciones, Avisos y Mensajes (`c1e4e34`) y **rediseño de la interfaz Android con la paleta de la web**
+  (`ee6c283`, más un ajuste de espacios en Detalle): solo Android, sin tocar otras capas. Evidencia y lo no probado en
+  `docs/pruebas/sprint4-amore/auditoria-ui-rendimiento.md`. El CI de GitHub salió verde en las 5 suites en `ee6c283`.
+- **30/11, repaso técnico de la demo** (solo lectura): los 8 contenedores arriba, API de Spring, web de usuario y de administración,
+  y los puertos HTTPS 8443, 8444 y 8445 responden 200; la laptop tiene la IP 192.168.1.10 en esta red. La raíz del panel (8000) y del
+  HTTPS 8446 responde 404, que **no se verificó si es lo normal** para esa API. Esto no reemplaza el ensayo completo.
 
 Avisado aquí como pide la regla de ramas del 28/11:
 - **Web y panel (Yajaira), 27/11:** H62 fotos privadas del chat (`0eafacb`), H70 botón de restaurar con doble confirmación (`ba4c869`) y H34 pantalla de eliminaciones de cuenta (`964f236`), más la unión de `dev/leonel` en `frontend/web` (`415777f`).

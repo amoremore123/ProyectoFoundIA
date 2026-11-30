@@ -22,15 +22,17 @@ import com.proyectointegrador.movil.ui.viewmodel.ObjetosViewModel
    item{Cabecera("Publicación",volver=onBack)}
    when {
     cargando->item{Esqueleto()}
-    error!=null->item{AvisoEstado(error!!,true);BotonPrincipal("Reintentar",{viewModel.cargarDetalle(objetoId)})}
+    error!=null->item{Column(verticalArrangement=Arrangement.spacedBy(16.dp)){AvisoEstado(error!!,true);BotonPrincipal("Reintentar",{viewModel.cargarDetalle(objetoId)})}}
     objeto!=null->{val o=objeto!!
      item{if(o.fotosSeguras.size>1)LazyRow(horizontalArrangement=Arrangement.spacedBy(12.dp)){items(o.fotosSeguras,key={it.id},contentType={"foto"}){foto->FotoObjeto(o.copy(fotos=listOf(foto)),Modifier.width(280.dp).height(260.dp).clip(RoundedCornerShape(26.dp)))}} else FotoObjeto(o,Modifier.fillMaxWidth().height(260.dp).clip(RoundedCornerShape(26.dp)))}
      item{Row(horizontalArrangement=Arrangement.spacedBy(8.dp),verticalAlignment=Alignment.CenterVertically){TipoChip(o.tipoSeguro);Text(com.proyectointegrador.movil.domain.etiquetaEstadoObjeto(o.estado),style=MaterialTheme.typography.labelSmall,color=MaterialTheme.colorScheme.onSurfaceVariant)};Spacer(Modifier.height(10.dp));Text(o.nombre,style=MaterialTheme.typography.headlineLarge);o.categoria?.nombre?.let {Text(it,style=MaterialTheme.typography.titleSmall,color=MaterialTheme.colorScheme.primary)}}
      if (o.estado == "EN_CUSTODIA") item {
-      AvisoEstado("En custodia en la biblioteca")
-      BotonPrincipal("Reclamar o consultar mi reclamo", { onReclamo(o.id) })
+      Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
+       AvisoEstado("En custodia en la biblioteca")
+       BotonPrincipal("Reclamar o consultar mi reclamo", { onReclamo(o.id) })
+      }
      }
-     aviso?.let {item{AvisoEstado(it);TextButton(onClick={viewModel.cargarDetalle(objetoId)}){Text("Actualizar publicación")}}}
+     aviso?.let {item{Column(verticalArrangement=Arrangement.spacedBy(8.dp)){AvisoEstado(it);TextButton(onClick={viewModel.cargarDetalle(objetoId)}){Text("Actualizar publicación")}}}}
      item{Panel {FilaDato(Simbolos.Lugar,o.ubicacion?:"Sin ubicación");HorizontalDivider(color=MaterialTheme.colorScheme.outlineVariant);FilaDato(Simbolos.Fecha,o.fechaObjeto?:"Sin fecha");FilaDato(Simbolos.Perfil,o.publicadoPor?.nombreCompleto?:"Comunidad Tecsup")}}
      if(o.latitud!=null&&o.longitud!=null) item{MapaUbicacion(o.latitud,o.longitud,o.ubicacion?:o.nombre)}
      item{Text("Los detalles importan",style=MaterialTheme.typography.titleLarge);Spacer(Modifier.height(10.dp));Text(o.descripcion?.ifBlank {"Sin descripción"}?:"Sin descripción",style=MaterialTheme.typography.bodyLarge)}
