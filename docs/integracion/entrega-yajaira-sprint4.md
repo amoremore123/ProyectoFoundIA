@@ -1,7 +1,7 @@
 # Entrega de Yajaira - Sprint 4 (web)
 
-Fecha: 29/11/2026. Rama `frontend/web`, que parte de `dev/leonel` (`ecfa808`, traída con `--ff-only`), más los
-documentos de los puntos 11 y 12. Las pruebas son sobre `55c71fd`; `ecfa808` solo agrega un documento. Reparto: «Sprint 4 · Cierre del proyecto» y los PDF «Sprint 4 · Cierre final» (28/11/2026) y
+Fecha: 29/11/2026, actualizada el 30/11/2026. Rama `frontend/web`, que parte de `dev/leonel` (`1dab6ff`, traída con
+`--ff-only`), más los cambios del 30/11 (abajo). Cada prueba dice sobre qué código se hizo. Reparto: «Sprint 4 · Cierre del proyecto» y los PDF «Sprint 4 · Cierre final» (28/11/2026) y
 «Sprint 4 · Cierre definitivo» (29/11/2026).
 
 No se hizo merge a `main` ni push forzado. «Probado» quiere decir probado de punta a punta con la API real y una base
@@ -35,6 +35,18 @@ commits `0eafacb`, `ba4c869` y `964f236`. Yo actualicé las pruebas de H70 a ese
 de H34 con una cuenta con datos (punto 12, abajo). M1, categorías que ya no se usan en los filtros, y H36, mensaje
 para las cuentas ADMIN en el inicio de sesión: Leonel, 29/11, commits `a1df734` y `335634c`.
 
+## Cambios del 30/11/2026 (no estaban en el PDF de cierre)
+
+Se hicieron después de los puntos 11 y 12. **Pendiente:** que el equipo acepte por escrito incluirlos en la entrega.
+
+| Cambio | Qué hace | Estado |
+| --- | --- | --- |
+| Historial de FINDI | Conserva la conversación al recargar o pasar por Iniciar sesión, hasta que la persona pulsa «Terminar conversación». Es de una sola cuenta, se borra al cerrar sesión y no guarda fotos | Probado en Vitest y Chrome; **sin recorrido en C2 ni celular físico**. El cierre a los 5 segundos no se pudo reproducir |
+| Ojito en las contraseñas | Muestra u oculta la contraseña en Iniciar sesión y Crear cuenta | Probado en Vitest y Chrome; **C2 no pulsa el ojito y no se probó en un celular físico** |
+| Correos reales (opcional) | `docker-compose.correo.yml`: Mailpit guarda la copia y reenvía el correo a la persona. Apagado por defecto; no cambia Spring, Django ni `docker-compose.yml` | Probado con un servidor de correo falso; **sin probar con Gmail**. Falta revisar la política de privacidad antes de usarlo con personas reales |
+
+Evidencia: `docs/pruebas/sprint4-yajaira/findi-y-ojito/README.md` y `docs/integracion/correo-real.md`.
+
 ## Trabajo en el backend
 
 - `8bd4661`: Swagger/OpenAPI, Actuator (`/actuator/health`), caché de categorías (60 s), secretos fuera del
@@ -50,7 +62,12 @@ para las cuentas ADMIN en el inicio de sesión: Leonel, 29/11, commits `a1df734`
 
 ## Pruebas
 
-- **Punto 11 · C2 sobre el código final (`55c71fd`), 29/11/2026: 30 de 30 en verde** en la primera corrida (5,0
+- **C2 con los cambios del 30/11 (`1dab6ff` más esos cambios), 30/11/2026: 30 de 30 en verde** en la primera corrida
+  (5,2 minutos), en `foundia-qa-c2` con una base nueva y sin errores `500`. Es la corrida sobre el código que se
+  entrega **si el equipo acepta los cambios**; si no, vale la del punto 11.
+- **Vitest con los cambios del 30/11:** web de usuarios 390, todas en verde. El panel no cambió.
+- **FINDI y ojito en Chrome, 30/11/2026:** 40 de 40 comprobaciones.
+- **Punto 11 · C2 sobre `55c71fd`, 29/11/2026: 30 de 30 en verde** en la primera corrida (5,0
   minutos), en `foundia-qa` con una base nueva. Los registros de Spring y Django no mostraron errores `500`.
 - **Punto 12 · H34 con datos (`55c71fd`), 29/11/2026: 25 de 25 comprobaciones correctas**, solo en el QA y desde la
   pantalla del panel: cuenta con publicación con foto y chat con foto, `401` al iniciar sesión, datos anonimizados,
@@ -83,9 +100,12 @@ error no volvió a aparecer.
   rechazo desde el panel. El punto 12 no los pedía.
 - La web desde un celular por `https://IP:8443` (opcional): no la probé yo. Amore la abrió desde el suyo el 29/11
   (`docs/pruebas/sprint4-amore/https-laptop.md`); no revisé los avisos de contenido mixto ni de CORS.
-- Modo oscuro y lectores de pantalla en las pantallas del Sprint 4.
-- Las pantallas a 320, 375 y 1280 px no se volvieron a medir sobre `55c71fd`.
-- El CI de los commits de los puntos 11 y 12 se revisa después del push. El de `55c71fd` está en verde en las 5 capas.
+- Los cambios del 30/11: lo que falta está en su tabla.
+- Modo oscuro y lectores de pantalla en las pantallas del Sprint 4. El modo oscuro solo se revisó en los cambios del
+  30/11.
+- Las pantallas a 320, 375 y 1280 px no se volvieron a medir sobre `55c71fd` ni con los cambios del 30/11.
+- El CI de los cambios del 30/11 se revisa después del push. El de los puntos 11 y 12 (`aa8b17d`) está en verde en las
+  5 capas.
 
 ## Fuera del alcance
 
