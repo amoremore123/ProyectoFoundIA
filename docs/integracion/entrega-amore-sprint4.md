@@ -49,9 +49,9 @@ La base de la presentación es nueva (`script.sql` y `seed.sql` + datos de demos
 
 - **Punto 7, pruebas en un Android físico: sin probar.** No hay un Android disponible (Amore solo tiene iPhone). Lo del push con la
   app cerrada, Firebase Auth, M4, M5, M6 y H73 está probado **en emulador**, no en teléfono.
-  Texto propuesto para declararlo fuera del alcance (**la decisión todavía no está por escrito en el grupo**):
-  «Fuera del alcance: pruebas en un Android físico. Motivo: no se consiguió un Android; probado en emulador. Decisión del grupo:
-  pendiente de confirmar por escrito.»
+  **Fuera del alcance, por decisión de Amore (30/11/2026):** las pruebas en un Android físico no se hacen. Motivo: no se consiguió un
+  Android; lo probado en emulador queda como evidencia. Amore lo decide como Scrum Master. **En el repositorio no hay una confirmación
+  escrita del grupo sobre esto**; si el grupo la da, se agrega aquí con su fecha.
 - **Punto 8, prueba inestable: corregida.** `ViewModelsMvvmTest › soloLaBusquedaMasRecienteActualizaLaPantalla` falló una vez en el
   CI (29/11, `b63e449`). Se pasó de `runTest` a `runBlocking` avanzando el reloj virtual con el planificador del despachador de
   pruebas, para que no dependa de excepciones sueltas de otras pruebas de la clase. Resultado: 10 de 10 corridas en verde de
