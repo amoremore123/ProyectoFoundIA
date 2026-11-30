@@ -1,6 +1,7 @@
 package com.proyectointegrador.movil.ui.screens.coincidencias
 import androidx.compose.foundation.*
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -21,11 +22,10 @@ import com.proyectointegrador.movil.ui.components.*
  val estado by vm.estado.collectAsStateWithLifecycle();val accion by vm.accion.collectAsStateWithLifecycle();val porEliminar by vm.porEliminar.collectAsStateWithLifecycle()
  // Al volver de editar (u otra pantalla) la lista se actualiza sola. La pantalla se recrea al volver, por eso la decisión vive en el ViewModel.
  androidx.lifecycle.compose.LifecycleEventEffect(androidx.lifecycle.Lifecycle.Event.ON_RESUME) {vm.refrescarAlVolver()}
- Pagina("Mis publicaciones",volver){Consulta(estado,vm::recargar){objetos,recargar->
-  TextButton(onClick=recargar){Text("Actualizar publicaciones")}
-  EstadoAccion(accion)
-  if(objetos.isEmpty())Vacio("Tu historia empieza aquí","Publica lo que perdiste o encontraste para conectar con tu comunidad.",Simbolos.Caja)
-  objetos.forEach {o->Panel{TipoChip(o.tipoSeguro);if(o.fotosSeguras.isNotEmpty())FotoObjeto(o,Modifier.fillMaxWidth().height(160.dp).clip(RoundedCornerShape(16.dp)));Text(o.nombre,style=MaterialTheme.typography.titleMedium);Text(com.proyectointegrador.movil.domain.etiquetaEstadoObjeto(o.estado),style=MaterialTheme.typography.labelSmall)
+ PaginaLazy("Mis publicaciones",volver){consultaLazy(estado,vm::recargar){objetos,recargar->
+  item(key="actualizar",contentType="accion"){Column(verticalArrangement=Arrangement.spacedBy(16.dp)){TextButton(onClick=recargar){Text("Actualizar publicaciones")};EstadoAccion(accion)}}
+  if(objetos.isEmpty())item(key="vacio",contentType="vacio"){Vacio("Tu historia empieza aquí","Publica lo que perdiste o encontraste para conectar con tu comunidad.",Simbolos.Caja)}
+  items(objetos,key={it.id},contentType={"publicacion"}){o->Panel{TipoChip(o.tipoSeguro);if(o.fotosSeguras.isNotEmpty())FotoObjeto(o,Modifier.fillMaxWidth().height(160.dp).clip(RoundedCornerShape(16.dp)));Text(o.nombre,style=MaterialTheme.typography.titleMedium);Text(com.proyectointegrador.movil.domain.etiquetaEstadoObjeto(o.estado),style=MaterialTheme.typography.labelSmall)
    if(o.estado in listOf("ACTIVO","RECUPERADO"))OutlinedButton(onClick={detalle(o.id)},modifier=Modifier.fillMaxWidth()){Text("Ver publicación")}
    if(com.proyectointegrador.movil.domain.puedeEditarPublicacion(o.estado))OutlinedButton(onClick={editar(o.id)},enabled=!accion.ocupada,modifier=Modifier.fillMaxWidth()){Text("Editar")}
    if(com.proyectointegrador.movil.domain.puedeEliminarPublicacion(o.estado))TextButton(onClick={vm.pedirEliminar(o)},enabled=!accion.ocupada){Text("Eliminar")}

@@ -41,16 +41,16 @@ import com.proyectointegrador.movil.ui.viewmodel.ConversacionesViewModel
 @Composable
 fun ConversacionesScreen(volver: () -> Unit, abrir: (String) -> Unit, vm: ConversacionesViewModel = viewModel(factory = fabrica())) {
     val estado by vm.estado.collectAsStateWithLifecycle()
-    Pagina("Mensajes", volver) {
-        Consulta(estado, vm::recargar) { lectura, recargar ->
+    PaginaLazy("Mensajes", volver) {
+        consultaLazy(estado, vm::recargar) { lectura, recargar ->
             val lista = lectura.datos
-            lectura.aviso?.let { AvisoEstado(it) }
+            lectura.aviso?.let { aviso -> item(key = "aviso", contentType = "estado") { AvisoEstado(aviso) } }
             if (lista.isEmpty()) {
-                Panel { Text("Todavía no tienes conversaciones. Se abren desde una coincidencia con contacto o desde un reclamo en custodia.") }
+                item(key = "vacio", contentType = "vacio") { Panel { Text("Todavía no tienes conversaciones. Se abren desde una coincidencia con contacto o desde un reclamo en custodia.") } }
             } else {
-                lista.forEach { FilaConversacion(it) { abrir("conversacion/${it.id}") } }
+                items(lista, key = { it.id }, contentType = { "conversacion" }) { FilaConversacion(it) { abrir("conversacion/${it.id}") } }
             }
-            TextButton(onClick = recargar) { Text("Actualizar") }
+            item(key = "actualizar", contentType = "accion") { TextButton(onClick = recargar) { Text("Actualizar") } }
         }
     }
 }

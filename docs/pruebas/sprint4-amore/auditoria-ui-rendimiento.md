@@ -57,3 +57,18 @@ depuración, así que el release muestra «No hay conexión con FoundIA». Por e
 
 **Lo que más mejoraría la fluidez es la compilación release** (menos de la mitad de tirones y arranque ≈ 3 veces más rápido), y el
 APK release quedó fuera del alcance por decisión del equipo. Queda como mejora posterior, junto con R8 y un perfil de línea base.
+
+## Listas perezosas en «Mis publicaciones», «Avisos» y «Mensajes» · 30/11/2026
+
+Antes dibujaban **todos** sus elementos de una vez (`Column` con scroll y `forEach`). Ahora usan una lista perezosa (`LazyColumn`):
+solo se dibujan los elementos que se ven, con `key` (el id) y `contentType` en cada uno. Se agregaron dos piezas reutilizables en
+`Formularios.kt`: `PaginaLazy` (la página con lista perezosa) y `consultaLazy` (lo mismo que `Consulta`, para listas perezosas). El
+resto de pantallas no cambia.
+
+Verificado: compila; **180 de 180 pruebas unitarias en verde**; en el emulador, con la cuenta de Ana y datos reales de la demo,
+«Avisos» (5 sin leer, desplazamiento, botones), «Mis publicaciones» (fotos, Ver/Editar/Eliminar/Revisar coincidencias, desplazamiento)
+y «Mensajes» (estado vacío) se muestran y funcionan, sin cierres de la app.
+
+**No probado:** que sea más rápido (no se midió; con pocos elementos la diferencia no se nota y el beneficio aparece con listas
+largas), la acción de eliminar y la de marcar leídas desde la nueva lista, ni la lista de Mensajes con conversaciones (la cuenta de
+prueba no tenía).
