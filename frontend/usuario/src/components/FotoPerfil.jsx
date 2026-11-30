@@ -3,6 +3,7 @@ import ConfirmarDialogo from './ConfirmarDialogo';
 import Icono from './Icono';
 import { getFotoPerfil, mensajeError, quitarFotoPerfil, subirFotoPerfil } from '../services/api';
 import { reducirFoto } from '../utils/fotos';
+import { avisarCambioFotoPerfil } from '../hooks/useMiFotoPerfil';
 
 // H64: foto de perfil privada. La ven la propia persona y quien conversa con ella en el chat (decisión 4
 // del equipo); nunca aparece en las publicaciones. Sin foto se muestran las iniciales.
@@ -59,6 +60,7 @@ export default function FotoPerfil({ fotoPerfilUrl, iniciales }) {
       const data = await subirFotoPerfil(archivo);
       setUrl(data?.fotoPerfilUrl || '/api/perfil/foto');
       setAviso('Foto de perfil actualizada.');
+      avisarCambioFotoPerfil(); // la barra de arriba muestra la nueva
     } catch (err) {
       setError(mensajeError(err, 'No se pudo subir la foto. Inténtalo de nuevo.'));
     } finally {
@@ -74,6 +76,7 @@ export default function FotoPerfil({ fotoPerfilUrl, iniciales }) {
       await quitarFotoPerfil();
       setUrl(null);
       setAviso('Quitaste tu foto de perfil.');
+      avisarCambioFotoPerfil(); // la barra vuelve a las iniciales
     } catch (err) {
       setError(mensajeError(err, 'No se pudo quitar la foto.'));
     } finally {
