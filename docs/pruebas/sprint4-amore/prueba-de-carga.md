@@ -95,3 +95,39 @@ MySQL por petición; con `?tipo=` eran 315). Además la respuesta (248 KB) viaja
   conectados de forma escalonada (no está probado).
 - La comparación es de una sola corrida por nivel en una laptop; las diferencias pequeñas (como el p95 de 400 usuarios) no son concluyentes.
 - Este cambio toca el backend (capa de Leonel); hay que avisar al grupo antes de subirlo.
+
+## 1000 usuarios simultáneos (con la lista optimizada) · 30/11/2026
+
+Mismo servidor de pruebas aparte (606 objetos, 203 fotos), mismo guion y misma laptop. Se corrió con dos formas de llegar a 1000:
+
+| Forma de llegar a 1000 | Peticiones/s | Errores | Respuesta media | p95 | Máxima | CPU de la API (pico) | CPU de MySQL (pico) | ¿Cumple el umbral? |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| **Todos entran en 10 s** (como en las pruebas anteriores) | 131 | 0 % | 5,1 s | **22,9 s** | 28,6 s | 1555 % | 427 % | **No** |
+| **Entran de forma escalonada en 60 s** y se sostienen 40 s | 502 | 0 % | 20 ms | **46 ms** | 0,9 s | 673 % | 311 % | **Sí** |
+
+p95 en milisegundos por acción:
+
+| Forma de llegar | login | categorías | lista de objetos | búsqueda | detalle | perfil | avisos |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Todos en 10 s | 24 836 | 25 758 | 23 322 | 3 088 | 106 | 52 | 45 |
+| Escalonado en 60 s | 218 | 21 | 53 | 37 | 26 | 24 | 21 |
+
+**Qué dicen los números:**
+
+- **Sin errores en ningún caso**, ni siquiera con 1000 usuarios entrando a la vez: la API hace cola, no rechaza.
+- **El problema no es la cantidad de usuarios, es que todos inicien sesión al mismo instante.** Con 1000 entrando en 10 s, el inicio de
+  sesión (que cifra la contraseña y gasta mucha CPU) deja en cola al resto: login, categorías y lista tardan unos 23 a 25 s. Los que ya
+  estaban dentro (detalle, perfil, avisos) siguen respondiendo en 45 a 106 ms.
+- **Con la entrada escalonada, 1000 usuarios activos a la vez responden en 46 ms (p95)** y la API atiende 502 peticiones por segundo.
+  Esto corrige la lectura de la prueba anterior, donde el «límite» cerca de 300 usuarios venía en buena parte de arrancar todos a la vez.
+- **Por qué la prueba lenta es más realista:** en la vida real las personas no inician sesión todas en el mismo segundo.
+
+**Lo que esto NO demuestra** (además de lo de arriba):
+
+- Es **una sola corrida por caso**, y la de entrada escalonada se hizo **con la API ya «caliente»** (después de la primera de 1000), así que
+  puede verse mejor que una API recién encendida. No se repitió en frío.
+- Solo **3 cuentas** compartidas entre los 1000 usuarios virtuales: el cifrado de la contraseña se paga igual en cada inicio de sesión,
+  pero el resto de las consultas (perfil, avisos) cae sobre solo 3 usuarios, algo más fácil para la base que 1000 cuentas distintas.
+- No se probaron las pruebas anteriores (200, 300, 400 y 700 usuarios) con entrada escalonada, así que no se puede decir dónde estaría
+  el límite real con ese guion. Con 1000 no se encontró.
+- Sigue siendo solo lectura y solo la API de Spring, en una laptop con k6 en la misma máquina.
