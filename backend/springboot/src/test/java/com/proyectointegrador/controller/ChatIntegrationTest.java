@@ -251,6 +251,30 @@ class ChatIntegrationTest {
     }
 
     @Test
+    @DisplayName("H56: solo quien bloqueó tiene bloqueadaPorMi; la persona bloqueada no puede quitar el bloqueo")
+    void soloQuienBloqueaPuedeDesbloquear() throws Exception {
+        long id = iniciarEntrePersonas();
+        mvc.perform(post("/api/conversaciones/{id}/bloqueo", id).with(como(hallador)))
+                .andExpect(jsonPath("$.bloqueada").value(true)).andExpect(jsonPath("$.bloqueadaPorMi").value(true));
+        mvc.perform(get("/api/conversaciones/{id}", id).with(como(perdedor)))
+                .andExpect(jsonPath("$.bloqueada").value(true)).andExpect(jsonPath("$.bloqueadaPorMi").value(false));
+        mvc.perform(get("/api/conversaciones/{id}/mensajes", id).with(como(perdedor)))
+                .andExpect(jsonPath("$.bloqueada").value(true)).andExpect(jsonPath("$.bloqueadaPorMi").value(false));
+        mvc.perform(get("/api/conversaciones/{id}/mensajes", id).with(como(hallador)))
+                .andExpect(jsonPath("$.bloqueadaPorMi").value(true));
+        mvc.perform(get("/api/conversaciones").with(como(perdedor)))
+                .andExpect(jsonPath("$[0].bloqueadaPorMi").value(false));
+        // Desbloquear desde el lado bloqueado no quita el bloqueo ajeno
+        mvc.perform(delete("/api/conversaciones/{id}/bloqueo", id).with(como(perdedor)))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.bloqueada").value(true));
+        // Si los dos bloquean, cada uno ve el suyo; al quitar uno, sigue el del otro
+        mvc.perform(post("/api/conversaciones/{id}/bloqueo", id).with(como(perdedor)))
+                .andExpect(jsonPath("$.bloqueadaPorMi").value(true));
+        mvc.perform(delete("/api/conversaciones/{id}/bloqueo", id).with(como(hallador)))
+                .andExpect(jsonPath("$.bloqueada").value(true)).andExpect(jsonPath("$.bloqueadaPorMi").value(false));
+    }
+
+    @Test
     @DisplayName("Se puede reportar un mensaje ajeno una sola vez y no el propio")
     void reporte() throws Exception {
         long id = iniciarEntrePersonas();

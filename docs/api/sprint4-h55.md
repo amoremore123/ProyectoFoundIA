@@ -26,6 +26,10 @@ Se indica uno solo. Repetir la llamada devuelve la misma conversación. Errores:
 ## Leído, bloqueo y reporte
 - `POST /api/conversaciones/{id}/leida` → 204; deja `sinLeer` en 0.
 - `POST /api/conversaciones/{id}/bloqueo` y `DELETE …/bloqueo` (H56): bloquear impide escribir a ambos lados.
+- `bloqueada` dice si hay **algún** bloqueo; `bloqueadaPorMi` (agregado el 30/11/2026), si el bloqueo es **propio**.
+  Viene en la conversación, en la lista y en los mensajes. Solo quien bloqueó ve «Desbloquear»: `DELETE …/bloqueo` quita
+  solo el bloqueo propio, así que desde el lado bloqueado no cambia nada. A la persona bloqueada no se le dice quién
+  bloqueó; solo ve que no puede escribir. Antes las pantallas mostraban «Desbloquear» a los dos lados.
 - `POST /api/conversaciones/{id}/mensajes/{mensajeId}/reporte` con `{ "motivo": "..." }` → 204. Repetirlo no duplica; no se puede reportar un mensaje propio (400).
 
 ## Solo lectura (H61)

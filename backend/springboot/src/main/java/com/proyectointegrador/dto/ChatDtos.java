@@ -32,10 +32,11 @@ public final class ChatDtos {
 
     public record ConversacionResponse(Long id, String tipo, Long objetoId, String objetoNombre, String estado,
                                        boolean soloLectura, boolean bloqueada, Participante otro,
-                                       MensajeResponse ultimoMensaje, long sinLeer) {
+                                       MensajeResponse ultimoMensaje, long sinLeer,
+                                       boolean bloqueadaPorMi) {
     }
 
     public record MensajesResponse(List<MensajeResponse> mensajes, long ultimoId, boolean soloLectura,
-                                   boolean bloqueada) {
+                                   boolean bloqueada, boolean bloqueadaPorMi) {
     }
 }
