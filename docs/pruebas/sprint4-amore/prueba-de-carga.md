@@ -58,3 +58,40 @@ p95 en milisegundos por acción:
   entre acciones, así que el número de personas conectadas que soporta es mayor, pero **eso es una estimación, no una medición**.
 - No se midió la **web** ni la **app** (solo la API), ni la API de Django del panel, ni el HTTPS del proxy (la prueba fue por HTTP directo).
 - La demo siguió respondiendo mientras tanto, pero comparte el mismo Docker: **no se debe repetir esta prueba justo antes de presentar**.
+
+## Optimización de la lista de objetos · 30/11/2026
+
+**Causa:** `GET /api/objetos` hacía una consulta por cada objeto para traer autor, categoría y fotos (606 objetos = **620 consultas** a
+MySQL por petición; con `?tipo=` eran 315). Además la respuesta (248 KB) viajaba sin comprimir.
+
+**Cambios (sin cambiar el formato de la respuesta ni exigir paginación, para no romper la web, el panel ni la app):**
+
+1. `ObjetoRepository`: los listados con filtros (`findAll` con `Specification`, que usan la lista y la búsqueda) cargan autor, categoría
+   y fotos en **una sola consulta** (`@EntityGraph`).
+2. `application.yml`: compresión de las respuestas JSON de más de 1 KB (`server.compression`).
+
+**Medido en el mismo servidor de pruebas (606 objetos):**
+
+| | Antes | Después |
+| --- | --- | --- |
+| Consultas a MySQL por `GET /api/objetos` | 620 | 10 |
+| Bytes de la respuesta de la lista | 248 149 | 248 149 sin comprimir (el mismo contenido) / 11 754 comprimida |
+| Pruebas de Spring (614) | verdes | verdes |
+
+| Usuarios | Peticiones/s antes → después | p95 antes → después | p95 de la lista antes → después |
+| --- | --- | --- | --- |
+| 200 | 117 → 121 | 307 ms → **40 ms** | 414 ms → **47 ms** |
+| 300 | — → 178 | — → 356 ms | — → 389 ms |
+| 400 | 137 → 197 | 2,2 s → 3,0 s | 2,7 s → 4,6 s |
+| 700 | 121 → 242 | 8,9 s → 9,8 s | 10,5 s → 10,6 s |
+
+**Cómo leerlo:**
+
+- A 200 usuarios la API responde unas **7 veces más rápido** y el servidor atiende el doble de peticiones por segundo a 700.
+- El límite sube de «entre 200 y 400» a «alrededor de 300» usuarios activos (a 300: 0 % de errores y p95 de 356 ms).
+- **A 400 sigue sin cumplir el umbral** (p95 > 1 s), y el número no mejoró. Mirando por acción, el cuello de botella pasó al **inicio de
+  sesión**: en la prueba los 400 usuarios entran en 10 s y el cifrado de contraseñas consume la CPU (login p95 = 3,8 s), mientras
+  que detalle, perfil y avisos siguen en ~16 ms. Es un efecto de arrancar la prueba, no de la lista; no se midió con los usuarios ya
+  conectados de forma escalonada (no está probado).
+- La comparación es de una sola corrida por nivel en una laptop; las diferencias pequeñas (como el p95 de 400 usuarios) no son concluyentes.
+- Este cambio toca el backend (capa de Leonel); hay que avisar al grupo antes de subirlo.
