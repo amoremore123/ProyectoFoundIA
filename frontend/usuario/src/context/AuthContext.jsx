@@ -1,5 +1,6 @@
 import { createContext, useContext, useEffect, useState } from 'react';
 import * as api from '../services/api';
+import { borrarConversacion } from '../utils/conversacionFindi';
 
 const AuthContext = createContext(null);
 
@@ -61,6 +62,7 @@ export function AuthProvider({ children }) {
   const borrarSesionLocal = () => {
     localStorage.removeItem('token');
     localStorage.removeItem('usuario');
+    borrarConversacion(); // lo conversado con FINDI es de esta cuenta
     setToken(null);
     setUser(null);
   };

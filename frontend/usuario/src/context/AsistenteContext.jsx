@@ -1,10 +1,14 @@
 import { createContext, useCallback, useContext, useMemo, useState } from 'react';
+import { useAuth } from './AuthContext';
+import { duenoDe, leerConversacion } from '../utils/conversacionFindi';
 
 // Permite abrir el chat del asistente desde cualquier página (p. ej. el buscador de la portada).
 const AsistenteContext = createContext({ abierto: false, pendiente: '', abrir: () => {}, cerrar: () => {}, consumirPendiente: () => '' });
 
 export function AsistenteProvider({ children }) {
-  const [abierto, setAbierto] = useState(false);
+  const dueno = duenoDe(useAuth()?.user);
+  // Si la página se recarga con el chat abierto, sigue abierto
+  const [abierto, setAbierto] = useState(() => leerConversacion(dueno)?.abierto ?? false);
   const [pendiente, setPendiente] = useState('');
 
   const abrir = useCallback((mensaje = '') => {
