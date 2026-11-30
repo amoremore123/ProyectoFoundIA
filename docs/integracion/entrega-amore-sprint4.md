@@ -45,6 +45,22 @@ se ejecutó el 24/11 en un **moto g(20) prestado por una compañera** (Amore sol
 
 La base de la presentación es nueva (`script.sql` y `seed.sql` + datos de demostración de Leonel); no se tocó la base antigua `proyectofoundia`.
 
+### Puntos 7, 8 y 9 del PDF «Cierre definitivo» (29/11)
+
+- **Punto 7, pruebas en un Android físico: sin probar.** No hay un Android disponible (Amore solo tiene iPhone). Lo del push con la
+  app cerrada, Firebase Auth, M4, M5, M6 y H73 está probado **en emulador**, no en teléfono.
+  Texto propuesto para declararlo fuera del alcance (**la decisión todavía no está por escrito en el grupo**):
+  «Fuera del alcance: pruebas en un Android físico. Motivo: no se consiguió un Android; probado en emulador. Decisión del grupo:
+  pendiente de confirmar por escrito.»
+- **Punto 8, prueba inestable: corregida.** `ViewModelsMvvmTest › soloLaBusquedaMasRecienteActualizaLaPantalla` falló una vez en el
+  CI (29/11, `b63e449`). Se pasó de `runTest` a `runBlocking` avanzando el reloj virtual con el planificador del despachador de
+  pruebas, para que no dependa de excepciones sueltas de otras pruebas de la clase. Resultado: 10 de 10 corridas en verde de
+  `ViewModelsMvvmTest` (11 pruebas cada una, con `--rerun-tasks`) y la suite completa en 172 de 172. No se vio el error original del
+  CI (GitHub no deja leer los registros sin sesión), así que la causa es una explicación probable, no confirmada.
+- **Punto 9, teclado del emulador (`hw.keyboard`):** en `Medium_Phone.avd/config.ini` el valor actual es `hw.keyboard=yes`. El archivo
+  se modificó por última vez el 24/11 a las 12:20, día de las pruebas. **No se registró el valor que tenía antes**, así que no se
+  puede afirmar que sea el original ni se cambió.
+
 ### Cambios que hice en la capa de otras personas (con permiso del equipo)
 
 - **29/11: integré `mobile/android` en `dev/leonel`** (Amore escribió en la rama de Leonel, con permiso del equipo según Amore y con
