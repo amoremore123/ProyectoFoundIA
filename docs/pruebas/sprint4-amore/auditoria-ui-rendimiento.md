@@ -1,8 +1,7 @@
 # Auditoría de interfaz y rendimiento de la app Android · 30/11/2026
 
-Hecha revisando el código y la app en el emulador, con criterios de Material 3 y de rendimiento de Jetpack Compose. **No se
-midió el rendimiento** (no hay benchmarks ni tiempos de cuadro): lo que se corrigió sigue las recomendaciones de esos criterios, no una
-medición propia. Capturas en `auditoria-ui/`.
+Hecha revisando el código y la app en el emulador, con criterios de Material 3 y de rendimiento de Jetpack Compose. Las dos primeras correcciones siguen buenas prácticas y **no se midieron**; las mediciones que sí se hicieron están en la sección
+«Mediciones del 30/11». Capturas en `auditoria-ui/`.
 
 ## Lo que se cambió (dos cambios pequeños, con pruebas)
 
@@ -34,3 +33,27 @@ En la base de la presentación se borraron dos objetos de prueba míos (ids 16 y
 
 - Medir el rendimiento antes y después (frame times, arranque).
 - Pasar a listas perezosas las tres pantallas de arriba, y unificar paleta con la web.
+
+## Mediciones del 30/11 (emulador; 3 corridas por caso; desplazando la lista 12 veces)
+
+| Qué | Depuración (lo que se instala hoy) | Release sin R8 |
+| --- | --- | --- |
+| Arranque en frío | ≈ 1,5 s (0,7 a 2,0 s) | ≈ 0,56 s (0,39 a 0,68 s) |
+| Cuadros con tirón al desplazar **Buscar** | ≈ 15 % (12 a 19 %) | ≈ 4,9 % (4,4 a 5,5 %) |
+| Cuadros con tirón al desplazar **Inicio** | ≈ 21 % (16 a 25 %) | ≈ 11,9 % (11,1 a 12,4 %) |
+| Tamaño del APK | 39,8 MB | 34,2 MB |
+
+**Cómo leerlo:** la compilación de depuración exagera los tirones; es normal. **Es un emulador, no un teléfono**: sirve para comparar
+antes y después, no para prometer cifras en un celular real. La variación entre corridas en depuración es grande (± 5 puntos).
+
+**Experimento que no funcionó:** se cambió `SubcomposeAsyncImage` por `AsyncImage` en las tarjetas con foto (la guía lo recomienda
+para listas). **No hubo mejora medible** (Buscar 15 % → 13 %, Inicio 21 % → 22 %, dentro del ruido). **Se revirtió**: no se entrega
+un cambio sin beneficio probado.
+
+**Hallazgo importante para la presentación:** un APK **release no puede conectarse** al HTTPS de la laptop. La configuración que
+confía en el certificado instalado en el teléfono (`debug-overrides` en `network_security_config.xml`) solo vale para compilaciones de
+depuración, así que el release muestra «No hay conexión con FoundIA». Por eso **la presentación debe usar el APK de depuración**
+(`FoundIA-Sprint4-Amore-https-laptop.apk`). Las cifras del release salen de datos en caché local, no del flujo completo.
+
+**Lo que más mejoraría la fluidez es la compilación release** (menos de la mitad de tirones y arranque ≈ 3 veces más rápido), y el
+APK release quedó fuera del alcance por decisión del equipo. Queda como mejora posterior, junto con R8 y un perfil de línea base.
