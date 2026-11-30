@@ -4,8 +4,10 @@ Probado por: Amore, con apoyo de su asistente. Entorno: laptop de Amore, IP del 
 `foundia-demo` con el perfil `https` (proxy nginx, base nueva con `script.sql`, `seed.sql` y los datos de demostración).
 Guía: `docs/integracion/https-local.md`.
 
-**Importante:** todo esto se comprobó **desde la propia laptop con `curl`**. No hay capturas del navegador (el navegador
-integrado de la herramienta rechaza el certificado propio) y **no se probó desde ningún otro dispositivo**.
+**Cómo se probó:** la tabla de abajo se comprobó **desde la propia laptop con `curl`** (el navegador integrado de la herramienta
+rechaza el certificado propio, así que esa parte no tiene capturas). **Después, el 29/11, se abrieron los 4 puertos desde un
+celular en el mismo Wi-Fi** y hay capturas de cada uno (sección «Desde otro dispositivo»). Lo que sigue sin probarse está en
+«Sin probar»: usar el panel desde otro dispositivo, la cámara en vivo y la app en un Android físico.
 
 | Caso | Esperado | Obtenido |
 | --- | --- | --- |
