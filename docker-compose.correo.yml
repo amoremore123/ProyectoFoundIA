@@ -1,0 +1,22 @@
+# Correos reales con copia en Mailpit (opcional). Guía: docs/integracion/correo-real.md
+#
+# Sin este archivo nada cambia: los correos solo llegan a Mailpit (http://localhost:8025).
+# Con él, Mailpit guarda la copia y además reenvía cada correo a su destinatario. Spring y Django no cambian.
+#
+#   docker compose -f docker-compose.yml -f docker-compose.correo.yml up -d mailpit
+#
+# La cuenta que envía va solo en el .env de la raíz (Git lo ignora). No usar en el QA.
+services:
+  mailpit:
+    environment:
+      MP_SMTP_RELAY_HOST: ${CORREO_HOST:-smtp.gmail.com}
+      MP_SMTP_RELAY_PORT: ${CORREO_PUERTO:-587}
+      MP_SMTP_RELAY_STARTTLS: "true"
+      MP_SMTP_RELAY_AUTH: plain
+      MP_SMTP_RELAY_USERNAME: ${CORREO_USUARIO:?Falta CORREO_USUARIO en el archivo .env (ver docs/integracion/correo-real.md)}
+      MP_SMTP_RELAY_PASSWORD: ${CORREO_CLAVE:?Falta CORREO_CLAVE en el archivo .env (ver docs/integracion/correo-real.md)}
+      # El proveedor solo deja enviar desde la propia cuenta
+      MP_SMTP_RELAY_OVERRIDE_FROM: ${CORREO_USUARIO}
+      MP_SMTP_RELAY_ALL: "true"
+      # Las cuentas de desarrollo y de las pruebas automáticas no existen: sus correos se quedan en Mailpit
+      MP_SMTP_RELAY_BLOCKED_RECIPIENTS: '(?i)(@foundia\.dev|@([a-z0-9-]+\.)*(invalid|test|example|localhost))$$'
