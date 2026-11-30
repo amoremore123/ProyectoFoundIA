@@ -106,7 +106,7 @@ sigue sin confirmación escrita del grupo.
   con el permiso del equipo del 28/11, trayendo `dev/leonel` justo antes y sin push forzado). `ObjetoRepository.java`: los listados con
   filtros traen autor, categoría y fotos en una sola consulta (antes 620 consultas por petición con 606 objetos, ahora 10), y
   `application.yml`: se comprimen las respuestas JSON. **No cambia el formato de la respuesta.** Pasan las 614 pruebas de Spring.
-  Mediciones y límites en `docs/pruebas/sprint4-amore/prueba-de-carga.md`. Queda por confirmar el aviso al grupo y el CI de GitHub.
+  Mediciones y límites en `docs/pruebas/sprint4-amore/prueba-de-carga.md`. Amore avisó al grupo el 30/11 (según Amore). El CI de GitHub salió verde en las 5 suites en `dev/leonel` y `mobile/android` (commit `1ef1ab7`, que incluye este cambio).
 - **30/11: H56, aviso del chat al desbloquear** (`3caaf10`): solo Android, sin tocar otras capas.
 
 Avisado aquí como pide la regla de ramas del 28/11:
