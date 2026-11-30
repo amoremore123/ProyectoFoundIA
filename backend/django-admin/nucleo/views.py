@@ -316,6 +316,11 @@ class UsuarioViewSet(mixins.ListModelMixin, mixins.RetrieveModelMixin, viewsets.
         usuario = self.get_object()
         campos = set(request.data.keys())
 
+        # H34: una cuenta eliminada no se suspende, reactiva ni cambia de rol (no puede volver)
+        if usuario.estado == "ELIMINADO":
+            return Response({"detail": "Esta cuenta fue eliminada y no se puede modificar."},
+                            status=status.HTTP_409_CONFLICT)
+
         if "rol" in campos:
             return self._cambiar_rol(request, usuario)
 
