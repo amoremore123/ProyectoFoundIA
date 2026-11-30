@@ -1,5 +1,11 @@
 # Planificación del Sprint 4: cierre del proyecto
 
+> **Estado al 29/11/2026:** este documento es el plan del 17/11 y se conserva tal cual. Lo que se hizo, cómo se probó y
+> lo que quedó pendiente o fuera del alcance está en las entregas de
+> [Leonel](../integracion/entrega-leonel-sprint4.md), [Yajaira](../integracion/entrega-yajaira-sprint4.md) y
+> [Amore](../integracion/entrega-amore-sprint4.md), y en los contratos `docs/api/sprint4-*.md`. El reparto que se
+> siguió es el PDF «Sprint 4: cierre del proyecto y reparto del equipo» del 17/11.
+
 Borrador del 17/11/2026 para el Planning Poker. El Sprint 4 es el último: reúne
 las historias del backlog que faltan, lo que quedó atrás en móvil y lo que exige
 el curso de Programación Móvil (semanas 7 a 14). Las horas son una estimación

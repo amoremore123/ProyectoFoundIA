@@ -1,63 +1,21 @@
 # FoundIA — Plataforma de Objetos Perdidos y Encontrados
 
-## Entrega actual: Sprint 3 (20 historias)
+## Entrega actual: Sprint 4 (cierre del proyecto)
 
-Estado al **19/11/2026: Sprint 3 integrado en `main`** (`c9c7034`), con la CI en verde
-en las cinco capas: Spring, Django, web de usuario, panel y Android.
+Estado al **29/11/2026: Sprint 4 integrado en `dev/leonel`**, con la CI en verde en las cinco capas
+(Spring 637 pruebas, Django 247, web de usuarios 374, panel 103 y Android 172). Pasa a `main` con la etiqueta
+`sprint-4` cuando el equipo lo autorice por escrito.
 
-- Historias: H25, H32, H36, H37, H38, H40 (arrastres del Sprint 2) y H41–H54.
-  Los 20 contratos están en [`docs/api/sprint3-*.md`](docs/api/).
-- Entregas: [Leonel](docs/integracion/entrega-leonel-sprint3.md),
-  [Yajaira](docs/integracion/entrega-yajaira-sprint3.md) y
-  [Amore](docs/integracion/entrega-amore-sprint3.md).
-- CI: [`.github/workflows/ci.yml`](.github/workflows/ci.yml) ejecuta en cada push
-  `mvn test`, las pruebas de Django con SQLite, `npm test` y `npm run build` de las dos
-  webs y las pruebas unitarias de Android. No usa bases compartidas ni claves.
-- Datos de demostración: con los servicios levantados, `python scripts/cargar_datos_demo.py`
-  crea con las APIs reales publicaciones en lugares del campus, pares que coinciden,
-  fotos y objetos en custodia. Es re-ejecutable. Usarlo solo en una base de QA.
-- Queda para el Sprint 4 (M2): las pruebas en teléfono físico de H44, H46, H50, H51 y H52.
-
-### Instrucciones para el equipo después del cierre del Sprint 3
-
-1. **Todos:** traer el nuevo `main` a la rama en la que trabajan antes de seguir.
-
-   ```bash
-   git fetch origin
-   git checkout <tu-rama>
-   git merge origin/main
-   ```
-
-   `frontend/web`, `mobile/android` y `dev/amore` lo reciben sin conflictos.
-
-2. **Yajaira:** empezar el Sprint 4 desde `main`, no desde la versión vieja de
-   `dev/yajaira`. Todo su trabajo del Sprint 3 ya está en `main` (se integró con otros
-   commits), pero `dev/yajaira` quedó atrás y choca en 6 archivos. Para que
-   `dev/yajaira` quede igual que `main`, conservando su historial y **sin push forzado**:
-
-   ```bash
-   git status                      # no debe haber cambios sin commitear
-   git fetch origin
-   git checkout -b partir-de-main origin/main
-   git merge -s ours origin/dev/yajaira -m "Partir de main para el Sprint 4"
-   git checkout dev/yajaira
-   git merge --ff-only partir-de-main
-   git branch -d partir-de-main
-   git push origin dev/yajaira
-   ```
-
-   `-s ours` conserva el contenido de `main` y solo une el historial: las líneas
-   distintas de `dev/yajaira` son versiones anteriores del mismo código (por ejemplo,
-   el retiro sin validar la etiqueta de H44), ya reemplazadas en `main`.
-
-3. **Amore:** subir la rama `cierre/sprint4` con el backend del chat (commit `e407eeb`).
-   El reparto del Sprint 4 la da por hecha, pero no está en GitHub y H55–H63 dependen de ella.
-
-   ```bash
-   git push origin cierre/sprint4
-   ```
-
-4. **Nada pasa a `main` sin la autorización escrita del equipo**, y nunca con push forzado.
+- Historias: chat (H55, H56 y H61 a H63), push y Firebase (H57 y H72), respaldos (H58, H59 y H70), difusión
+  (H60, H66, H67, H69 y H71), foto de perfil (H64), sin conexión (H65), canal por tipo de aviso (H68), WebView (H73),
+  eliminación real de la cuenta (H34) y las tareas de Android M1 a M6. Contratos en
+  [`docs/api/sprint4-*.md`](docs/api/).
+- Entregas: [Leonel](docs/integracion/entrega-leonel-sprint4.md),
+  [Yajaira](docs/integracion/entrega-yajaira-sprint4.md) y
+  [Amore](docs/integracion/entrega-amore-sprint4.md). Cada una dice qué se probó, dónde y qué no.
+- Plan y reparto: [`docs/planificacion/sprint4-cierre-del-proyecto.md`](docs/planificacion/sprint4-cierre-del-proyecto.md).
+- Las cuentas `ADMIN` solo entran por el panel; la web y la app usan cuentas personales.
+- Se presenta en local, en una laptop, con HTTPS (ver abajo). Publicarlo en internet quedó fuera del alcance.
 
 ### Swagger para ver la API en vivo
 
@@ -148,6 +106,65 @@ FIREBASE_CREDENCIALES_JSON={"type":"service_account","project_id":"…","private
 
 La clave se pide por privado a quien administra el proyecto de Firebase. **Nunca** la copies dentro de
 la carpeta del proyecto ni la subas a Git.
+
+## Sprint 3 (20 historias) · cerrado el 19/11/2026 (etiqueta `sprint-3`)
+
+Estado al **19/11/2026: Sprint 3 integrado en `main`** (`c9c7034`), con la CI en verde
+en las cinco capas: Spring, Django, web de usuario, panel y Android.
+
+- Historias: H25, H32, H36, H37, H38, H40 (arrastres del Sprint 2) y H41–H54.
+  Los 20 contratos están en [`docs/api/sprint3-*.md`](docs/api/).
+- Entregas: [Leonel](docs/integracion/entrega-leonel-sprint3.md),
+  [Yajaira](docs/integracion/entrega-yajaira-sprint3.md) y
+  [Amore](docs/integracion/entrega-amore-sprint3.md).
+- CI: [`.github/workflows/ci.yml`](.github/workflows/ci.yml) ejecuta en cada push
+  `mvn test`, las pruebas de Django con SQLite, `npm test` y `npm run build` de las dos
+  webs y las pruebas unitarias de Android. No usa bases compartidas ni claves.
+- Datos de demostración: con los servicios levantados, `python scripts/cargar_datos_demo.py`
+  crea con las APIs reales publicaciones en lugares del campus, pares que coinciden,
+  fotos y objetos en custodia. Es re-ejecutable. Usarlo solo en una base de QA.
+- Queda para el Sprint 4 (M2): las pruebas en teléfono físico de H44, H46, H50, H51 y H52.
+
+### Instrucciones que se dieron al equipo al cerrar el Sprint 3 (19/11/2026)
+
+1. **Todos:** traer el nuevo `main` a la rama en la que trabajan antes de seguir.
+
+   ```bash
+   git fetch origin
+   git checkout <tu-rama>
+   git merge origin/main
+   ```
+
+   `frontend/web`, `mobile/android` y `dev/amore` lo reciben sin conflictos.
+
+2. **Yajaira:** empezar el Sprint 4 desde `main`, no desde la versión vieja de
+   `dev/yajaira`. Todo su trabajo del Sprint 3 ya está en `main` (se integró con otros
+   commits), pero `dev/yajaira` quedó atrás y choca en 6 archivos. Para que
+   `dev/yajaira` quede igual que `main`, conservando su historial y **sin push forzado**:
+
+   ```bash
+   git status                      # no debe haber cambios sin commitear
+   git fetch origin
+   git checkout -b partir-de-main origin/main
+   git merge -s ours origin/dev/yajaira -m "Partir de main para el Sprint 4"
+   git checkout dev/yajaira
+   git merge --ff-only partir-de-main
+   git branch -d partir-de-main
+   git push origin dev/yajaira
+   ```
+
+   `-s ours` conserva el contenido de `main` y solo une el historial: las líneas
+   distintas de `dev/yajaira` son versiones anteriores del mismo código (por ejemplo,
+   el retiro sin validar la etiqueta de H44), ya reemplazadas en `main`.
+
+3. **Amore:** subir la rama `cierre/sprint4` con el backend del chat (commit `e407eeb`).
+   El reparto del Sprint 4 la da por hecha, pero no está en GitHub y H55–H63 dependen de ella.
+
+   ```bash
+   git push origin cierre/sprint4
+   ```
+
+4. **Nada pasa a `main` sin la autorización escrita del equipo**, y nunca con push forzado.
 
 ## Sprint 2 (H21–H24, H26–H31, H33–H35 y H39)
 

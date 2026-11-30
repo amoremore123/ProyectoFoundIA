@@ -157,7 +157,7 @@ en un commit aparte (`dc7f247`): ahora responde `405` con `Allow`, y un tipo de 
 | Correo (Mailpit) con coincidencias `CORREO`, contactos `AMBOS`, mensajes `PUSH`, sistema `NINGUNO` | Llegaron **2** correos (coincidencia y contacto); el mensaje y el aviso de sistema quedaron `OMITIDO`; Luis (`NINGUNO`), `OMITIDO` |
 | Instalación nueva | `script.sql` y `seed.sql` en un MySQL vacío sin errores (también `script.sql` dos veces); las migraciones de H68, H70 y H71 sobre esa base, sin errores |
 
-- El push real sigue sin probarse en QA (no tiene la cuenta de Firebase); la regla «solo correo no manda push» la
-  cubren las pruebas con Firebase simulado, sobre el mismo despachador de H57.
+- El push real se probó de punta a punta en emulador el 29/11 (ver H57). La regla «solo correo no manda push» con
+  Firebase real no se probó: la cubren las pruebas con Firebase simulado, sobre el mismo despachador de H57.
 - **Web:** hecha el 23/11/2026 por Yajaira (commits `ff84947` y `0c70b33`); la prueba de punta a punta de C2 (`docs/pruebas/c2-playwright.md`) lo recorre.
 - **Android:** hecho el 24/11/2026 por Amore (commit `fb2e8fc`), probado en emulador con la API real.
