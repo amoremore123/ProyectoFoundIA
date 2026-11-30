@@ -90,8 +90,7 @@ CI de GitHub sobre `dev/leonel` (`042e1e1`, 29/11/2026), todo junto: **Spring 63
   Scrum Master del Sprint 4; si el grupo escribió otra cosa, manda lo del grupo): H72 y H64 se quedan como están;
   Google Maps, Crashlytics con APK firmado y TalkBack (H51) quedan **fuera del alcance**; la consulta al docente
   (Firebase Auth y plazo de H34) **no se pudo confirmar** y queda como riesgo abierto.
-- **H34 con el panel nuevo:** se probó con una cuenta vacía; falta con una cuenta con publicaciones, fotos y
-  chat.
+- **H34 con datos desde el panel:** hecho por Yajaira el 29/11 (25 de 25, `docs/pruebas/sprint4-yajaira/h34/README.md`).
 - **Límite por IP de H67 y FINDI:** Docker Desktop en Windows no deja ver la IP real de los teléfonos, así que
   el límite cuenta a todos los visitantes juntos (30 visitas por minuto). Leer `X-Forwarded-For` se probó y se
   descartó: permitía inventarse una IP en cada visita.

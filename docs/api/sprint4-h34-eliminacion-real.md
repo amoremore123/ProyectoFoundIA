@@ -156,8 +156,10 @@ el estado muestra `ATENDIDA` o `RECHAZADA` (con el motivo).
 
 - **Panel (web):** hecho el 27/11/2026 por Amore (commit `964f236`, rama `frontend/web`): lista con fecha
   límite, vista previa, atender con la confirmación del correo y rechazar con motivo. Probado contra QA con
-  una cuenta vacía (`docs/pruebas/sprint4-integracion/integracion-27-11.md`). **Falta:** atender una cuenta
-  con publicaciones, fotos y chat desde esa pantalla. Android no necesita cambios.
+  una cuenta vacía (`docs/pruebas/sprint4-integracion/integracion-27-11.md`). **Con datos, el 29/11/2026 (Yajaira):**
+  una cuenta con publicación con foto y chat con foto, atendida desde esa pantalla en el QA: 25 de 25
+  comprobaciones correctas (`401` al iniciar sesión, datos anonimizados, las dos fotos borradas y el chat sin
+  datos de la persona). Ver `docs/pruebas/sprint4-yajaira/h34/README.md`. Android no necesita cambios.
 - **Sin confirmar con el docente:** el plazo de atención (ver «Reglas»). El equipo informó que no se pudo confirmar
   (decisión 6, opción B); queda como riesgo abierto.
 - Al actualizar: aplicar la migración, reconstruir `api` y `admin-api` (el panel necesita `MAIL_HOST` para el
