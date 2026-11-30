@@ -27,6 +27,13 @@ fun textoSinLeer(cantidad: Long): String? = when {
  */
 fun puedeDesbloquear(bloqueada: Boolean, bloqueadaPorMi: Boolean?): Boolean = bloqueada && bloqueadaPorMi != false
 
+/** Mensaje tras bloquear o desbloquear: si al desbloquear sigue bloqueada, es porque la otra persona también bloqueó. */
+fun avisoTrasBloqueo(activar: Boolean, sigueBloqueada: Boolean): String = when {
+    activar -> "Bloqueaste esta conversación."
+    sigueBloqueada -> "Desbloqueaste, pero la otra persona también bloqueó esta conversación."
+    else -> "Desbloqueaste esta conversación."
+}
+
 /** Aviso bajo la conversación bloqueada. A quien fue bloqueado no se le dice quién bloqueó. */
 fun textoBloqueo(bloqueadaPorMi: Boolean?): String = when (bloqueadaPorMi) {
     true -> "Bloqueaste esta conversación. No se pueden enviar mensajes."

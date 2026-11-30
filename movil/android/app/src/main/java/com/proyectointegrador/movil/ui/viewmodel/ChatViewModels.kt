@@ -207,7 +207,7 @@ class ChatViewModel(
     fun bloquear(activar: Boolean) = ejecutar {
         val c = if (activar) repo.bloquearConversacion(id) else repo.desbloquearConversacion(id)
         _chat.update { it.copy(bloqueada = c.bloqueada, bloqueadaPorMi = c.bloqueadaPorMi, soloLectura = c.soloLectura) }
-        informar(if (c.bloqueada) "Bloqueaste esta conversación." else "Desbloqueaste esta conversación.")
+        informar(com.proyectointegrador.movil.domain.avisoTrasBloqueo(activar, c.bloqueada))
     }
 
     fun reportar(mensajeId: Long, motivo: String) {

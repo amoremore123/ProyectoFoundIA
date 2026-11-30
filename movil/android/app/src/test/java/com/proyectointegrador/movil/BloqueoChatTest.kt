@@ -1,6 +1,7 @@
 package com.proyectointegrador.movil
 
 import com.google.gson.Gson
+import com.proyectointegrador.movil.domain.avisoTrasBloqueo
 import com.proyectointegrador.movil.domain.puedeDesbloquear
 import com.proyectointegrador.movil.domain.textoBloqueo
 import com.proyectointegrador.movil.model.Conversacion
@@ -32,6 +33,12 @@ class BloqueoChatTest {
         assertEquals("No puedes enviar mensajes en esta conversación.", texto)
         assertFalse(texto.contains("Bloqueaste", ignoreCase = true))
         assertTrue(textoBloqueo(true).startsWith("Bloqueaste"))
+    }
+
+    @Test fun alDesbloquearSiLaOtraPersonaTambienBloqueoSeAvisa() {
+        assertEquals("Bloqueaste esta conversación.", avisoTrasBloqueo(activar = true, sigueBloqueada = true))
+        assertEquals("Desbloqueaste esta conversación.", avisoTrasBloqueo(activar = false, sigueBloqueada = false))
+        assertTrue(avisoTrasBloqueo(activar = false, sigueBloqueada = true).contains("la otra persona también bloqueó"))
     }
 
     @Test fun elJsonDelServidorNuevoYDelViejoSeLeenBien() {
