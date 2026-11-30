@@ -25,7 +25,7 @@ import com.proyectointegrador.movil.ui.components.*
   TextButton(onClick=recargar){Text("Actualizar publicaciones")}
   EstadoAccion(accion)
   if(objetos.isEmpty())Vacio("Tu historia empieza aquí","Publica lo que perdiste o encontraste para conectar con tu comunidad.",Simbolos.Caja)
-  objetos.forEach {o->Panel{TipoChip(o.tipoSeguro);FotoObjeto(o,Modifier.fillMaxWidth().height(160.dp).clip(RoundedCornerShape(16.dp)));Text(o.nombre,style=MaterialTheme.typography.titleMedium);Text(com.proyectointegrador.movil.domain.etiquetaEstadoObjeto(o.estado),style=MaterialTheme.typography.labelSmall)
+  objetos.forEach {o->Panel{TipoChip(o.tipoSeguro);if(o.fotosSeguras.isNotEmpty())FotoObjeto(o,Modifier.fillMaxWidth().height(160.dp).clip(RoundedCornerShape(16.dp)));Text(o.nombre,style=MaterialTheme.typography.titleMedium);Text(com.proyectointegrador.movil.domain.etiquetaEstadoObjeto(o.estado),style=MaterialTheme.typography.labelSmall)
    if(o.estado in listOf("ACTIVO","RECUPERADO"))OutlinedButton(onClick={detalle(o.id)},modifier=Modifier.fillMaxWidth()){Text("Ver publicación")}
    if(com.proyectointegrador.movil.domain.puedeEditarPublicacion(o.estado))OutlinedButton(onClick={editar(o.id)},enabled=!accion.ocupada,modifier=Modifier.fillMaxWidth()){Text("Editar")}
    if(com.proyectointegrador.movil.domain.puedeEliminarPublicacion(o.estado))TextButton(onClick={vm.pedirEliminar(o)},enabled=!accion.ocupada){Text("Eliminar")}
