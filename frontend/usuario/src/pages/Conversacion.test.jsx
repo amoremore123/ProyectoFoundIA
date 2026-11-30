@@ -112,8 +112,8 @@ describe('H55 - conversación', () => {
   });
 
   it('H56: bloquear pide confirmación, deshabilita la escritura y desbloquear la devuelve', async () => {
-    bloquearConversacion.mockResolvedValue({ ...CONV, bloqueada: true });
-    desbloquearConversacion.mockResolvedValue({ ...CONV, bloqueada: false });
+    bloquearConversacion.mockResolvedValue({ ...CONV, bloqueada: true, bloqueadaPorMi: true });
+    desbloquearConversacion.mockResolvedValue({ ...CONV, bloqueada: false, bloqueadaPorMi: false });
     await abrir();
     fireEvent.click(screen.getByRole('button', { name: 'Bloquear' }));
     expect(bloquearConversacion).not.toHaveBeenCalled();
@@ -125,11 +125,21 @@ describe('H55 - conversación', () => {
   });
 
   it('H56: si la otra persona también bloqueó, desbloquear lo explica', async () => {
-    getMensajes.mockResolvedValue(respuesta(MENSAJES, { bloqueada: true }));
-    desbloquearConversacion.mockResolvedValue({ ...CONV, bloqueada: true });
+    getMensajes.mockResolvedValue(respuesta(MENSAJES, { bloqueada: true, bloqueadaPorMi: true }));
+    desbloquearConversacion.mockResolvedValue({ ...CONV, bloqueada: true, bloqueadaPorMi: false });
     await abrir();
     await act(async () => { fireEvent.click(screen.getByRole('button', { name: 'Desbloquear' })); });
     expect(screen.getByText(/La otra persona también bloqueó/)).toBeTruthy();
+    expect(screen.queryByRole('button', { name: 'Desbloquear' })).toBeNull();
+  });
+
+  it('H56: a quien bloquearon no se le ofrece «Desbloquear» y no puede escribir', async () => {
+    getMensajes.mockResolvedValue(respuesta(MENSAJES, { bloqueada: true, bloqueadaPorMi: false }));
+    await abrir();
+    expect(screen.queryByRole('button', { name: 'Desbloquear' })).toBeNull();
+    expect(screen.getByRole('button', { name: 'Bloquear' })).toBeTruthy();
+    expect(screen.getByText(/hay un bloqueo/)).toBeTruthy();
+    expect(screen.queryByLabelText('Mensaje', { selector: 'textarea' })).toBeNull();
   });
 
   it('H56: reportar exige un motivo y lo envía', async () => {

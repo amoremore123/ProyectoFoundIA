@@ -17,12 +17,16 @@ import {
 
 // H55: conversación con envío y consulta periódica (cursor despuesDe).
 // H56: bloquear y reportar. H61: solo lectura al recuperarse el objeto. H62: fotos.
+// Si el servidor no manda bloqueadaPorMi (versión anterior), se asume propio para no esconder «Desbloquear».
+const porMi = (r) => Boolean(r?.bloqueadaPorMi ?? r?.bloqueada);
+
 export default function Conversacion() {
   const { id } = useParams();
   const { user } = useAuth();
   const [conversacion, setConversacion] = useState(null);
   const [mensajes, setMensajes] = useState([]);
-  const [estado, setEstado] = useState({ soloLectura: false, bloqueada: false });
+  // H56: bloqueadaPorMi dice si el bloqueo es propio; solo quien bloqueó ve «Desbloquear»
+  const [estado, setEstado] = useState({ soloLectura: false, bloqueada: false, bloqueadaPorMi: false });
   const [error, setError] = useState('');
   const [noExiste, setNoExiste] = useState(false);
 
@@ -48,7 +52,7 @@ export default function Conversacion() {
     if (!respuesta) return;
     setMensajes((actuales) => unirMensajes(actuales, respuesta.mensajes));
     if (respuesta.ultimoId > cursor.current) cursor.current = respuesta.ultimoId;
-    setEstado({ soloLectura: Boolean(respuesta.soloLectura), bloqueada: Boolean(respuesta.bloqueada) });
+    setEstado({ soloLectura: Boolean(respuesta.soloLectura), bloqueada: Boolean(respuesta.bloqueada), bloqueadaPorMi: porMi(respuesta) });
     return respuesta.mensajes?.length || 0;
   }, []);
 
@@ -147,7 +151,7 @@ export default function Conversacion() {
     setProcesando(true);
     try {
       const c = await bloquearConversacion(id);
-      setEstado((s) => ({ ...s, bloqueada: Boolean(c?.bloqueada ?? true) }));
+      setEstado((s) => ({ ...s, bloqueada: Boolean(c?.bloqueada ?? true), bloqueadaPorMi: Boolean(c?.bloqueadaPorMi ?? true) }));
       setAviso('Bloqueaste a esta persona: ninguno de los dos puede escribir hasta que la desbloquees.');
     } catch (err) {
       setAviso(mensajeError(err, 'No se pudo bloquear'));
@@ -162,7 +166,7 @@ export default function Conversacion() {
     try {
       const c = await desbloquearConversacion(id);
       const sigue = Boolean(c?.bloqueada);
-      setEstado((s) => ({ ...s, bloqueada: sigue }));
+      setEstado((s) => ({ ...s, bloqueada: sigue, bloqueadaPorMi: Boolean(c?.bloqueadaPorMi) }));
       // Desbloquear quita solo el bloqueo propio: si la otra persona también bloqueó, sigue cerrada
       setAviso(sigue ? 'La otra persona también bloqueó esta conversación, así que todavía no se puede escribir.' : 'Desbloqueaste la conversación.');
     } catch (err) {
@@ -228,7 +232,7 @@ export default function Conversacion() {
           )}
         </div>
         {puedeBloquear && !estado.soloLectura && (
-          estado.bloqueada ? (
+          estado.bloqueadaPorMi ? (
             <button type="button" className="btn btn-secundario btn-mini" onClick={desbloquear} disabled={procesando}>Desbloquear</button>
           ) : (
             <button type="button" className="btn btn-secundario btn-mini" onClick={() => setConfirmarBloqueo(true)} disabled={procesando}>Bloquear</button>
