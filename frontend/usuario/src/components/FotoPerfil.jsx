@@ -4,8 +4,8 @@ import Icono from './Icono';
 import { getFotoPerfil, mensajeError, quitarFotoPerfil, subirFotoPerfil } from '../services/api';
 import { reducirFoto } from '../utils/fotos';
 
-// H64: foto de perfil privada. Solo la ve la propia persona (y, cuando exista el chat, quien
-// conversa con ella); nunca aparece en las publicaciones. Sin foto se muestran las iniciales.
+// H64: foto de perfil privada. La ven la propia persona y quien conversa con ella en el chat (decisión 4
+// del equipo); nunca aparece en las publicaciones. Sin foto se muestran las iniciales.
 const TIPOS = ['image/jpeg', 'image/png'];
 const MAXIMO_BYTES = 5 * 1024 * 1024;
 const LADO_PERFIL = 1024; // una foto de perfil no necesita más: sube más rápido
@@ -106,7 +106,7 @@ export default function FotoPerfil({ fotoPerfilUrl, iniciales }) {
         )}
       </div>
       <p id="foto-perfil-ayuda" className="nota-suave foto-perfil-ayuda">
-        JPEG o PNG, máximo 5 MiB. Solo tú ves tu foto: no aparece en tus publicaciones.
+        JPEG o PNG, máximo 5 MiB. La ven solo tú y las personas con las que conversas en el chat; no aparece en tus publicaciones.
       </p>
       {error && <p className="campo-error" role="alert">{error}</p>}
       {aviso && <p className="nota-suave" role="status">{aviso}</p>}

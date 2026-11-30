@@ -28,7 +28,7 @@ describe('H64 - foto de perfil en la web', () => {
     expect(screen.queryByRole('img')).toBeNull();
     expect(screen.getByRole('button', { name: /Subir foto/ })).toBeTruthy();
     expect(screen.queryByRole('button', { name: 'Quitar foto' })).toBeNull();
-    expect(screen.getByText(/Solo tú ves tu foto: no aparece en tus publicaciones/)).toBeTruthy();
+    expect(screen.getByText(/La ven solo tú y las personas con las que conversas en el chat; no aparece en tus publicaciones/)).toBeTruthy();
     expect(getFotoPerfil).not.toHaveBeenCalled();
   });
 
