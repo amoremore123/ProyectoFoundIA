@@ -123,5 +123,13 @@ activar ningún proveedor de inicio de sesión.
   - Tras suspender la cuenta desde el panel de Django, renovar su sesión de Firebase respondió
     `400 TOKEN_EXPIRED`, y Spring ya no le entregó otro token (`401`).
 
+- **Desde la app, en emulador (29/11/2026, Amore,** `docs/pruebas/sprint4-amore/push-firebase.md`**):** al iniciar
+  sesión, la app pide el token y entra a Firebase Auth; en la consola de Firebase, la fecha de acceso de `foundia-3`
+  pasó al 29/11. Al probarlo se encontró y corrigió un error de la app: no mandaba la sesión a
+  `/api/auth/firebase-token` y el servidor respondía `401` sin que se notara (`RutaSesionTest`, 4 pruebas).
+- **Claves:** el 29/11 Amore borró en Google Cloud la clave de la cuenta de servicio del 21/11 (`5b3ec40a…`); queda una
+  sola activa, que se borra al terminar la presentación.
+
 Sigue pendiente: confirmar con el equipo la regla de revocado (tabla de arriba) y con el docente que esta
-forma cumple la semana 13.
+forma cumple la semana 13. Sin probar: en un teléfono físico, y desde la app que «cerrar sesión en todos los
+dispositivos» corte la sesión de Firebase (en el servidor sí se probó: `TOKEN_EXPIRED`).

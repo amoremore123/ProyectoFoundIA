@@ -181,8 +181,12 @@ ALTER TABLE notificaciones ADD COLUMN push_enviado_en DATETIME NULL;
   despachador tomó un aviso nuevo, Google entregó el token de acceso y FCM respondió que el token de
   teléfono (inventado para la prueba) no existe; el servidor borró ese dispositivo. Esto confirma la
   autenticación y el formato del mensaje.
-- **Falta:** la llegada a un teléfono real con la app cerrada, con el token que registra la app de Amore
-  (M2 del Sprint 4).
+- **De punta a punta en emulador (29/11/2026, Amore,** `docs/pruebas/sprint4-amore/push-firebase.md`**):** con la
+  cuenta de servicio real, el emulador quedó registrado en `dispositivos`; un aviso masivo del panel (H69) llegó **con la
+  app cerrada** en pocos segundos; al tocarlo abre «Tus novedades»; con el permiso de notificaciones negado no llega el
+  push y el aviso queda en la bandeja. Capturas en esa carpeta.
+- **Sin probar:** en un teléfono físico (el equipo no tiene un Android propio), que el push de una cuenta no llegue a un
+  dispositivo con la sesión de otra, y el aviso concreto de H50 (reclamo aceptado) con la app cerrada.
 
 Cambios respecto al contrato inicial: el aviso del chat ahora guarda el enlace `/conversaciones/{id}`
 (Android lo abre; la web ya deduce `/mensajes/{id}` del número), y se agregó el tipo `SISTEMA`.
