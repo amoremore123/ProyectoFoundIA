@@ -20,3 +20,16 @@ fun textoSinLeer(cantidad: Long): String? = when {
     cantidad > 99 -> "99+"
     else -> cantidad.toString()
 }
+
+/**
+ * H56: solo quien bloqueó ve «Desbloquear»; `DELETE …/bloqueo` quita solo el bloqueo propio. Un servidor que todavía no manda
+ * `bloqueadaPorMi` (null) se trata como antes.
+ */
+fun puedeDesbloquear(bloqueada: Boolean, bloqueadaPorMi: Boolean?): Boolean = bloqueada && bloqueadaPorMi != false
+
+/** Aviso bajo la conversación bloqueada. A quien fue bloqueado no se le dice quién bloqueó. */
+fun textoBloqueo(bloqueadaPorMi: Boolean?): String = when (bloqueadaPorMi) {
+    true -> "Bloqueaste esta conversación. No se pueden enviar mensajes."
+    false -> "No puedes enviar mensajes en esta conversación."
+    null -> "Hay un bloqueo en esta conversación. No se pueden enviar mensajes."
+}

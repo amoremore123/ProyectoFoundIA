@@ -41,6 +41,8 @@ data class EstadoChat(
     val sinConexion: Boolean = false,
     val soloLectura: Boolean = false,
     val bloqueada: Boolean = false,
+    /** H56: si el bloqueo es propio (null: el servidor no lo dice). */
+    val bloqueadaPorMi: Boolean? = null,
     val enviando: Boolean = false,
     val aviso: String? = null,
     val miId: Long? = null,
@@ -106,7 +108,7 @@ class ChatViewModel(
             _chat.update {
                 it.copy(
                     mensajes = fusionarMensajes(it.mensajes, respuesta.mensajes), cargando = false, error = null, sinConexion = false,
-                    soloLectura = respuesta.soloLectura, bloqueada = respuesta.bloqueada
+                    soloLectura = respuesta.soloLectura, bloqueada = respuesta.bloqueada, bloqueadaPorMi = respuesta.bloqueadaPorMi
                 )
             }
             local?.let { runCatching { it.guardarMensajes(id, _chat.value.mensajes) } }
@@ -204,7 +206,7 @@ class ChatViewModel(
 
     fun bloquear(activar: Boolean) = ejecutar {
         val c = if (activar) repo.bloquearConversacion(id) else repo.desbloquearConversacion(id)
-        _chat.update { it.copy(bloqueada = c.bloqueada, soloLectura = c.soloLectura) }
+        _chat.update { it.copy(bloqueada = c.bloqueada, bloqueadaPorMi = c.bloqueadaPorMi, soloLectura = c.soloLectura) }
         informar(if (c.bloqueada) "Bloqueaste esta conversación." else "Desbloqueaste esta conversación.")
     }
 

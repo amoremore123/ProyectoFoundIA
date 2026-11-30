@@ -70,6 +70,8 @@ class ChatAndroidTest {
     private val cuerpos = java.util.concurrent.CopyOnWriteArrayList<String>()
     private var soloLectura = false
     private var bloqueada = false
+    /** H56: lo que el servidor dice de `bloqueadaPorMi` (null: un servidor que no lo manda). */
+    private var bloqueoPropio: Boolean? = null
     private var caido = false
     private var mensajes = listOf(
         MensajeChat(1, 7, "Beto", "¿De qué color es?", null, "2026-11-20T10:00:00"),
@@ -80,7 +82,7 @@ class ChatAndroidTest {
     }
 
     private fun conversacion(id: Long = 9) = Conversacion(id, "ENTRE_USUARIOS", 3, "Mochila", if (soloLectura) "SOLO_LECTURA" else "ABIERTA",
-        soloLectura, bloqueada, Participante(7, "Beto"), mensajes.lastOrNull(), 1)
+        soloLectura, bloqueada, Participante(7, "Beto"), mensajes.lastOrNull(), 1, bloqueoPropio)
 
     @Before fun preparar() {
         Dispatchers.setMain(UnconfinedTestDispatcher())
@@ -99,12 +101,12 @@ class ChatAndroidTest {
                     request.method == "GET" && ruta == "/api/conversaciones/9/mensajes" -> {
                         val despues = request.requestUrl!!.queryParameter("despuesDe")!!.toLong()
                         val nuevos = mensajes.filter { it.id > despues }
-                        json(MensajesRespuesta(nuevos, nuevos.lastOrNull()?.id ?: despues, soloLectura, bloqueada))
+                        json(MensajesRespuesta(nuevos, nuevos.lastOrNull()?.id ?: despues, soloLectura, bloqueada, bloqueoPropio))
                     }
                     request.method == "POST" && ruta == "/api/conversaciones/9/mensajes" -> json(MensajeChat(3, 5, "Ana", "Hola", null, "2026-11-20T10:02:00"), 201)
                     request.method == "POST" && ruta == "/api/conversaciones/9/leida" -> MockResponse().setResponseCode(204)
-                    request.method == "POST" && ruta == "/api/conversaciones/9/bloqueo" -> { bloqueada = true; json(conversacion()) }
-                    request.method == "DELETE" && ruta == "/api/conversaciones/9/bloqueo" -> { bloqueada = false; json(conversacion()) }
+                    request.method == "POST" && ruta == "/api/conversaciones/9/bloqueo" -> { bloqueada = true; bloqueoPropio = true; json(conversacion()) }
+                    request.method == "DELETE" && ruta == "/api/conversaciones/9/bloqueo" -> { bloqueada = false; bloqueoPropio = false; json(conversacion()) }
                     request.method == "POST" && ruta == "/api/conversaciones/9/mensajes/1/reporte" -> MockResponse().setResponseCode(204)
                     else -> MockResponse().setResponseCode(404)
                 }
@@ -165,6 +167,39 @@ class ChatAndroidTest {
         withTimeout(5000) { vm.chat.first { it.bloqueada } }
         vm.bloquear(false)
         withTimeout(5000) { vm.chat.first { !it.bloqueada } }
+        vm.detenerSondeo()
+    }
+
+    @Test fun quienBloqueaVeElBloqueoComoPropioYPuedeDesbloquear() = runBlocking {
+        val vm = chat()
+        vm.bloquear(true)
+        withTimeout(5000) { vm.chat.first { it.bloqueada } }
+        assertEquals(true, vm.chat.value.bloqueadaPorMi)
+        assertTrue(com.proyectointegrador.movil.domain.puedeDesbloquear(vm.chat.value.bloqueada, vm.chat.value.bloqueadaPorMi))
+        vm.bloquear(false)
+        withTimeout(5000) { vm.chat.first { !it.bloqueada } }
+        assertEquals(false, vm.chat.value.bloqueadaPorMi)
+        vm.detenerSondeo()
+    }
+
+    @Test fun laPersonaBloqueadaNoVeDesbloquearNiPuedeEscribir() = runBlocking {
+        bloqueada = true
+        bloqueoPropio = false
+        val vm = chat()
+        assertTrue(vm.chat.value.bloqueada)
+        assertEquals(false, vm.chat.value.bloqueadaPorMi)
+        assertFalse(com.proyectointegrador.movil.domain.puedeDesbloquear(vm.chat.value.bloqueada, vm.chat.value.bloqueadaPorMi))
+        vm.enviar("Hola")
+        assertEquals(0, llamadas.count { it == "POST /api/conversaciones/9/mensajes" })
+        vm.detenerSondeo()
+    }
+
+    @Test fun unServidorQueNoManda_bloqueadaPorMi_seTrataComoAntes() = runBlocking {
+        bloqueada = true
+        bloqueoPropio = null
+        val vm = chat()
+        assertNull(vm.chat.value.bloqueadaPorMi)
+        assertTrue(com.proyectointegrador.movil.domain.puedeDesbloquear(vm.chat.value.bloqueada, vm.chat.value.bloqueadaPorMi))
         vm.detenerSondeo()
     }
 

@@ -25,6 +25,8 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import coil.compose.SubcomposeAsyncImage
 import com.proyectointegrador.movil.di.fabrica
 import com.proyectointegrador.movil.domain.MAXIMO_MENSAJE_CHAT
+import com.proyectointegrador.movil.domain.puedeDesbloquear
+import com.proyectointegrador.movil.domain.textoBloqueo
 import com.proyectointegrador.movil.domain.textoSinLeer
 import com.proyectointegrador.movil.domain.urlImagen
 import com.proyectointegrador.movil.domain.esRutaFotoPrivada
@@ -95,8 +97,11 @@ fun ChatScreen(id: Long, volver: () -> Unit, vm: ChatViewModel = viewModel(key =
     Surface(color = MaterialTheme.colorScheme.background, modifier = Modifier.fillMaxSize()) {
         Column(Modifier.fillMaxSize().statusBarsPadding().imePadding().padding(horizontal = 16.dp)) {
             Cabecera(chat.otro?.nombre ?: "Conversación", volver = volver, accion = {
-                if (!chat.soloLectura) TextButton(onClick = { if (chat.bloqueada) vm.bloquear(false) else confirmarBloqueo = true }) {
-                    Text(if (chat.bloqueada) "Desbloquear" else "Bloquear")
+                // H56: «Bloquear» si no hay bloqueo; «Desbloquear» solo a quien bloqueó; a la persona bloqueada no se le ofrece nada.
+                if (!chat.soloLectura && (!chat.bloqueada || puedeDesbloquear(chat.bloqueada, chat.bloqueadaPorMi))) {
+                    TextButton(onClick = { if (chat.bloqueada) vm.bloquear(false) else confirmarBloqueo = true }) {
+                        Text(if (chat.bloqueada) "Desbloquear" else "Bloquear")
+                    }
                 }
             })
             chat.otro?.takeIf { it.tieneFoto }?.let {
@@ -126,7 +131,7 @@ fun ChatScreen(id: Long, volver: () -> Unit, vm: ChatViewModel = viewModel(key =
             if (chat.soloLectura) {
                 AvisoEstado("La conversación terminó y está en solo lectura.")
             } else if (chat.bloqueada) {
-                AvisoEstado("Hay un bloqueo en esta conversación. No se pueden enviar mensajes.")
+                AvisoEstado(textoBloqueo(chat.bloqueadaPorMi))
             } else {
                 chat.aviso?.let { AvisoEstado(it, true) }
                 Row(Modifier.fillMaxWidth().padding(vertical = 8.dp), verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
