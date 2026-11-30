@@ -164,9 +164,40 @@ y RESTAURAR, y cancela. **No se envió ninguna restauración.** La restauración
 - Falló `chat.e2e.js` › «H63: la biblioteca ve el mensaje en su bandeja del panel y responde»: al responder, el panel
   mostró «Error interno del servidor». En los registros de Spring, `POST /api/conversaciones/{id}/leida` respondió 500
   por `Duplicate entry … for key 'lecturas_chat.uq_lecturas_chat'`: dos marcas de leído de la misma conversación a la
-  vez intentan crear la misma fila (`ChatService`, buscar y luego insertar sin bloqueo). En el QA apareció 44 veces en
-  40 minutos.
+  vez intentan crear la misma fila (`ChatService`, buscar y luego insertar sin bloqueo). El error se repitió en el
+  registro, pero no se sabe cuántas veces (ver la nota).
 - Es intermitente: repetida dos veces sola, pasó las dos (17,1 s y 16,4 s). La primera corrida del día también pasó.
 - No es de la web: es del backend de Spring; no se cambió su capa. **Lo corrigió Leonel el 29/11** (`1a1b287`, con
-  `LecturaChatConcurrenteIntegrationTest`). C2 no se volvió a correr después de ese arreglo.
+  `LecturaChatConcurrenteIntegrationTest`). C2 se repitió después del arreglo: ver la
+  corrida sobre el código final.
+- **Nota:** este documento decía «44 veces en 40 minutos». Era un error: se contaron 44 **líneas** del registro, y
+  cada error escribe varias. Los registros de ese QA ya no existen, así que no se puede saber el número real.
 
+## Resultado del 29/11/2026 (noche): código final
+
+**30 de 30 pruebas en verde en la primera corrida** (5,0 minutos, de 11:42 p. m. a 11:47 p. m.), sin fallas, sin pruebas
+omitidas y sin reintentos. Punto 11 del PDF «Sprint 4 · Cierre definitivo».
+
+- Código: `55c71fd`, el último de `dev/leonel` al empezar. Es posterior a `e40960a`; los 3 commits de diferencia solo
+  cambian documentos y una prueba de Android. Incluye los cambios posteriores a las corridas anteriores: el chat
+  (`1a1b287`), el inicio de sesión de las cuentas ADMIN (`335634c`) y el filtro de categorías (`a1df734`).
+- Servicios: `foundia-qa` con una **base nueva**. Antes se borraron los volúmenes del QA anterior, así que MySQL 8.0.46
+  volvió a cargar `script.sql` y `seed.sql` (36 tablas, 4 cuentas y 6 objetos al empezar). No se usó la base de la
+  presentación.
+- Playwright 1.65.1 con Chrome, una prueba a la vez, después de `npm ci` en las dos webs.
+- **Diferencia con los pasos del PDF:** la web y el panel se probaron en los contenedores que construye
+  `docker compose up -d --build`, sin `npm run dev` en `frontend/admin`, porque los dos usan el puerto 5174.
+
+| Archivo | Pruebas | Resultado |
+| --- | --- | --- |
+| `chat.e2e.js` | 4 | ✅ 4 |
+| `cuenta.e2e.js` | 3 | ✅ 3 |
+| `custodia.e2e.js` | 2 | ✅ 2 |
+| `extras.e2e.js` | 5 | ✅ 5 |
+| `panel-y-perfil.e2e.js` | 5 | ✅ 5 |
+| `publicacion.e2e.js` | 3 | ✅ 3 |
+| `sprint4-avisos.e2e.js` | 4 | ✅ 4 |
+| `sprint4-difusion.e2e.js` | 4 | ✅ 4 |
+
+Al terminar se revisaron los registros del QA: ningún choque de `uq_lecturas_chat`, ningún «Error inesperado» en Spring
+y ninguna respuesta `500` en Django. La prueba de H70 canceló sin enviar (0 filas en `restauraciones`).
