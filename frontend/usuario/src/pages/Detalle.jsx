@@ -290,15 +290,15 @@ export default function Detalle() {
               {objeto.estado === 'EN_CUSTODIA'
                 ? 'Tu reclamo está en la bandeja de la biblioteca.'
                 : reclamo === 'repetido'
-                ? 'Ya habías enviado este reclamo. Quien lo publicó ya fue avisado.'
-                : 'Reclamo enviado. Quien lo publicó recibió un aviso para coordinar la entrega contigo.'}
+                ? 'Ya habías enviado este reclamo. Para conversar, publica tu objeto como perdido y usa «Contactar» en la coincidencia.'
+                : 'Reclamo enviado. Quien lo publicó fue avisado. Para conversar, publica tu objeto como perdido y usa «Contactar» en la coincidencia.'}
             </p>
           ) : (
             <div className="reclamo-objeto">
               <p className="nota-suave">
                 {objeto.estado === 'EN_CUSTODIA'
                   ? 'La biblioteca revisará una respuesta de verificación antes de la entrega.'
-                  : '¿Es tuyo? Al reclamarlo, avisamos a quien lo encontró para que coordine la entrega contigo. Tu correo no se comparte.'}
+                  : '¿Es tuyo? Al reclamarlo, avisamos a quien lo encontró; tu correo no se comparte. Para conversar con esa persona, publica tu objeto como perdido y usa «Contactar» en la coincidencia.'}
               </p>
               {objeto.estado === 'EN_CUSTODIA' && <label className="campo">
                 <span>¿Qué detalle del objeto solo tú podrías reconocer?</span>
