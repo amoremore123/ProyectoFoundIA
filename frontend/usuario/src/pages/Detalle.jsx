@@ -260,6 +260,8 @@ export default function Detalle() {
             <span className="chip-estado estado-activo">{objeto.tipo === 'ENCONTRADO' ? 'Buscando a su dueño' : 'Su dueño lo busca'}</span>
           )}
           <h1 className="detalle-titulo">{objeto.nombre}</h1>
+          {/* Número para entregarlo en la biblioteca: Custodia del panel lo pide como «#12» */}
+          <p className="nota-suave detalle-numero">Publicación #{objeto.id}</p>
           <p className="detalle-descripcion">{objeto.descripcion || 'Sin descripción.'}</p>
 
           <div className="datos-grid">

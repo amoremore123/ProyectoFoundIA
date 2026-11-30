@@ -77,6 +77,8 @@ describe('H18 - contacto desde coincidencia de un objeto propio', () => {
     const conToken = renderizar(true);
     await screen.findByRole('heading', { name: 'Mochila encontrada' });
     expect(screen.getByText('Amalia A.')).toBeTruthy();
+    // El número que pide Custodia del panel («#12») se ve en la publicación
+    expect(screen.getByText(/^Publicación #\d+$/)).toBeTruthy();
     expect(screen.queryByText(/@/)).toBeNull();
 
     fireEvent.click(screen.getByRole('button', { name: 'Contactar' }));
