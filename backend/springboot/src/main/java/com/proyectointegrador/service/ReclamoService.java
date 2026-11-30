@@ -104,7 +104,7 @@ public class ReclamoService {
         reclamo.setUsuario(usuario);
         reclamo.setRespuestaVerificacion(respuesta);
         Reclamo guardado = reclamoRepository.saveAndFlush(reclamo);
-        if (respuesta == null) notificacionService.notificarReclamo(objeto.getUsuario(), objetoId);
+        if (respuesta == null) notificacionService.notificarReclamo(objeto.getUsuario(), objetoId, objeto.getNombre());
         return ReclamoResponse.from(guardado, false);
     }
 
