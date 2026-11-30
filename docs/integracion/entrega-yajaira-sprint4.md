@@ -1,7 +1,8 @@
 # Entrega de Yajaira - Sprint 4 (web)
 
-Fecha: 29/11/2026. Rama `frontend/web`, que parte de `dev/leonel` (`9fc3f10`, traída con `--ff-only`) más los
-commits de este cierre. Reparto: «Sprint 4 · Cierre del proyecto» y PDF «Sprint 4 · Cierre final» del 28/11/2026.
+Fecha: 29/11/2026. Rama `frontend/web`, que parte de `dev/leonel` (`ecfa808`, traída con `--ff-only`), más los
+documentos de los puntos 11 y 12. Las pruebas son sobre `55c71fd`; `ecfa808` solo agrega un documento. Reparto: «Sprint 4 · Cierre del proyecto» y los PDF «Sprint 4 · Cierre final» (28/11/2026) y
+«Sprint 4 · Cierre definitivo» (29/11/2026).
 
 No se hizo merge a `main` ni push forzado. «Probado» quiere decir probado de punta a punta con la API real y una base
 de QA (C2 con Playwright, `docs/pruebas/c2-playwright.md`); si no, se dice cómo se probó o «sin probar».
@@ -23,14 +24,16 @@ de QA (C2 con Playwright, `docs/pruebas/c2-playwright.md`); si no, se dice cómo
 | H67 Alcance | Conteo de visitas y registros por campaña y tablero en el panel | `693f13c`, `0c70b33` | Probado (C2, 29/11) |
 | H68 Canal por tipo | Canal de cada tipo de aviso (teléfono, correo, ambos o solo la bandeja) | `ff84947`, `0c70b33` | Probado (C2, 29/11) |
 | H69 Avisos masivos | Vista previa, confirmación y destinatarios en el panel | `693f13c` | Probado (C2, 29/11) |
-| H70 Versiones restaurables | Lista de versiones e historial (`2e0bc9d`); pruebas actualizadas al botón «Restaurar la versión …» (`d0e233e`) | `2e0bc9d`, `d0e233e` | Probado (C2, 29/11) hasta la doble confirmación y cancelar. **La restauración real no la probé** (la prueba Leonel en su QA) |
+| H70 Versiones restaurables | Lista de versiones e historial (`2e0bc9d`); pruebas actualizadas al botón «Restaurar la versión …» (`d0e233e`) | `2e0bc9d`, `d0e233e` | Probado (C2, 29/11) hasta la doble confirmación y cancelar. **La restauración real no la probé yo**: la probó Leonel el 29/11 (`docs/api/sprint4-h70.md`) |
 | H71 Avisos destacados | Avisos del panel en Inicio, con su página y su retiro | `2e0bc9d`, `ff84947` | Probado (C2, 29/11) |
 | M1 | Detalle de un objeto en custodia sin coincidencias; solo categorías activas en Publicar | `5d9b9d6`, `ff84947` | Probado (C2, 29/11) |
 
 ## Lo que hizo otra persona en mi capa
 
 H62 (fotos privadas en web y panel), H70 (botón de restaurar) y H34 (pantalla de eliminaciones): Amore, 27/11,
-commits `0eafacb`, `ba4c869` y `964f236`. Yo actualicé las pruebas de H70 a ese botón (`d0e233e`).
+commits `0eafacb`, `ba4c869` y `964f236`. Yo actualicé las pruebas de H70 a ese botón (`d0e233e`) y probé la pantalla
+de H34 con una cuenta con datos (punto 12, abajo). M1, categorías que ya no se usan en los filtros, y H36, mensaje
+para las cuentas ADMIN en el inicio de sesión: Leonel, 29/11, commits `a1df734` y `335634c`.
 
 ## Trabajo en el backend
 
@@ -47,36 +50,44 @@ commits `0eafacb`, `ba4c869` y `964f236`. Yo actualicé las pruebas de H70 a ese
 
 ## Pruebas
 
-- **C2 (Playwright 1.65.1, Chrome), 29/11/2026**, contra el QA aislado `foundia-qa` (MySQL 8 nuevo con las 16
-  migraciones):
-  - Primera corrida: **30 de 30 en verde**.
+- **Punto 11 · C2 sobre el código final (`55c71fd`), 29/11/2026: 30 de 30 en verde** en la primera corrida (5,0
+  minutos), en `foundia-qa` con una base nueva. Los registros de Spring y Django no mostraron errores `500`.
+- **Punto 12 · H34 con datos (`55c71fd`), 29/11/2026: 25 de 25 comprobaciones correctas**, solo en el QA y desde la
+  pantalla del panel: cuenta con publicación con foto y chat con foto, `401` al iniciar sesión, datos anonimizados,
+  las dos fotos borradas y el chat sin datos de la persona. El primer intento se detuvo por un error del script y se
+  repitió completo. Detalle, 8 capturas y 2 observaciones: `docs/pruebas/sprint4-yajaira/h34/README.md`.
+- **C2, corridas anteriores del 29/11/2026** (Playwright 1.65.1, Chrome), en un QA aislado anterior:
+  - Primera corrida, sobre `9fc3f10` más la prueba de H70: **30 de 30 en verde**.
   - Segunda corrida, después de las correcciones de pantallas: **29 de 30**. Falló H63 por un error del backend
     (ver «Hallazgo»); repetida dos veces sola, pasó las dos.
-- **Vitest**: panel 103 y web de usuarios 372, todas en verde.
+- **Vitest** sobre `55c71fd`: panel 103 y web de usuarios 374, todas en verde.
 - **Pantallas a 320, 375 y 1280 px** (`docs/pruebas/sprint4-yajaira/pantallas.md`): 12 páginas (las 13 pantallas del
   PDF; Campañas y Alcance son la misma página), con captura, contraste (axe, WCAG AA), teclado y desborde. Se
-  corrigieron 7 fallas (desborde del panel en celular, 4 de contraste, la lista del chat y dos campos de foto sin
-  nombre). Al final no queda ninguna.
+  corrigieron 7 fallas (2 de desborde en el panel, 3 de contraste, la lista del chat y los campos de foto ocultos en
+  Conversación y Perfil). En la última medición no quedó ninguna. Se midió antes de integrar `55c71fd` y no se repitió.
 
 ## Hallazgo
 
-`POST /api/conversaciones/{id}/leida` (Spring) responde 500 de forma intermitente: dos marcas de leído de la misma
-conversación a la vez intentan crear la misma fila de `lecturas_chat` (`Duplicate entry … uq_lecturas_chat`). En el QA
-apareció 44 veces en 40 minutos y una vez hizo fallar la respuesta del panel en H63. Es de la capa de Leonel: no lo
+`POST /api/conversaciones/{id}/leida` (Spring) respondía 500 de forma intermitente: dos marcas de leído de la misma
+conversación a la vez intentaban crear la misma fila de `lecturas_chat` (`Duplicate entry … uq_lecturas_chat`). En C2,
+una corrida falló en H63 con ese error en el registro. Esta entrega decía que apareció «44 veces en 40 minutos», pero
+eran 44 **líneas** del registro, no 44 errores; no se puede saber el número real. Es de la capa de Leonel: no lo
 cambié. **Corregido por Leonel el 29/11** (`1a1b287`, con la prueba `LecturaChatConcurrenteIntegrationTest`; detalle en
-`docs/api/sprint4-h55.md`). No volví a correr C2 después de su arreglo.
+`docs/api/sprint4-h55.md`). Repetí C2 después de su arreglo (punto 11): 30 de 30 y el
+error no volvió a aparecer.
 
 ## Lo que no está probado y por qué
 
 - H57 y H61 de punta a punta: solo tienen pruebas de Vitest; no hay recorrido de C2 para ellos.
-- La restauración real de H70: es una prueba destructiva y le toca a Leonel en su QA.
-- La pantalla de eliminaciones de cuenta (H34) con una cuenta que tenga datos: la hizo Amore; en las pantallas solo
-  revisé la lista.
-- La web desde un celular por `https://IP:8443` (punto 5.3.4, opcional): depende del HTTPS en la laptop de Amore.
+- H34 con foto de perfil, dispositivos, reclamos, reportes o publicaciones en custodia o recuperadas; tampoco el
+  rechazo desde el panel. El punto 12 no los pedía.
+- La web desde un celular por `https://IP:8443` (opcional): no la probé yo. Amore la abrió desde el suyo el 29/11
+  (`docs/pruebas/sprint4-amore/https-laptop.md`); no revisé los avisos de contenido mixto ni de CORS.
 - Modo oscuro y lectores de pantalla en las pantallas del Sprint 4.
-- El CI de GitHub: no lo pude consultar desde mi equipo (no hay `gh`); se revisa en GitHub después del push.
+- Las pantallas a 320, 375 y 1280 px no se volvieron a medir sobre `55c71fd`.
+- El CI de los commits de los puntos 11 y 12 se revisa después del push. El de `55c71fd` está en verde en las 5 capas.
 
 ## Fuera del alcance
 
-Ninguno declarado por mí. Las decisiones del equipo del 28/11 (sección 3.1 del PDF) están pendientes: no hay
-respuesta escrita en el grupo que pueda citar aquí.
+Ninguno declarado por mí. Las 6 decisiones del equipo (sección 3 del PDF «Cierre definitivo») figuran aquí como
+pendientes: no tengo una respuesta escrita del grupo que pueda citar.
