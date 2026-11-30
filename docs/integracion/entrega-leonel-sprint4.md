@@ -19,8 +19,8 @@ No se hizo push forzado. La web de mis historias es de Yajaira y la capa Android
 | H55 Chat | Validar y migrar el chat que Amore escribió en `cierre/sprint4` (`e407eeb`); integrado el 22/11 (`e23d9a2`) y probado contra MySQL real | `d826d50`, `7b84ad1` | Terminada |
 | H56 Bloquear o reportar | Bandeja del panel para resolver los reportes de mensajes: descartar, advertir o suspender, auditado | `362178b`, `d149e8f`, `f951066` | Terminada |
 | H57 Push | Tabla `dispositivos`, `POST` y `DELETE /api/dispositivos`, envío con Firebase Cloud Messaging respetando las preferencias. Sin cuenta de servicio, el aviso se guarda y no hay 500 | `c433b6e`, `a6cc148`, `e520549`, `23f2998`, `c7af33b` | Terminada. Probado de punta a punta **en emulador** el 29/11 con Amore: push con la app cerrada. **Sin probar en un teléfono físico** |
-| H72 Firebase Auth | `POST /api/auth/firebase-token` con UID estable, revocado al cerrar en todos los dispositivos, al suspender y al eliminar la cuenta | `87cc188`, `feb3ca1`, `69c4f70`, `5003a96`, `b4bca2b` | Backend verificado con Firebase real; la app entra a Firebase Auth en emulador (29/11). **Pendiente:** decisión A o B del equipo y confirmación con el docente |
-| H64 Foto de perfil | Foto privada (`POST`/`DELETE`/`GET /api/perfil/foto`), `/uploads/perfiles/**` bloqueado y foto de la otra persona en el chat | `74c6a23`, `ebcf211`, `fe6e264`, `9aefbb0`, `bf7d6d0` | Terminada. **Pendiente:** decisión 5 del reparto |
+| H72 Firebase Auth | `POST /api/auth/firebase-token` con UID estable, revocado al cerrar en todos los dispositivos, al suspender y al eliminar la cuenta | `87cc188`, `feb3ca1`, `69c4f70`, `5003a96`, `b4bca2b` | Backend verificado con Firebase real; la app entra a Firebase Auth en emulador (29/11). Decisión 1: **A**, se queda como está. **Docente: no se pudo confirmar** (decisión 6, B) |
+| H64 Foto de perfil | Foto privada (`POST`/`DELETE`/`GET /api/perfil/foto`), `/uploads/perfiles/**` bloqueado y foto de la otra persona en el chat | `74c6a23`, `ebcf211`, `fe6e264`, `9aefbb0`, `bf7d6d0` | Terminada. Decisión 4: **A**, solo la ve quien conversa (como está) |
 | H59 Respaldo de fotos | Archivo comprimido con huella SHA-256 junto al respaldo de la base, en solo lectura | `4293442`, `0a0d6cb`, `da87951`, `3c29c73`, `e8aaa8c` | Terminada |
 | H58 Recuperación | `scripts/recuperar_todo.sh`: base y fotos en un entorno aislado; pérdida de volúmenes simulada y medida | `91dcae9`, `a5d40e9` | Terminada |
 | H60 Campañas | Campañas con enlace de origen en Django | `ae2f9a1`, `8b8a8c8` | Terminada |
@@ -33,7 +33,7 @@ No se hizo push forzado. La web de mis historias es de Yajaira y la capa Android
 | H71 Avisos destacados | Crear, editar y retirar con vigencia; solo los vigentes son públicos | `0d80286`, `328347e`, `335f4a4`, `f2004cc` | Terminada |
 | H61 · H62 · H63 | Solo lectura al recuperar el objeto; fotos del chat privadas, entregadas solo con sesión (`MigradorFotosChat` mueve las anteriores) | `9c5357b`, `a28e998`, `1b0cb9e` | Terminadas. H63 venía en el código de Amore y se validó con H55 |
 | H36 (Sprint 3) Cuentas ADMIN | La web y la app rechazan las cuentas `ADMIN` con `403` y las mandan al panel (mínimo privilegio); con contraseña incorrecta, el `401` de siempre | `335634c`, `8ddfa92` | Terminada el 29/11. `BIBLIOTECA` sigue entrando: pendiente de decisión del equipo |
-| H34 Eliminación real (pedida por el equipo) | Atender o rechazar desde el panel, anonimizar los datos (Ley 29733), borrar las fotos y no revivir cuentas al restaurar | `e6d909b`, `005bae1`, `b8c1cba`, `513a2c8`, `18e9022` | Terminada. **Pendiente:** confirmar el plazo con el docente |
+| H34 Eliminación real (pedida por el equipo) | Atender o rechazar desde el panel, anonimizar los datos (Ley 29733), borrar las fotos y no revivir cuentas al restaurar | `e6d909b`, `005bae1`, `b8c1cba`, `513a2c8`, `18e9022` | Terminada. El plazo **no se pudo confirmar con el docente** (decisión 6, B) |
 
 Contratos: [M1](../api/sprint4-m1.md), [H55](../api/sprint4-h55.md), [H56](../api/sprint4-h56.md),
 [H57](../api/sprint4-h57.md), [H58](../api/sprint4-h58.md), [H59](../api/sprint4-h59.md),
@@ -86,13 +86,14 @@ CI de GitHub sobre `dev/leonel` (`042e1e1`, 29/11/2026), todo junto: **Spring 63
 
 - **Push con la app cerrada (H57) y Firebase Auth (H72):** probados de punta a punta en emulador el 29/11; **no en un
   teléfono físico** (el equipo no tiene un Android propio).
-- **H72:** sigue pendiente la decisión A o B (revocar o no al cerrar sesión en un solo teléfono) y la
-  confirmación del docente.
+- **Decisiones del 30/11/2026** (PDF «Cierre definitivo»; respuestas `1 A, 2 B, 3 B, 4 A, 5 B, 6 B` informadas por Amore,
+  Scrum Master del Sprint 4; si el grupo escribió otra cosa, manda lo del grupo): H72 y H64 se quedan como están;
+  Google Maps, Crashlytics con APK firmado y TalkBack (H51) quedan **fuera del alcance**; la consulta al docente
+  (Firebase Auth y plazo de H34) **no se pudo confirmar** y queda como riesgo abierto.
+- **H34 con datos desde el panel:** hecho por Yajaira el 29/11 (25 de 25, `docs/pruebas/sprint4-yajaira/h34/README.md`).
 - **Límite por IP de H67 y FINDI:** Docker Desktop en Windows no deja ver la IP real de los teléfonos, así que
   el límite cuenta a todos los visitantes juntos (30 visitas por minuto). Leer `X-Forwarded-For` se probó y se
   descartó: permitía inventarse una IP en cada visita.
-- **H34 con el panel nuevo:** se probó con una cuenta vacía; falta con una cuenta con publicaciones, fotos y
-  chat.
 
 ## Trabajo de otras personas en mi capa
 

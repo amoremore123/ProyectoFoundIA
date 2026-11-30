@@ -77,6 +77,8 @@ describe('H18 - contacto desde coincidencia de un objeto propio', () => {
     const conToken = renderizar(true);
     await screen.findByRole('heading', { name: 'Mochila encontrada' });
     expect(screen.getByText('Amalia A.')).toBeTruthy();
+    // El número que pide Custodia del panel («#12») se ve en la publicación
+    expect(screen.getByText(/^Publicación #\d+$/)).toBeTruthy();
     expect(screen.queryByText(/@/)).toBeNull();
 
     fireEvent.click(screen.getByRole('button', { name: 'Contactar' }));
@@ -141,7 +143,8 @@ describe('H20 - reclamo de un objeto encontrado', () => {
     expect(reclamarObjeto).not.toHaveBeenCalled();
     fireEvent.click(screen.getByRole('button', { name: 'Sí, reclamar' }));
 
-    expect(await screen.findByText(/Reclamo enviado\. Quien lo publicó recibió un aviso/)).toBeTruthy();
+    expect(await screen.findByText(/Reclamo enviado\. Quien lo publicó fue avisado\. Para conversar, publica tu objeto como perdido/)).toBeTruthy();
+    expect(screen.queryByText(/coordinar la entrega/)).toBeNull();
     expect(reclamarObjeto).toHaveBeenCalledWith(27);
     conToken.unmount();
   });

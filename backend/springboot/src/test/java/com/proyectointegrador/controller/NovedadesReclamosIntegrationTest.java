@@ -56,7 +56,7 @@ class NovedadesReclamosIntegrationTest extends Sprint2Fixtures {
         Long primero = avisoReclamo(ana, "Tu reclamo fue aceptado");
         Long segundo = avisoReclamo(ana, "Tu reclamo fue rechazado");
         avisoReclamo(luis, "Aviso de otra cuenta");
-        notificar.notificarReclamo(ana, 9L); // otro tipo (RECLAMO_RECIBIDO): no es una novedad de H50
+        notificar.notificarReclamo(ana, 9L, "Mochila"); // otro tipo (RECLAMO_RECIBIDO): no es una novedad de H50
 
         api.perform(get(RUTA).param("desde", DESDE).with(como(ana))).andExpect(status().isOk())
                 .andExpect(jsonPath("$", hasSize(2)))

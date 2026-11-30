@@ -250,7 +250,7 @@ export default function Usuarios() {
                   <td data-label="Rol">
                     <span className={`chip-rol rol-${String(u.rol).toLowerCase()}`}>{ROLES[u.rol] || u.rol}</span>
                     <span className="acciones-rol">
-                      {!esYo(u) && (
+                      {!esYo(u) && u.estado !== 'ELIMINADO' && (
                         <button type="button" className="btn btn-fantasma btn-mini" onClick={() => abrirRol(u)}
                           aria-label={`Cambiar el rol de ${u.nombre} ${u.apellido || ''}`.trim()}>Cambiar rol</button>
                       )}
@@ -259,7 +259,7 @@ export default function Usuarios() {
                     </span>
                   </td>
                   <td data-label="Estado">
-                    <span className={`chip-estado ${u.estado === 'SUSPENDIDO' ? 'estado-eliminado' : 'estado-activo'}`}>
+                    <span className={`chip-estado ${u.estado === 'ACTIVO' ? 'estado-activo' : 'estado-eliminado'}`}>
                       {u.estado}
                     </span>
                   </td>
@@ -267,6 +267,9 @@ export default function Usuarios() {
                   <td data-label="Acción">
                     {esYo(u) ? (
                       <span className="nota-acciones">Tu cuenta</span>
+                    ) : u.estado === 'ELIMINADO' ? (
+                      // H34: una cuenta eliminada no se suspende, reactiva ni cambia de rol
+                      <span className="nota-acciones">Cuenta eliminada</span>
                     ) : (
                       <button
                         type="button"

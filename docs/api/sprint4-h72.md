@@ -2,7 +2,8 @@
 
 Responsable del backend: Leonel (Spring). Android: Amore (`signInWithCustomToken`).
 Semana 13 del curso de Programación Móvil (Google Cloud y Firebase). Prioridad «Debe» del Sprint 4.
-Pendiente de confirmar con el docente que esta forma cumple lo que pide el curso (decisión 4 del reparto).
+**No se pudo confirmar con el docente** que esta forma cumple lo que pide el curso (PDF «Cierre definitivo», decisión 6; respuesta del 30/11/2026 informada por Amore, Scrum Master del Sprint 4).
+Es un riesgo abierto: no se presenta como aprobado por el docente.
 
 ## Idea
 
@@ -130,6 +131,8 @@ activar ningún proveedor de inicio de sesión.
 - **Claves:** el 29/11 Amore borró en Google Cloud la clave de la cuenta de servicio del 21/11 (`5b3ec40a…`); queda una
   sola activa, que se borra al terminar la presentación.
 
-Sigue pendiente: confirmar con el equipo la regla de revocado (tabla de arriba) y con el docente que esta
-forma cumple la semana 13. Sin probar: en un teléfono físico, y desde la app que «cerrar sesión en todos los
+**Decisión del equipo sobre el revocado: opción A**, se queda como está la tabla de arriba: cerrar sesión en un solo
+teléfono no revoca en Firebase (PDF «Cierre definitivo», decisión 1; respuesta del 30/11/2026 informada por Amore, Scrum Master del Sprint 4). No se cambia código.
+**Docente:** no se pudo confirmar que esta forma cumple la semana 13 (decisión 6, opción B); queda como riesgo abierto.
+Sin probar: en un teléfono físico, y desde la app que «cerrar sesión en todos los
 dispositivos» corte la sesión de Firebase (en el servidor sí se probó: `TOKEN_EXPIRED`).

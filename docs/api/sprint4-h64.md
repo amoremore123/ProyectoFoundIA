@@ -14,8 +14,8 @@ La foto de perfil **no es pública**, a diferencia de las fotos de las publicaci
 - El archivo se guarda en `perfiles/` dentro del volumen de fotos, y la ruta pública
   `/uploads/perfiles/**` está **bloqueada**: responde `401` con o sin sesión y nunca entrega la
   imagen, aunque alguien conozca el nombre. Las fotos de publicaciones siguen públicas.
-- Pendiente de decisión del equipo (decisión 5 del reparto, Ley 29733): si también se mostrará en
-  las publicaciones. Este contrato aplica la opción más restrictiva.
+- **Decisión del equipo: opción A**, la foto solo la ven la propia persona y quien conversa con ella; **no** se
+  muestra en las publicaciones (Ley 29733) (PDF «Cierre definitivo», decisión 4; respuesta del 30/11/2026 informada por Amore, Scrum Master del Sprint 4). Es lo que ya hace este contrato; no se cambia código.
 
 ## Rutas (Spring)
 
@@ -149,4 +149,4 @@ y `otro.tieneFoto`.
   `otro.tieneFoto` es `true`, y la prueba de punta a punta de C2 lo comprueba.
 - **Android:** hecho el 24/11/2026 por Amore (commit `fb2e8fc`): avatar en la lista y en el chat, probado en
   emulador con la API real.
-- **Sigue pendiente la decisión 5 del reparto** (si la foto se muestra también en las publicaciones).
+- **Decidido (decisión 4, opción A):** la foto no se muestra en las publicaciones. Sin cambios.

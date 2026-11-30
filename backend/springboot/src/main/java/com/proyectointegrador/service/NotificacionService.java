@@ -137,15 +137,21 @@ public class NotificacionService {
         notificacionRepository.save(notificacion);
     }
 
+    /**
+     * H20: el reclamo simple solo avisa al autor, sin datos de quien reclama, y no tiene una pantalla para
+     * atenderlo. Por eso el aviso dice cómo seguir (contacto o biblioteca) y abre la publicación.
+     */
     @Transactional
-    public void notificarReclamo(Usuario destinatario, Long objetoId) {
+    public void notificarReclamo(Usuario destinatario, Long objetoId, String nombreObjeto) {
         if (!preferencias.permite(destinatario.getId(), "RECLAMO_RECIBIDO")) return;
         Notificacion notificacion = new Notificacion();
         notificacion.setUsuario(destinatario);
         notificacion.setTitulo("Nuevo reclamo de objeto");
-        notificacion.setMensaje("Un usuario ha enviado un reclamo sobre tu publicación #" + objetoId
-                + ". Revisa la solicitud para atenderla.");
+        notificacion.setMensaje("Alguien dice que «" + nombreObjeto + "» es suyo. Por privacidad no compartimos sus datos: "
+                + "si te envía una solicitud de contacto desde su publicación de pérdida, podrán conversar por el chat. "
+                + "También puedes entregarlo en la biblioteca para que verifique quién es el dueño.");
         notificacion.setTipo("RECLAMO_RECIBIDO");
+        notificacion.setEnlace("/objeto/" + objetoId);
         notificacion.setLeida(Boolean.FALSE);
         notificacionRepository.save(notificacion);
     }

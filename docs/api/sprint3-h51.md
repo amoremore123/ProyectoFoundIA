@@ -11,6 +11,9 @@ H51 cambia solo las capas de presentación:
   «Saltar al contenido», contraste y texto ampliado. Informe con antes y después en
   [`docs/pruebas/accesibilidad-h51.md`](../pruebas/accesibilidad-h51.md).
 - **Android (Amore):** etiquetas y orden de lectura con TalkBack y texto ampliado al 130 %.
+  **Fuera del alcance: la prueba con TalkBack en Android.** Motivo: no hay un Android físico; solo hay evidencia
+  parcial en emulador (texto al 130 % en el chat). Decidido por el equipo: PDF «Cierre definitivo», decisión 5; respuesta del 30/11/2026 informada por Amore, Scrum Master del
+  Sprint 4. No se presenta como terminado.
 
 ## Reglas para las demás historias
 

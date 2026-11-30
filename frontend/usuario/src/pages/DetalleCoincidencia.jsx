@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
-import { Link, useParams } from 'react-router-dom';
+import { Link, useNavigate, useParams } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
-import { getDetalleCoincidencia, iniciarContacto, mensajeError, statusDe } from '../services/api';
+import { getDetalleCoincidencia, iniciarContacto, iniciarConversacion, mensajeError, statusDe } from '../services/api';
 import ImagenObjeto from '../components/ImagenObjeto';
 import Cargando from '../components/Cargando';
 import MensajeError from '../components/MensajeError';
@@ -38,6 +38,10 @@ export default function DetalleCoincidencia() {
   const [enviando, setEnviando] = useState(false);
   const [errorContacto, setErrorContacto] = useState('');
   const [resultado, setResultado] = useState('');
+  // H55: con la solicitud enviada (o repetida) se puede abrir el chat, igual que en el detalle del objeto
+  const [contactoId, setContactoId] = useState(null);
+  const [abriendoChat, setAbriendoChat] = useState(false);
+  const navigate = useNavigate();
   const accionActual = useRef(0);
   const [resuelta, setResuelta] = useState('');
 
@@ -56,7 +60,7 @@ export default function DetalleCoincidencia() {
 
   useEffect(() => {
     accionActual.current += 1;
-    setResultado(''); setErrorContacto(''); setEnviando(false); setResuelta('');
+    setResultado(''); setErrorContacto(''); setEnviando(false); setResuelta(''); setContactoId(null); setAbriendoChat(false);
     return () => { accionActual.current += 1; };
   }, [id, token, user?.id]);
 
@@ -67,9 +71,22 @@ export default function DetalleCoincidencia() {
       const respuesta = await iniciarContacto(datos.perdido.id, datos.encontrado.id);
       if (accion !== accionActual.current) return;
       setResultado(respuesta.repetido ? 'Ya habías enviado esta solicitud de contacto.' : 'Solicitud enviada. Quien encontró el objeto recibió un aviso.');
+      setContactoId(respuesta.id ?? null);
     } catch (fallo) {
       if (accion === accionActual.current) setErrorContacto(mensajeError(fallo, 'No se pudo enviar la solicitud de contacto'));
     } finally { if (accion === accionActual.current) setEnviando(false); }
+  };
+
+  const conversar = async () => {
+    if (!contactoId) return;
+    setAbriendoChat(true); setErrorContacto('');
+    try {
+      const conversacion = await iniciarConversacion({ contactoId });
+      navigate(`/mensajes/${conversacion.id}`);
+    } catch (fallo) {
+      setErrorContacto(mensajeError(fallo, 'No se pudo abrir la conversación'));
+      setAbriendoChat(false);
+    }
   };
 
   if (cargando) return <Cargando texto="Cargando comparación..." />;
@@ -93,7 +110,11 @@ export default function DetalleCoincidencia() {
     {puedeContactar && <DecisionCoincidencia key={datos.id || id} coincidenciaId={datos.id || id} perdidoId={datos.perdido.id} onResuelta={setResuelta} />}
     {puedeContactar && !resuelta && <section aria-label="Solicitar contacto">
       <p>Solicita contactar a quien lo encontró. Recibirá una notificación; tu correo permanece privado. Contactar no envía un reclamo.</p>
-      {resultado ? <p role="status" className="aviso-accion aviso-ok">{resultado}</p> : <>
+      {resultado ? <>
+        <p role="status" className="aviso-accion aviso-ok">{resultado}</p>
+        <MensajeError mensaje={errorContacto} />
+        {contactoId && <button className="btn btn-secundario" type="button" disabled={abriendoChat} onClick={conversar}>{abriendoChat ? 'Abriendo...' : 'Conversar'}</button>}
+      </> : <>
         <MensajeError mensaje={errorContacto} />
         <button className="btn btn-primario" type="button" disabled={enviando} onClick={contactar}>{enviando ? 'Enviando...' : errorContacto ? 'Reintentar contacto' : 'Contactar'}</button>
       </>}

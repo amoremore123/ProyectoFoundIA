@@ -123,8 +123,13 @@ class ReclamoIntegrationTest {
                 .andExpect(jsonPath("$[0].titulo").value("Nuevo reclamo de objeto"))
                 .andExpect(jsonPath("$[0].tipo").value("RECLAMO_RECIBIDO"))
                 .andExpect(jsonPath("$[0].leida").value(false))
+                .andExpect(jsonPath("$[0].enlace").value("/objeto/" + encontrado.getId()))
                 .andReturn().getResponse().getContentAsString();
         Long notificacionId = ((Number) JsonPath.read(notificaciones, "$[0].id")).longValue();
+        // El aviso nombra el objeto, dice cómo seguir y no promete una pantalla para atender el reclamo
+        String mensaje = JsonPath.read(notificaciones, "$[0].mensaje");
+        assertThat(mensaje).contains("«Mochila hallada»", "solicitud de contacto", "biblioteca")
+                .doesNotContain("#", "Revisa la solicitud", "Amalia", reclamante.getCorreo());
 
         mockMvc.perform(get("/api/notificaciones").with(autenticar(tercero)))
                 .andExpect(status().isOk()).andExpect(jsonPath("$.length()").value(0));

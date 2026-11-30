@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { getReportes, mensajeError, resolverReporte, statusDe } from '../services/api';
+import { CHAT_URL, getPublicacion, getReportes, mensajeError, resolverReporte, statusDe } from '../services/api';
 import Icono from '../components/Icono';
 import { useToast } from '../context/ToastContext';
 
@@ -153,6 +153,7 @@ export default function Reportes() {
             Publicación #{idDe(seleccionado.objeto)} · {MOTIVOS[seleccionado.motivo] || seleccionado.motivo}
             {seleccionado.descripcion ? ` · "${seleccionado.descripcion}"` : ''}
           </p>
+          <VistaPublicacion id={idDe(seleccionado.objeto)} />
           <fieldset className="resolver-opciones">
             <legend className="campo-label">Decisión</legend>
             <label><input type="radio" name="decision" value="RESUELTO" checked={decision.estado === 'RESUELTO'}
@@ -240,5 +241,38 @@ export default function Reportes() {
         </div>
       )}
     </div>
+  );
+}
+
+// Para decidir hay que ver lo reportado: nombre, descripción y fotos, aunque la publicación esté oculta
+function VistaPublicacion({ id }) {
+  const [pub, setPub] = useState(null);
+  const [error, setError] = useState('');
+  useEffect(() => {
+    let vigente = true;
+    setPub(null); setError('');
+    if (id == null) return undefined;
+    getPublicacion(id)
+      .then((p) => { if (vigente) setPub(p); })
+      .catch((e) => { if (vigente) setError(mensajeError(e, 'No se pudo cargar la publicación')); });
+    return () => { vigente = false; };
+  }, [id]);
+  if (error) return <p className="campo-error" role="alert">{error}</p>;
+  if (!pub) return <p className="nota-tabla">Cargando la publicación…</p>;
+  return (
+    <section className="vista-publicacion" aria-label={`Publicación reportada #${pub.id}`}>
+      <p><strong>{pub.nombre}</strong> · {pub.estado}</p>
+      <p className="nota-tabla">Publicado por {pub.publicado_por || '—'}</p>
+      <p className="nota-tabla">{pub.descripcion || 'Sin descripción.'}</p>
+      {pub.fotos?.length ? (
+        <div className="vista-publicacion-fotos">
+          {pub.fotos.map((url) => (
+            <a key={url} href={`${CHAT_URL}${url}`} target="_blank" rel="noreferrer">
+              <img src={`${CHAT_URL}${url}`} alt={`Foto de ${pub.nombre}`} />
+            </a>
+          ))}
+        </div>
+      ) : <p className="nota-tabla">Sin fotos.</p>}
+    </section>
   );
 }

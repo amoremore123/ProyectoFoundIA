@@ -188,7 +188,7 @@ public class ChatService {
         var lista = mensajes.findTop50ByConversacionIdAndIdGreaterThanOrderByIdAsc(id, despuesDe)
                 .stream().map(this::mensaje).toList();
         long ultimo = lista.isEmpty() ? despuesDe : lista.get(lista.size() - 1).id();
-        return new MensajesResponse(lista, ultimo, soloLectura(c), bloqueada(c, yo));
+        return new MensajesResponse(lista, ultimo, soloLectura(c), bloqueada(c, yo), bloqueadaPorMi(c, yo));
     }
 
     @Transactional
@@ -390,6 +390,15 @@ public class ChatService {
                 || bloqueos.existsByBloqueadorIdAndBloqueadoId(otro.getId(), yo.getId());
     }
 
+    /**
+     * H56: si el bloqueo es mío. Solo quien bloqueó puede desbloquear; la persona bloqueada ve la conversación
+     * cerrada, sin el botón y sin que se le diga quién bloqueó.
+     */
+    private boolean bloqueadaPorMi(Conversacion c, Usuario yo) {
+        Usuario otro = otro(c, yo);
+        return otro != null && bloqueos.existsByBloqueadorIdAndBloqueadoId(yo.getId(), otro.getId());
+    }
+
     /** La otra persona de una conversación entre usuarios; en la biblioteca, nadie en concreto. */
     private Usuario otro(Conversacion c, Usuario yo) {
         if (c.getUsuarioB() == null) return c.getUsuarioA().getId().equals(yo.getId()) ? null : c.getUsuarioA();
@@ -429,6 +438,7 @@ public class ChatService {
         String nombre = c.getObjeto() != null ? c.getObjeto().getNombre()
                 : c.getPertenencia() != null ? c.getPertenencia().getNombre() : "Etiqueta QR";
         return new ConversacionResponse(c.getId(), c.getTipo().name(), objetoId, nombre,
-                lectura ? "SOLO_LECTURA" : "ABIERTA", lectura, bloqueada(c, yo), participante, ultimo, sinLeer);
+                lectura ? "SOLO_LECTURA" : "ABIERTA", lectura, bloqueada(c, yo), participante, ultimo, sinLeer,
+                bloqueadaPorMi(c, yo));
     }
 }
