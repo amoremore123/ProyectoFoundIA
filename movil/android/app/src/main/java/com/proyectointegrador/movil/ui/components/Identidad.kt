@@ -7,6 +7,8 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.*
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.geometry.*
 import androidx.compose.ui.graphics.*
 import androidx.compose.ui.graphics.drawscope.*
@@ -25,6 +27,18 @@ val AzulElectrico=Color(0xFF0866F5)
 val Cielo=Color(0xFF5AD5F4)
 val Violeta=Color(0xFFA18BF8)
 val DegradadoMarca=Brush.linearGradient(listOf(AzulNoche,Color(0xFF193C8A),Color(0xFF2862D6)))
+/** Degradado de los héroes de la web: azul profundo a azul claro. */
+val DegradadoHero=Brush.linearGradient(listOf(Color(0xFF0A3FB8),AzulElectrico,Color(0xFF4F95FF)))
+val NaranjaMarca=Color(0xFFFF8500)
+/** El trazo amarillo y naranja que la web dibuja detrás de sus héroes. */
+fun Modifier.trazoDeMarca():Modifier=drawBehind {
+  val grosor=9.dp.toPx()
+  // Un arco en la esquina de arriba a la derecha: el texto queda libre a la izquierda.
+  val ancho=size.width*.75f;val alto=size.height*1.1f
+  val x=size.width*.62f;val y=-size.height*.55f
+  drawArc(NaranjaMarca,95f,85f,false,Offset(x+grosor*1.2f,y),Size(ancho,alto),style=Stroke(grosor*.55f,cap=StrokeCap.Round))
+  drawArc(Color(0xFFFFD400),95f,85f,false,Offset(x,y),Size(ancho,alto),style=Stroke(grosor,cap=StrokeCap.Round))
+}
 
 /** Trazos vectoriales propios, consistentes a 24 unidades. */
 object Simbolos {
@@ -63,18 +77,34 @@ object Simbolos {
  Column(Modifier.fillMaxWidth().padding(top=12.dp,bottom=8.dp)) {
   Row(verticalAlignment=Alignment.CenterVertically) {
    if(volver!=null) IconButton(onClick=volver){Icon(Simbolos.Volver,"Volver")}
-   Column(Modifier.weight(1f)){Text(titulo,Modifier.semantics { heading() },style=MaterialTheme.typography.headlineMedium);subtitulo?.let {Text(it,style=MaterialTheme.typography.bodyMedium,color=MaterialTheme.colorScheme.onSurfaceVariant)}}
+   Column(Modifier.weight(1f)){Text(titulo,Modifier.semantics { heading() },style=MaterialTheme.typography.headlineMedium)
+    Spacer(Modifier.height(6.dp));Row(horizontalArrangement=Arrangement.spacedBy(4.dp)){Box(Modifier.width(34.dp).height(4.dp).clip(RoundedCornerShape(50)).background(Color(0xFFFFD400)));Box(Modifier.width(12.dp).height(4.dp).clip(RoundedCornerShape(50)).background(NaranjaMarca))}
+    subtitulo?.let {Spacer(Modifier.height(6.dp));Text(it,style=MaterialTheme.typography.bodyMedium,color=MaterialTheme.colorScheme.onSurfaceVariant)}}
    accion?.invoke()
   }
  }
 }
+/** Encabezado grande como el de la web: degradado azul, frase resaltada en amarillo y el trazo de la marca. */
+@Composable fun CabeceraHero(linea:String,resaltado:String,subtitulo:String?=null,modifier:Modifier=Modifier) {
+ Box(modifier.fillMaxWidth().clip(RoundedCornerShape(28.dp)).background(DegradadoHero).trazoDeMarca().padding(horizontal=22.dp,vertical=24.dp)) {
+  Column(verticalArrangement=Arrangement.spacedBy(4.dp)) {
+   Text(linea,Modifier.semantics { heading() },style=MaterialTheme.typography.headlineMedium,color=Color.White)
+   Text(resaltado,style=MaterialTheme.typography.headlineMedium,color=Color(0xFFFFD400))
+   subtitulo?.let {Spacer(Modifier.height(4.dp));Text(it,style=MaterialTheme.typography.bodyMedium,color=Color.White.copy(alpha=.9f))}
+  }
+ }
+}
 @Composable fun BotonPrincipal(texto:String,onClick:()->Unit,enabled:Boolean=true,modifier:Modifier=Modifier,icono:ImageVector=Simbolos.Flecha) {
- Button(onClick=onClick,enabled=enabled,modifier=modifier.fillMaxWidth().heightIn(min=54.dp),shape=RoundedCornerShape(17.dp),contentPadding=PaddingValues(horizontal=20.dp,vertical=14.dp)) {
+ val forma=RoundedCornerShape(17.dp)
+ val relleno=if(enabled)Modifier.shadow(10.dp,forma,ambientColor=AzulElectrico,spotColor=AzulElectrico).clip(forma).background(DegradadoHero) else Modifier
+ Button(onClick=onClick,enabled=enabled,modifier=modifier.fillMaxWidth().heightIn(min=54.dp).then(relleno),shape=forma,
+  colors=ButtonDefaults.buttonColors(containerColor=Color.Transparent,contentColor=Color.White,disabledContainerColor=MaterialTheme.colorScheme.onSurface.copy(alpha=.12f)),
+  contentPadding=PaddingValues(horizontal=20.dp,vertical=14.dp)) {
   Text(texto,Modifier.weight(1f),style=MaterialTheme.typography.labelLarge);Spacer(Modifier.width(12.dp));Icon(icono,null,Modifier.size(20.dp))
  }
 }
 @Composable fun Panel(titulo:String?=null,contenido:@Composable ColumnScope.()->Unit) {
- Surface(shape=RoundedCornerShape(22.dp),color=MaterialTheme.colorScheme.surface,border=BorderStroke(1.dp,MaterialTheme.colorScheme.outlineVariant),modifier=Modifier.fillMaxWidth()) {
+ Surface(shape=RoundedCornerShape(24.dp),color=MaterialTheme.colorScheme.surface,border=BorderStroke(1.dp,MaterialTheme.colorScheme.outlineVariant),shadowElevation=3.dp,modifier=Modifier.fillMaxWidth()) {
   Column(Modifier.padding(18.dp),verticalArrangement=Arrangement.spacedBy(12.dp)){titulo?.let {Text(it,Modifier.semantics { heading() },style=MaterialTheme.typography.titleMedium)};contenido()}
  }
 }

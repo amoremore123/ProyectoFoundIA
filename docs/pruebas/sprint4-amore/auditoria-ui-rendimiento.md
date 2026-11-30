@@ -72,3 +72,31 @@ y «Mensajes» (estado vacío) se muestran y funcionan, sin cierres de la app.
 **No probado:** que sea más rápido (no se midió; con pocos elementos la diferencia no se nota y el beneficio aparece con listas
 largas), la acción de eliminar y la de marcar leídas desde la nueva lista, ni la lista de Mensajes con conversaciones (la cuenta de
 prueba no tenía).
+
+## Paleta y estilo alineados con la web · 30/11/2026
+
+La web de usuario usa azul `#0866F5`, amarillo `#FFD400`, naranja `#FF8500` y marino `#14234B` (`styles/foundia.css`), con héroes en
+degradado azul, la frase destacada en amarillo, el trazo amarillo y naranja detrás, botones azules con brillo, chips de «Perdido» en
+naranja y «Encontrado» en azul. La app ya compartía el azul y a FINDI, pero sus pantallas internas se veían planas (botones sin
+relleno, chips verde azulado, encabezados sin marca). Cambios, todos de apariencia (no cambian datos ni flujos):
+
+1. **Tema** (`Theme.kt`): el color secundario pasó del verde azulado `#006B8A` a azul de marca (`#0552C7` en claro, `#8AB8FF` en oscuro).
+   Así los chips seleccionados, avisos y filtros salen azules, como en la web.
+2. **Chips «Perdido» / «Encontrado»** (`ObjetoCard.kt`): naranja y azul, con borde fino, en claro y en oscuro.
+3. **Botón principal** (`BotonPrincipal`): degradado azul `#0A3FB8 → #0866F5` con brillo azul; deshabilitado se ve gris.
+4. **Encabezados** (`Cabecera`): una marca amarilla y naranja bajo el título de cada pantalla.
+5. **Encabezado «héroe» de Buscar** (`CabeceraHero`): degradado azul, «que importa.» en amarillo y el trazo de la marca en la esquina.
+6. **Tarjetas y paneles**: esquinas de 24 dp y sombra suave. **Campo de búsqueda** relleno, sin borde, con la lupa en azul.
+   **«Buscar con una foto»** como botón tonal con ícono.
+7. **Arreglo de paso:** en Buscar desapareció el hueco desigual entre «Buscar con una foto» y «Más filtros» (había un elemento vacío
+   que sumaba espacio; es el hallazgo del espaciado de la auditoría).
+
+Capturas en `auditoria-ui/`: `rediseno-buscar-antes.png`, `rediseno-buscar-despues-oscuro.png`, `rediseno-buscar-despues-claro.png` y
+`rediseno-inicio-despues-claro.png`.
+
+Verificado: compila, **181 de 181 pruebas unitarias en verde**, y en el emulador (con datos reales de la demo) se vieron Inicio y
+Buscar en claro y en oscuro, y «Mis publicaciones» en claro.
+
+**No probado:** las demás pantallas con el tema nuevo (Publicar, Detalle, Chat, FINDI, Perfil, formularios, avisos de error); no se
+midió el rendimiento ni se probó en un teléfono real; el modo oscuro solo se vio en Inicio y Buscar. Es una opinión de diseño, no una
+medición: «se ve más impactante» lo decide Amore al verla. `Color.kt` (la paleta vieja de la guía) no se tocó: ya no la usa nada del tema.
