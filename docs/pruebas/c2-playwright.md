@@ -167,5 +167,6 @@ y RESTAURAR, y cancela. **No se envió ninguna restauración.** La restauración
   vez intentan crear la misma fila (`ChatService`, buscar y luego insertar sin bloqueo). En el QA apareció 44 veces en
   40 minutos.
 - Es intermitente: repetida dos veces sola, pasó las dos (17,1 s y 16,4 s). La primera corrida del día también pasó.
-- No es de la web: es del backend de Spring. **Pendiente de avisar a Leonel**; no se cambió su capa.
+- No es de la web: es del backend de Spring; no se cambió su capa. **Lo corrigió Leonel el 29/11** (`1a1b287`, con
+  `LecturaChatConcurrenteIntegrationTest`). C2 no se volvió a correr después de ese arreglo.
 

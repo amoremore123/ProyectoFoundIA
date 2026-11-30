@@ -63,7 +63,8 @@ commits `0eafacb`, `ba4c869` y `964f236`. Yo actualicé las pruebas de H70 a ese
 `POST /api/conversaciones/{id}/leida` (Spring) responde 500 de forma intermitente: dos marcas de leído de la misma
 conversación a la vez intentan crear la misma fila de `lecturas_chat` (`Duplicate entry … uq_lecturas_chat`). En el QA
 apareció 44 veces en 40 minutos y una vez hizo fallar la respuesta del panel en H63. Es de la capa de Leonel: no lo
-cambié. **Pendiente de avisarle en el grupo.**
+cambié. **Corregido por Leonel el 29/11** (`1a1b287`, con la prueba `LecturaChatConcurrenteIntegrationTest`; detalle en
+`docs/api/sprint4-h55.md`). No volví a correr C2 después de su arreglo.
 
 ## Lo que no está probado y por qué
 
