@@ -39,8 +39,8 @@ se ejecutó el 24/11 en un **moto g(20) prestado por una compañera** (Amore sol
 | 6.2 Push con la app cerrada y Firebase Auth | **Probado en emulador; sin probar en teléfono físico** | El push llega con la app cerrada, al tocarlo abre las novedades, con el permiso negado no llega pero el aviso queda en la bandeja, y la app entra a Firebase Auth (UID visible en la consola). Se corrigió un error: la app no mandaba la sesión a `/api/auth/firebase-token` (401). Evidencia con capturas en `docs/pruebas/sprint4-amore/push-firebase.md` |
 | 6.3 Pruebas en teléfono físico (H50, M1, M3, M4, M5, M6, H73, H51) | **Probado en emulador M5, M6 y H73; el resto sin repetir hoy; ninguno en teléfono físico** (solo H52, H44 y H46 se probaron en uno el 24/11) | Amore solo tiene iPhone. Ver `emulador-6-3.md`. M1, M3 y M4 tienen evidencia en emulador del 24 al 27/11; H50 y H51 sin probar |
 | 6.4 APK por HTTPS a la laptop | **Probado en emulador (inicio de sesión, Firebase y WebView por HTTPS); sin probar en teléfono por Wi-Fi** | `FoundIA-Sprint4-Amore-https-laptop.apk` apunta a `https://192.168.1.10:8445/`, `:8446/` y `:8443/`. La app confía en el certificado de la laptop solo en compilaciones de depuración (`network_security_config.xml`, commit `a7afb52`). Si la laptop cambia de IP hay que recrear el certificado y recompilar |
-| 6.5 APK release firmado y Crashlytics | **Pendiente de decisión del equipo** | No se hizo. No se declara fuera del alcance hasta que el equipo lo decida por escrito |
-| Google Maps, H51, consulta al docente, H72 A o B | **Pendiente de decisión del equipo** | Las 6 decisiones del PDF «Cierre final» no tienen respuesta escrita todavía |
+| 6.5 APK release firmado y Crashlytics | **Fuera del alcance** (decisión 3, opción B) | No se hizo. Ver «Decisiones del equipo» |
+| Google Maps, H51, consulta al docente, H72 A o B, H64 | **Decididas** (ver «Decisiones del equipo») | Respuestas informadas por Amore: 1 A, 2 B, 3 B, 4 A, 5 B, 6 B |
 | Ensayo completo y video de respaldo | **Sin hacer** | Se hace en la laptop con la base de la presentación |
 
 La base de la presentación es nueva (`script.sql` y `seed.sql` + datos de demostración de Leonel); no se tocó la base antigua `proyectofoundia`.
@@ -61,6 +61,41 @@ La base de la presentación es nueva (`script.sql` y `seed.sql` + datos de demos
   se modificó por última vez el 24/11 a las 12:20, día de las pruebas. **No se registró el valor que tenía antes**, así que no se
   puede afirmar que sea el original ni se cambió.
 
+### Decisiones del equipo (PDF «Cierre definitivo», puntos 1 a 6)
+
+**Cómo se registra:** Amore convocó las 6 decisiones en el grupo y **informó las respuestas el 30/11/2026**: `1 A, 2 B, 3 B, 4 A, 5 B, 6 B`.
+Quien escribió esta entrega **no vio los mensajes del grupo**: las letras vienen del reporte de Amore, como Scrum Master del
+Sprint 4. Si el grupo escribió algo distinto o con más matices, **manda lo que está en el grupo** y hay que corregir este texto.
+
+| # | Decisión | Respuesta | Qué significa para Android |
+| --- | --- | --- | --- |
+| 1 | H72: al cerrar sesión en un solo teléfono, ¿el servidor revoca Firebase? | **A, no** (como está) | No hay cambios en la app ni en el servidor |
+| 2 | Google Maps | **B, fuera del alcance** | Queda OpenStreetMap |
+| 3 | Crashlytics y APK release firmado | **B, fuera del alcance** | No se hacen |
+| 4 | Foto de perfil (H64) | **A, solo la ve quien conversa** (como está) | Sin cambios |
+| 5 | TalkBack (H51) | **B, fuera del alcance** | No se prueba |
+| 6 | Docente (Firebase Auth con token personalizado y plazo de H34) | **B, no se pudo confirmar** | Ver abajo |
+
+**Fuera del alcance:** Google Maps.
+**Motivo:** Google Cloud exige una cuenta de facturación y el equipo no la usó; el mapa se muestra con OpenStreetMap.
+**Decidido por el equipo el 30/11/2026 en el grupo (respuesta informada por Amore). No se presenta como terminado.**
+
+**Fuera del alcance:** Crashlytics y APK de publicación firmado.
+**Motivo:** no se hicieron durante el Sprint 4 (el PDF de cierre ofrecía hacerlos hoy o dejarlos fuera, y el equipo eligió dejarlos fuera).
+**Decidido por el equipo el 30/11/2026 en el grupo (respuesta informada por Amore). No se presenta como terminado.**
+
+**Fuera del alcance:** prueba de accesibilidad con TalkBack (H51).
+**Motivo:** no se probó con TalkBack; no hay un Android físico disponible. Solo hay evidencia parcial en emulador (texto al 130 % en el chat).
+**Decidido por el equipo el 30/11/2026 en el grupo (respuesta informada por Amore). No se presenta como terminado.**
+
+**Sin confirmar con el docente:** que Firebase Auth con token personalizado cumpla la semana 13 del curso, y el plazo de H34.
+**Qué se hizo:** no se pudo confirmar con el docente. La app usa Firebase Auth con token personalizado (H72), probado en emulador.
+**Decidido por el equipo el 30/11/2026 en el grupo (respuesta informada por Amore).** Es un riesgo que queda abierto: no se presenta
+como aprobado por el docente.
+
+**Sigue pendiente (no era una de las 6 decisiones):** las pruebas en un Android físico (punto 7). El texto propuesto de más arriba
+sigue sin confirmación escrita del grupo.
+
 ### Cambios que hice en la capa de otras personas (con permiso del equipo)
 
 - **29/11: integré `mobile/android` en `dev/leonel`** (Amore escribió en la rama de Leonel, con permiso del equipo según Amore y con
@@ -78,7 +113,7 @@ Avisado aquí como pide la regla de ramas del 28/11:
 - **Push con la app cerrada** (semana 12): requiere que el servidor de Leonel envíe con la cuenta de servicio y un teléfono
   o emulador con la app registrada; no se hizo de punta a punta.
 - **H72 de punta a punta**: la ruta `/api/auth/firebase-token` responde 503 en el QA sin credenciales; la app sigue con su sesión normal.
-- **H51 (TalkBack con voz)**: no se probó en teléfono. Queda sin probar o se declara fuera de alcance por escrito.
+- **H51 (TalkBack con voz)**: **fuera del alcance** (decisión 5, opción B). No se probó.
 - **Probado en teléfono físico (24/11, moto g(20))**: H52 cámara (3 casos), H44 escaneo de etiqueta con cámara real (4 casos) y H46 dictado (3 casos, con correcciones: aviso de «escuchando», mensajes de error y detener la voz al salir). Ver `telefono-fisico/resultados-h52-h44.md`.
 - **Voz natural de FINDI (H46)**: la app la pide a `/api/asistente/voz` y, si responde 503 (QA sin `VOZ_API_KEY`/`VOZ_ID`), lee con la voz del teléfono. La voz natural real **no se probó**; solo el respaldo y pruebas unitarias.
 - **Rotación**: se corrigió que se perdieran los datos al girar (probado en emulador).
