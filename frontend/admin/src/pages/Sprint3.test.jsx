@@ -64,6 +64,16 @@ describe('H36 - cambio de rol', () => {
     expect(cambiarRolUsuario).not.toHaveBeenCalled();
   });
 
+  it('H34: una cuenta eliminada no ofrece suspender ni cambiar rol, pero sí el historial', async () => {
+    getUsuarios.mockResolvedValue(USUARIOS.map((u) => (u.id === 2 ? { ...u, estado: 'ELIMINADO' } : { ...u })));
+    await montar(<Usuarios />);
+    expect(screen.queryByRole('button', { name: 'Cambiar el rol de Ana Pérez' })).toBeNull();
+    expect(screen.queryByRole('button', { name: /Suspender a Ana Pérez|Activar a Ana Pérez/ })).toBeNull();
+    expect(screen.getByRole('button', { name: 'Ver el historial de roles de Ana Pérez' })).toBeTruthy();
+    expect(screen.getByText('Cuenta eliminada')).toBeTruthy();
+    expect(screen.getByText('ELIMINADO').className).toContain('estado-eliminado');
+  });
+
   it('confirma, envía rol y motivo, y muestra el nuevo rol', async () => {
     getUsuarios.mockResolvedValue(USUARIOS.map((u) => ({ ...u })));
     cambiarRolUsuario.mockResolvedValue({ ...USUARIOS[1], rol: 'BIBLIOTECA' });
