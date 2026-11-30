@@ -198,7 +198,7 @@ import com.proyectointegrador.movil.ui.viewmodel.*
                     AccesoChat("¿Cómo funciona FoundIA?", Simbolos.Escudo) { vm.comoFunciona() }
                 }
             }
-            items(estado.mensajes.drop(1), key = { it.id }) { BurbujaFindi(it, vm, ::navegar, ::leer) }
+            items(estado.mensajes.drop(1), key = { it.id }, contentType = { "burbuja" }) { BurbujaFindi(it, vm, ::navegar, ::leer) }
             if (estado.pensando) item(key = "pensando") {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                     AvatarFindi(Modifier.size(30.dp))

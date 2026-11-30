@@ -110,10 +110,10 @@ fun ChatScreen(id: Long, volver: () -> Unit, vm: ChatViewModel = viewModel(key =
                 chat.cargando -> Esqueleto()
                 else -> LazyColumn(Modifier.weight(1f).fillMaxWidth(), state = lista, verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     if (chat.mensajes.isEmpty()) item { Text("Aún no hay mensajes. Escribe el primero.", Modifier.padding(vertical = 16.dp)) }
-                    items(chat.mensajes, key = { it.id }) { m ->
+                    items(chat.mensajes, key = { it.id }, contentType = { "mensaje" }) { m ->
                         Burbuja(m, propio = m.autorId == chat.miId, reportar = { reportando = m; motivo = "" })
                     }
-                    items(chat.pendientes, key = { "pendiente-" + it.localId }) { p ->
+                    items(chat.pendientes, key = { "pendiente-" + it.localId }, contentType = { "pendiente" }) { p ->
                         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
                             Column(Modifier.widthIn(max = 290.dp).clip(RoundedCornerShape(16.dp)).background(MaterialTheme.colorScheme.surfaceVariant).padding(10.dp)) {
                                 Text(p.texto)

@@ -38,14 +38,14 @@ import androidx.activity.compose.rememberLauncherForActivityResult
    item{OutlinedButton(onClick={masFiltros=!masFiltros},modifier=Modifier.fillMaxWidth()){Text(if(masFiltros)"Ocultar filtros avanzados" else "Más filtros: lugar, fechas y cerca de mí")}}
    if(masFiltros)item{FiltrosAvanzadosPanel(f.avanzados,f.errorFiltros,viewModel::aplicarAvanzados){masFiltros=false}}
    val etiquetas=com.proyectointegrador.movil.domain.etiquetasDeFiltros(f.avanzados)
-   if(etiquetas.isNotEmpty())item{LazyRow(horizontalArrangement=Arrangement.spacedBy(8.dp)){items(etiquetas,key={it.first}){(clave,texto)->InputChip(selected=true,onClick={viewModel.quitarFiltro(clave)},label={Text(texto)},trailingIcon={Text("×")},modifier=Modifier.semantics{contentDescription="Quitar filtro: $texto"})}}}
+   if(etiquetas.isNotEmpty())item{LazyRow(horizontalArrangement=Arrangement.spacedBy(8.dp)){items(etiquetas,key={it.first},contentType={"etiqueta"}){(clave,texto)->InputChip(selected=true,onClick={viewModel.quitarFiltro(clave)},label={Text(texto)},trailingIcon={Text("×")},modifier=Modifier.semantics{contentDescription="Quitar filtro: $texto"})}}}
    if(f.tipo!=null||f.categoriaId!=null||f.avanzados.activos)item{TextButton(onClick=viewModel::limpiarTodo){Text("Limpiar filtros")}}
    state.aviso?.let {item{AvisoEstado(it);TextButton(onClick=viewModel::buscarActual){Text("Actualizar resultados")}}}
    when {
     state.cargando->item{Esqueleto()}
     state.error!=null->item{AvisoEstado(state.error!!,true);BotonPrincipal("Reintentar",viewModel::buscarActual)}
     state.objetos.isEmpty()->item{Vacio("Todavía no lo encontramos","Prueba otra palabra o amplía los filtros. Tu próxima búsqueda puede estar más cerca.")}
-    else->{item{Text("${state.objetos.size} publicaciones",style=MaterialTheme.typography.titleMedium)};items(state.objetos,key={it.id}){o->ObjetoCard(o,{onObjetoClick(o.id)},compacto=true)}}
+    else->{item{Text("${state.objetos.size} publicaciones",style=MaterialTheme.typography.titleMedium)};items(state.objetos,key={it.id},contentType={"objeto"}){o->ObjetoCard(o,{onObjetoClick(o.id)},compacto=true)}}
    }
   }
  }

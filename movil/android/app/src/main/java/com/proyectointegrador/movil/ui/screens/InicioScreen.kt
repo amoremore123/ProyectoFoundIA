@@ -69,7 +69,7 @@ import com.proyectointegrador.movil.ui.viewmodel.*
     Text("Explora por categoría",style=MaterialTheme.typography.titleLarge);Spacer(Modifier.height(10.dp))
     LazyRow(horizontalArrangement=Arrangement.spacedBy(8.dp)) {
      item{FilterChip(selected=filtro.categoriaId==null,onClick={viewModel.elegirCategoria(null)},label={Text("Todo")})}
-     items(categorias,key={it.id}){c->FilterChip(selected=filtro.categoriaId==c.id,onClick={viewModel.elegirCategoria(if(filtro.categoriaId==c.id)null else c.id)},label={Text(c.nombre?:"Categoría")},leadingIcon={Icon(Simbolos.Caja,null,Modifier.size(16.dp))})}
+     items(categorias,key={it.id},contentType={"categoria"}){c->FilterChip(selected=filtro.categoriaId==c.id,onClick={viewModel.elegirCategoria(if(filtro.categoriaId==c.id)null else c.id)},label={Text(c.nombre?:"Categoría")},leadingIcon={Icon(Simbolos.Caja,null,Modifier.size(16.dp))})}
     }
    }
    errorCategorias?.let {item{AvisoEstado(it)}}
@@ -86,7 +86,7 @@ import com.proyectointegrador.movil.ui.viewmodel.*
     state.cargando->item{Esqueleto()}
     state.error!=null->item{AvisoEstado(state.error!!,true);BotonPrincipal("Reintentar",viewModel::cargarRecientes)}
     state.objetos.isEmpty()->item{Vacio("Cada objeto tiene una historia","Aún no hay publicaciones en esta selección. Puedes explorar otra categoría.")}
-    else->items(state.objetos,key={it.id}){objeto->ObjetoCard(objeto,{onObjetoClick(objeto.id)})}
+    else->items(state.objetos,key={it.id},contentType={"objeto"}){objeto->ObjetoCard(objeto,{onObjetoClick(objeto.id)})}
    }
   }
  }
