@@ -1,0 +1,36 @@
+# Auditoría de interfaz y rendimiento de la app Android · 30/11/2026
+
+Hecha revisando el código y la app en el emulador, con criterios de Material 3 y de rendimiento de Jetpack Compose. **No se
+midió el rendimiento** (no hay benchmarks ni tiempos de cuadro): lo que se corrigió sigue las recomendaciones de esos criterios, no una
+medición propia. Capturas en `auditoria-ui/`.
+
+## Lo que se cambió (dos cambios pequeños, con pruebas)
+
+1. **`contentType` en las 9 listas perezosas** (`LazyColumn` y `LazyRow` de Inicio, Buscar, Detalle, Chat y Asistente). Las `key` ya
+   estaban en todas; faltaba el tipo de contenido, que permite reutilizar elementos al desplazar. Cambio mecánico, sin efecto visible.
+2. **«Mis publicaciones»: no se muestra el recuadro vacío «Sin fotografía» cuando el objeto no tiene foto.** Antes cada objeto sin
+   foto ocupaba una tarjeta enorme con un recuadro gris de unos 140 dp (`reportes-antes.png`); ahora la tarjeta queda compacta
+   (`reportes-despues.png`).
+
+Verificado: compila, 172 de 172 pruebas unitarias en verde, y en el emulador Buscar, Inicio y Reportes se muestran y se desplazan sin
+errores.
+
+## Lo que se encontró y NO se cambió (con el motivo)
+
+| Hallazgo | Por qué no se tocó ahora |
+| --- | --- |
+| «Mis publicaciones», «Avisos» y «Mensajes» dibujan **todos** sus elementos de una vez (`Column` con scroll y `forEach`) en vez de usar una lista perezosa | Pasarlas a `LazyColumn` obliga a reestructurar `Pagina`, el contenedor que usan casi todas las pantallas. Con los datos reales (pocos objetos) no se nota, y el riesgo de romper algo a pocas horas de la entrega es mayor que el beneficio |
+| La compilación **release** tiene `isMinifyEnabled = false` y no hay perfil de línea base (baseline profile) | El APK release quedó **fuera del alcance** por decisión del equipo (decisión 3). Activar R8 exige reglas para Retrofit, Gson, Room y Firebase y probarlas |
+| La **paleta** de la app (`Color.kt`, azul `#2563EB`, de `docs/diseño/guia-interfaz.md`) no coincide con los tokens de la web (`--primary #0b3d91`, `--accent #00a3e0`) | Visualmente se ven parecidas (mismo FINDI, azul y amarillo), y recolorear toda la app ahora puede dejar contrastes sin revisar. Conviene unificar los tokens después de la entrega |
+| En «Buscar» el subtítulo queda pegado al título y hay un hueco desigual entre «Buscar con una foto» y «Más filtros» | Es un detalle menor de espacios; no se diagnosticó la causa |
+| La app no usa el color dinámico de Android 12+ | Es una decisión de marca razonable, no un error |
+
+## Limpieza de datos de la demo
+
+En la base de la presentación se borraron dos objetos de prueba míos (ids 16 y 17, estado `ELIMINADO`, de las pruebas de M5), junto con
+5 registros de eventos que apuntaban a ellos. «Mis publicaciones» de `luis@` ya solo muestra sus 5 objetos de la demo.
+
+## Sin hacer
+
+- Medir el rendimiento antes y después (frame times, arranque).
+- Pasar a listas perezosas las tres pantallas de arriba, y unificar paleta con la web.
