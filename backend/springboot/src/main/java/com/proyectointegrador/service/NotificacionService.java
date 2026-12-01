@@ -107,15 +107,51 @@ public class NotificacionService {
         notificacionRepository.save(notificacion);
     }
 
+    /** H55: avisa de un mensaje nuevo sin copiar su texto; la persona lo lee dentro de la conversación. */
     @Transactional
-    public void notificarReclamo(Usuario destinatario, Long objetoId) {
+    /** Etiqueta QR: alguien escaneó la etiqueta de una pertenencia y escribió a su dueño. */
+    public void notificarEtiquetaEncontrada(Usuario destinatario, String nombrePertenencia, Long conversacionId) {
+        if (!preferencias.permite(destinatario.getId(), "MENSAJE_CHAT")) return;
+        Notificacion notificacion = new Notificacion();
+        notificacion.setUsuario(destinatario);
+        notificacion.setTitulo("Encontraron tu " + nombrePertenencia);
+        notificacion.setMensaje("Alguien escaneó la etiqueta QR de «" + nombrePertenencia
+                + "» y te escribió en la conversación #" + conversacionId + ".");
+        // Mismo tipo que los mensajes del chat: sale por los canales que la persona eligió para el chat
+        notificacion.setTipo("MENSAJE_CHAT");
+        notificacion.setEnlace("/conversaciones/" + conversacionId);
+        notificacion.setLeida(Boolean.FALSE);
+        notificacionRepository.save(notificacion);
+    }
+
+    public void notificarMensajeChat(Usuario destinatario, Long conversacionId) {
+        if (!preferencias.permite(destinatario.getId(), "MENSAJE_CHAT")) return;
+        Notificacion notificacion = new Notificacion();
+        notificacion.setUsuario(destinatario);
+        notificacion.setTitulo("Mensaje nuevo");
+        notificacion.setMensaje("Tienes un mensaje nuevo en la conversación #" + conversacionId + ".");
+        notificacion.setTipo("MENSAJE_CHAT");
+        // H57: al tocar el push, Android abre la conversación; la web la deduce del número (#id)
+        notificacion.setEnlace("/conversaciones/" + conversacionId);
+        notificacion.setLeida(Boolean.FALSE);
+        notificacionRepository.save(notificacion);
+    }
+
+    /**
+     * H20: el reclamo simple solo avisa al autor, sin datos de quien reclama, y no tiene una pantalla para
+     * atenderlo. Por eso el aviso dice cómo seguir (contacto o biblioteca) y abre la publicación.
+     */
+    @Transactional
+    public void notificarReclamo(Usuario destinatario, Long objetoId, String nombreObjeto) {
         if (!preferencias.permite(destinatario.getId(), "RECLAMO_RECIBIDO")) return;
         Notificacion notificacion = new Notificacion();
         notificacion.setUsuario(destinatario);
         notificacion.setTitulo("Nuevo reclamo de objeto");
-        notificacion.setMensaje("Un usuario ha enviado un reclamo sobre tu publicación #" + objetoId
-                + ". Revisa la solicitud para atenderla.");
+        notificacion.setMensaje("Alguien dice que «" + nombreObjeto + "» es suyo. Por privacidad no compartimos sus datos: "
+                + "si te envía una solicitud de contacto desde su publicación de pérdida, podrán conversar por el chat. "
+                + "También puedes entregarlo en la biblioteca para que verifique quién es el dueño.");
         notificacion.setTipo("RECLAMO_RECIBIDO");
+        notificacion.setEnlace("/objeto/" + objetoId);
         notificacion.setLeida(Boolean.FALSE);
         notificacionRepository.save(notificacion);
     }

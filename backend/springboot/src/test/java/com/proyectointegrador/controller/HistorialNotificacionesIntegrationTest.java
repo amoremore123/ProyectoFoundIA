@@ -25,7 +25,7 @@ class HistorialNotificacionesIntegrationTest extends Sprint2Fixtures {
     @Autowired NotificacionService notificar;
 
     private void avisosDeAna(int cantidad) {
-        for (long i = 1; i <= cantidad; i++) notificar.notificarReclamo(ana, i);
+        for (long i = 1; i <= cantidad; i++) notificar.notificarReclamo(ana, i, "Objeto " + i);
     }
 
     @Test
@@ -61,7 +61,7 @@ class HistorialNotificacionesIntegrationTest extends Sprint2Fixtures {
                 .andExpect(jsonPath("$.contenido", hasSize(2)))
                 .andExpect(jsonPath("$.total").value(5))
                 .andExpect(jsonPath("$.totalPaginas").value(3))
-                .andExpect(jsonPath("$.contenido[0].mensaje").value(org.hamcrest.Matchers.containsString("#5")));
+                .andExpect(jsonPath("$.contenido[0].mensaje").value(org.hamcrest.Matchers.containsString("«Objeto 5»")));
         api.perform(get(RUTA).param("tamano", "2").param("pagina", "2").with(como(ana)))
                 .andExpect(jsonPath("$.contenido", hasSize(1)))
                 .andExpect(jsonPath("$.pagina").value(2));
@@ -78,7 +78,7 @@ class HistorialNotificacionesIntegrationTest extends Sprint2Fixtures {
     @Test
     void soloVeSusPropiosAvisos() throws Exception {
         avisosDeAna(2);
-        notificar.notificarReclamo(luis, 9L);
+        notificar.notificarReclamo(luis, 9L, "Mochila");
         api.perform(get(RUTA).with(como(luis)))
                 .andExpect(jsonPath("$.total").value(1))
                 .andExpect(jsonPath("$.noLeidas").value(1));
@@ -87,7 +87,7 @@ class HistorialNotificacionesIntegrationTest extends Sprint2Fixtures {
     @Test
     void marcarTodasSoloAfectaLaCuentaPropiaYEsRepetible() throws Exception {
         avisosDeAna(3);
-        notificar.notificarReclamo(luis, 9L);
+        notificar.notificarReclamo(luis, 9L, "Mochila");
 
         api.perform(put("/api/notificaciones/leidas").with(como(ana))).andExpect(status().isOk())
                 .andExpect(jsonPath("$.actualizadas").value(3))

@@ -1,6 +1,6 @@
 import ImagenObjeto from '../components/ImagenObjeto';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Link, useLocation, useParams } from 'react-router-dom';
+import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
 import ChipTipo from '../components/ChipTipo';
 import CompartirPublicacion from '../components/CompartirPublicacion';
 import ReportarPublicacion from '../components/ReportarPublicacion';
@@ -9,7 +9,8 @@ import Icono from '../components/Icono';
 import Cargando from '../components/Cargando';
 import MensajeError from '../components/MensajeError';
 import EstadoReclamoCustodia from '../components/EstadoReclamoCustodia';
-import { getCoincidencias, getMiReclamoCustodia, getObjeto, iniciarContacto, mensajeError, reclamarObjeto, statusDe } from '../services/api';
+import { CompararFotosIa, ParecidoFoto } from '../components/ComparacionFotos';
+import { getCoincidencias, getMiReclamoCustodia, getObjeto, iniciarContacto, iniciarConversacion, marcarDevuelto, mensajeError, reclamarObjeto, statusDe } from '../services/api';
 import { useAuth } from '../context/AuthContext';
 
 function fechaLarga(valor) {
@@ -19,6 +20,9 @@ function fechaLarga(valor) {
   if (!anio || !mes || !dia) return soloFecha;
   return `${dia}/${mes}/${anio}`;
 }
+
+// Estados en los que la API ofrece coincidencias (GET /api/objetos/{id}/coincidencias)
+const ESTADOS_CON_COINCIDENCIAS = ['ACTIVO', 'RECUPERADO'];
 
 export default function Detalle() {
   const { id } = useParams();
@@ -40,11 +44,21 @@ export default function Detalle() {
   const [respuestaCustodia, setRespuestaCustodia] = useState('');
   // H42/H44: estado de mi reclamo en custodia (null mientras no se sabe o no aplica)
   const [estadoCustodia, setEstadoCustodia] = useState(null);
+  // H63: id de mi reclamo, para escribir a la biblioteca desde el estado del reclamo
+  const [reclamoCustodiaId, setReclamoCustodiaId] = useState(null);
   const [reclamoError, setReclamoError] = useState('');
   const [reclamando, setReclamando] = useState(false);
   const [confirmarReclamo, setConfirmarReclamo] = useState(false);
   // H47: FINDI puede abrir esta pantalla con el reclamo listo para confirmar (no lo envía)
   const location = useLocation();
+  const navigate = useNavigate();
+  const [abriendoChat, setAbriendoChat] = useState(null);
+  // Coincidencias por imagen: resultado de la IA por objeto candidato
+  // Quien encontró el objeto puede cerrar la publicación al devolverlo
+  const [confirmarDevuelto, setConfirmarDevuelto] = useState(false);
+  const [devolviendo, setDevolviendo] = useState(false);
+  const [errorDevuelto, setErrorDevuelto] = useState('');
+  const [parecidoFotos, setParecidoFotos] = useState({});
   const reclamoDesdeFindi = useRef(Boolean(location.state?.abrirReclamo));
 
   const cargar = useCallback(async () => {
@@ -65,6 +79,21 @@ export default function Detalle() {
     }
   }, [id]);
 
+  // H55: con la solicitud de contacto enviada se puede conversar con quien encontró el objeto
+  const conversar = async (coincidencia) => {
+    const contactoId = contactos[coincidencia.objetoId]?.id;
+    if (!contactoId) return;
+    setAbriendoChat(coincidencia.objetoId);
+    setErroresContacto((e) => ({ ...e, [coincidencia.objetoId]: '' }));
+    try {
+      const conversacion = await iniciarConversacion({ contactoId });
+      navigate(`/mensajes/${conversacion.id}`);
+    } catch (errorChat) {
+      setErroresContacto((e) => ({ ...e, [coincidencia.objetoId]: mensajeError(errorChat, 'No se pudo abrir la conversación') }));
+      setAbriendoChat(null);
+    }
+  };
+
   // H18: el error se muestra en la tarjeta de esa coincidencia y el botón queda para reintentar.
   const contactar = async (coincidencia) => {
     setErroresContacto((e) => ({ ...e, [coincidencia.objetoId]: '' }));
@@ -73,7 +102,7 @@ export default function Detalle() {
       const respuesta = await iniciarContacto(objeto.id, coincidencia.objetoId);
       setContactos((anteriores) => ({
         ...anteriores,
-        [coincidencia.objetoId]: respuesta.repetido ? 'repetido' : 'enviado',
+        [coincidencia.objetoId]: { estado: respuesta.repetido ? 'repetido' : 'enviado', id: respuesta.id },
       }));
     } catch (errorContacto) {
       setErroresContacto((e) => ({
@@ -94,7 +123,7 @@ export default function Detalle() {
         ? await reclamarObjeto(objeto.id, respuestaCustodia.trim())
         : await reclamarObjeto(objeto.id);
       setReclamo(respuesta.repetido ? 'repetido' : 'enviado');
-      if (objeto.estado === 'EN_CUSTODIA') setEstadoCustodia(respuesta.estado || 'PENDIENTE');
+      if (objeto.estado === 'EN_CUSTODIA') { setEstadoCustodia(respuesta.estado || 'PENDIENTE'); setReclamoCustodiaId(respuesta.id || null); }
     } catch (errorReclamo) {
       setReclamoError(mensajeError(errorReclamo, 'No se pudo enviar el reclamo'));
     } finally {
@@ -109,7 +138,18 @@ export default function Detalle() {
     cargar();
   }, [cargar]);
 
+  // La API solo calcula coincidencias de objetos activos o recuperados: para uno en custodia
+  // respondería 404 y se vería como un error, así que ni se piden
+  const estadoObjeto = objeto?.estado;
+  const conCoincidencias = ESTADOS_CON_COINCIDENCIAS.includes(estadoObjeto);
+
   useEffect(() => {
+    if (!conCoincidencias) {
+      setCoincidencias([]);
+      setErrorCoincidencias('');
+      setCargandoCoincidencias(false);
+      return undefined;
+    }
     let vivo = true;
     setCargandoCoincidencias(true);
     setErrorCoincidencias('');
@@ -130,7 +170,7 @@ export default function Detalle() {
     return () => {
       vivo = false;
     };
-  }, [id, reintentosCoincidencias]);
+  }, [id, reintentosCoincidencias, conCoincidencias]);
 
   // H42/H44: en objetos de la biblioteca se consulta si ya reclamé y cómo va (con el QR si fue aceptado)
   useEffect(() => {
@@ -139,7 +179,7 @@ export default function Detalle() {
     if (!token || !ajeno || objeto.tipo !== 'ENCONTRADO' || !['EN_CUSTODIA', 'RECUPERADO'].includes(objeto.estado)) return undefined;
     let vivo = true;
     getMiReclamoCustodia(objeto.id)
-      .then((r) => { if (vivo) setEstadoCustodia(r?.estado || null); })
+      .then((r) => { if (vivo) { setEstadoCustodia(r?.estado || null); setReclamoCustodiaId(r?.id || null); } })
       .catch(() => { if (vivo) setEstadoCustodia(null); });
     return () => { vivo = false; };
   }, [objeto, token, user]);
@@ -181,6 +221,22 @@ export default function Detalle() {
     : '—';
   const puedeContactar = Boolean(token && user && objeto.tipo === 'PERDIDO'
     && String(user.id) === String(objeto.publicadoPor?.id));
+  const esMia = Boolean(token && user && String(user.id) === String(objeto.publicadoPor?.id));
+  const puedeCompararFotos = esMia && objeto.estado === 'ACTIVO' && (objeto.fotos?.length || 0) > 0;
+  const puedeMarcarDevuelto = esMia && objeto.tipo === 'ENCONTRADO' && objeto.estado === 'ACTIVO';
+  const marcarComoDevuelto = async () => {
+    setDevolviendo(true);
+    setErrorDevuelto('');
+    try {
+      setObjeto(await marcarDevuelto(objeto.id));
+      setConfirmarDevuelto(false);
+    } catch (e) {
+      setErrorDevuelto(mensajeError(e, 'No se pudo marcar como devuelto'));
+      setConfirmarDevuelto(false);
+    } finally {
+      setDevolviendo(false);
+    }
+  };
   const esReclamable = objeto.tipo === 'ENCONTRADO' && ['ACTIVO', 'EN_CUSTODIA'].includes(objeto.estado);
   const puedeReclamar = Boolean(token && user && esReclamable && String(user.id) !== String(objeto.publicadoPor?.id));
   const reclamoSinSesion = esReclamable && !token;
@@ -198,7 +254,14 @@ export default function Detalle() {
 
         <div className="detalle-cuerpo">
           <ChipTipo tipo={objeto.tipo} />
+          {objeto.estado === 'EN_CUSTODIA' && <span className="chip-estado estado-activo">En custodia</span>}
+          {objeto.estado === 'RECUPERADO' && <span className="chip-estado estado-recuperado">Devuelto · caso cerrado</span>}
+          {objeto.estado === 'ACTIVO' && (
+            <span className="chip-estado estado-activo">{objeto.tipo === 'ENCONTRADO' ? 'Buscando a su dueño' : 'Su dueño lo busca'}</span>
+          )}
           <h1 className="detalle-titulo">{objeto.nombre}</h1>
+          {/* Número para entregarlo en la biblioteca: Custodia del panel lo pide como «#12» */}
+          <p className="nota-suave detalle-numero">Publicación #{objeto.id}</p>
           <p className="detalle-descripcion">{objeto.descripcion || 'Sin descripción.'}</p>
 
           <div className="datos-grid">
@@ -221,7 +284,7 @@ export default function Detalle() {
           </div>
 
           {estadoCustodia && estadoCustodia !== 'SIN_RECLAMO' && (
-            <EstadoReclamoCustodia estado={estadoCustodia} objetoId={objeto.id} nombre={objeto.nombre} />
+            <EstadoReclamoCustodia estado={estadoCustodia} objetoId={objeto.id} nombre={objeto.nombre} reclamoId={reclamoCustodiaId} />
           )}
 
           {puedeReclamar && !(estadoCustodia && estadoCustodia !== 'SIN_RECLAMO') && (reclamo ? (
@@ -229,15 +292,15 @@ export default function Detalle() {
               {objeto.estado === 'EN_CUSTODIA'
                 ? 'Tu reclamo está en la bandeja de la biblioteca.'
                 : reclamo === 'repetido'
-                ? 'Ya habías enviado este reclamo. Quien lo publicó ya fue avisado.'
-                : 'Reclamo enviado. Quien lo publicó recibió un aviso para coordinar la entrega contigo.'}
+                ? 'Ya habías enviado este reclamo. Para conversar, publica tu objeto como perdido y usa «Contactar» en la coincidencia.'
+                : 'Reclamo enviado. Quien lo publicó fue avisado. Para conversar, publica tu objeto como perdido y usa «Contactar» en la coincidencia.'}
             </p>
           ) : (
             <div className="reclamo-objeto">
               <p className="nota-suave">
                 {objeto.estado === 'EN_CUSTODIA'
                   ? 'La biblioteca revisará una respuesta de verificación antes de la entrega.'
-                  : '¿Es tuyo? Al reclamarlo, avisamos a quien lo encontró para que coordine la entrega contigo. Tu correo no se comparte.'}
+                  : '¿Es tuyo? Al reclamarlo, avisamos a quien lo encontró; tu correo no se comparte. Para conversar con esa persona, publica tu objeto como perdido y usa «Contactar» en la coincidencia.'}
               </p>
               {objeto.estado === 'EN_CUSTODIA' && <label className="campo">
                 <span>¿Qué detalle del objeto solo tú podrías reconocer?</span>
@@ -255,6 +318,20 @@ export default function Detalle() {
               </button>
             </div>
           ))}
+
+          {objeto.estado === 'RECUPERADO' && objeto.tipo === 'ENCONTRADO' && (
+            <p role="status" className="aviso-accion aviso-ok">Este objeto ya volvió a su dueño. El caso está cerrado.</p>
+          )}
+
+          {puedeMarcarDevuelto && (
+            <div className="reclamo-objeto">
+              <p className="nota-suave">¿Ya se lo entregaste a su dueño? Ciérralo para que nadie más lo reclame.</p>
+              {errorDevuelto && <MensajeError mensaje={errorDevuelto} />}
+              <button type="button" className="btn btn-secundario btn-bloque" onClick={() => setConfirmarDevuelto(true)} disabled={devolviendo}>
+                Ya lo devolví
+              </button>
+            </div>
+          )}
 
           {reclamoSinSesion && (
             <p className="nota-suave">
@@ -275,7 +352,7 @@ export default function Detalle() {
         </div>
       </div>
 
-      <section className="seccion">
+      {conCoincidencias && <section className="seccion">
         <h2>Coincidencias sugeridas</h2>
         {puedeContactar && (
           <p className="nota-suave">
@@ -296,6 +373,8 @@ export default function Detalle() {
             <p>No hay coincidencias sugeridas por ahora.</p>
           </div>
         ) : (
+          <>
+          {puedeCompararFotos && <CompararFotosIa objetoId={objeto.id} onResultados={setParecidoFotos} />}
           <ul className="lista-coincidencias">
             {coincidencias.map((c) => (
               <li key={c.objetoId} className="tarjeta coincidencia-card">
@@ -318,14 +397,23 @@ export default function Detalle() {
                   />
                 </div>
                 <span className="coincidencia-porcentaje">{Number(c.porcentaje) || 0}% de similitud</span>
+                <ParecidoFoto resultado={parecidoFotos[c.objetoId]} />
                 {puedeContactar && (
                   <div className="coincidencia-contacto">
                     {contactos[c.objetoId] ? (
-                      <p role="status" className="aviso-accion aviso-ok">
-                        {contactos[c.objetoId] === 'repetido'
-                          ? 'Ya habías enviado una solicitud de contacto.'
-                          : 'Solicitud de contacto enviada.'}
-                      </p>
+                      <>
+                        <p role="status" className="aviso-accion aviso-ok">
+                          {contactos[c.objetoId].estado === 'repetido'
+                            ? 'Ya habías enviado una solicitud de contacto.'
+                            : 'Solicitud de contacto enviada.'}
+                        </p>
+                        {erroresContacto[c.objetoId] && <p role="alert" className="campo-error">{erroresContacto[c.objetoId]}</p>}
+                        {contactos[c.objetoId].id && (
+                          <button type="button" className="btn btn-secundario" onClick={() => conversar(c)} disabled={abriendoChat === c.objetoId}>
+                            {abriendoChat === c.objetoId ? 'Abriendo...' : 'Conversar'}
+                          </button>
+                        )}
+                      </>
                     ) : (
                       <>
                         {erroresContacto[c.objetoId] && (
@@ -348,8 +436,19 @@ export default function Detalle() {
               </li>
             ))}
           </ul>
+          </>
         )}
-      </section>
+      </section>}
+
+      <ConfirmarDialogo
+        abierto={confirmarDevuelto}
+        titulo="¿Ya lo devolviste?"
+        mensaje={`La publicación de "${objeto.nombre}" quedará como devuelta: nadie más podrá reclamarla y sus conversaciones quedarán solo para leer.`}
+        textoConfirmar="Sí, ya lo devolví"
+        procesando={devolviendo}
+        onConfirmar={marcarComoDevuelto}
+        onCancelar={() => setConfirmarDevuelto(false)}
+      />
 
       <ConfirmarDialogo
         abierto={confirmarReclamo}

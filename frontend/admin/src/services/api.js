@@ -29,6 +29,39 @@ api.interceptors.response.use(
   }
 );
 
+// H63: el chat vive en la API de Spring. El panel usa el mismo token (Spring y Django comparten el
+// secreto JWT); con 401 se sale del panel igual que con Django.
+export const CHAT_URL = import.meta.env.VITE_SPRING_URL || 'http://localhost:8081';
+const chatApi = axios.create({ baseURL: CHAT_URL });
+chatApi.interceptors.request.use((config) => {
+  const token = localStorage.getItem('admin_token');
+  if (token) config.headers.Authorization = `Bearer ${token}`;
+  return config;
+});
+chatApi.interceptors.response.use((r) => r, (error) => {
+  if (error.response?.status === 401 && localStorage.getItem('admin_token')) {
+    localStorage.removeItem('admin_token');
+    localStorage.removeItem('admin_usuario');
+    window.location.href = '/login?motivo=sesion-vencida';
+  }
+  return Promise.reject(error);
+});
+
+// Bandeja de la biblioteca: solo las conversaciones por reclamo (CON_BIBLIOTECA)
+export const getBandejaChat = async () => {
+  const { data } = await chatApi.get('/api/conversaciones');
+  return (Array.isArray(data) ? data : []).filter((c) => c.tipo === 'CON_BIBLIOTECA');
+};
+export const getMensajesChat = async (id, despuesDe = 0) => {
+  const { data } = await chatApi.get(`/api/conversaciones/${id}/mensajes`, { params: { despuesDe } });
+  return data;
+};
+export const responderChat = async (id, texto) => {
+  const { data } = await chatApi.post(`/api/conversaciones/${id}/mensajes`, { texto });
+  return data;
+};
+export const marcarChatLeido = async (id) => { await chatApi.post(`/api/conversaciones/${id}/leida`); };
+
 // Django responde los errores en "detail"; axios trae sus mensajes en inglés.
 export function mensajeError(error, fallback = 'Ocurrió un error inesperado') {
   const data = error?.response?.data;
@@ -42,6 +75,18 @@ export function mensajeError(error, fallback = 'Ocurrió un error inesperado') {
   return error?.message || fallback;
 }
 
+// El enlace «next» de Django llega como URL absoluta y, detrás del proxy HTTPS, con http:// (Django no sabe que el visitante
+// entró por https). El navegador bloquea esa petición, así que se pide solo la ruta y la consulta, con el mismo origen de la API.
+export function rutaSiguiente(url) {
+  if (!url) return null;
+  try {
+    const u = new URL(url, API_URL);
+    return `${u.pathname}${u.search}`;
+  } catch {
+    return url;
+  }
+}
+
 // Las listas de Django vienen paginadas de 10 en 10: se recorren todas las páginas.
 async function obtenerTodas(ruta) {
   const todos = [];
@@ -50,7 +95,7 @@ async function obtenerTodas(ruta) {
     const { data } = await api.get(siguiente);
     if (Array.isArray(data)) return data;
     todos.push(...(data?.results || []));
-    siguiente = data?.next || null;
+    siguiente = rutaSiguiente(data?.next);
   }
   return todos;
 }
@@ -94,6 +139,7 @@ export const patchUsuario = async (id, payload) => {
 };
 
 export const getPublicaciones = async () => obtenerTodas('/api/admin/publicaciones/');
+export const getPublicacion = async (id) => (await api.get(`/api/admin/publicaciones/${id}/`)).data;
 
 export const patchPublicacion = async (id, payload) => {
   const { data } = await api.patch(`/api/admin/publicaciones/${id}/`, payload);
@@ -148,11 +194,114 @@ export const getCambiosRol = async (id) => {
   return Array.isArray(data) ? data : data?.results || [];
 };
 
-// H38: último respaldo automático ({ ultimo: {...} | null })
-export const getUltimoRespaldo = async () => {
-  const { data } = await api.get('/api/admin/respaldos/ultimo/');
+// H38/H59: último respaldo automático ({ ultimo: {...} | null }). Sin tipo, el de la base (como en H38).
+export const getUltimoRespaldo = async (tipo) => {
+  const { data } = await api.get('/api/admin/respaldos/ultimo/', tipo ? { params: { tipo } } : undefined);
   return data?.ultimo ?? null;
 };
+
+// H60: campañas de difusión con enlace de origen (solo ADMIN). No se borran: se finalizan.
+export const getCampanas = async (filtros, numero) => pagina('/api/admin/campanas/', filtros, numero);
+
+export const crearCampana = async (datos) => {
+  const { data } = await api.post('/api/admin/campanas/', datos);
+  return data;
+};
+
+export const editarCampana = async (id, datos) => {
+  const { data } = await api.patch(`/api/admin/campanas/${id}/`, datos);
+  return data;
+};
+
+export const finalizarCampana = async (id) => {
+  const { data } = await api.post(`/api/admin/campanas/${id}/finalizar/`);
+  return data;
+};
+
+// H71: avisos destacados con vigencia (solo ADMIN). No se borran: se retiran.
+export const getAvisosDestacados = async (filtros, numero) => pagina('/api/admin/avisos-destacados/', filtros, numero);
+export const crearAvisoDestacado = async (datos) => {
+  const { data } = await api.post('/api/admin/avisos-destacados/', datos);
+  return data;
+};
+export const editarAvisoDestacado = async (id, datos) => {
+  const { data } = await api.patch(`/api/admin/avisos-destacados/${id}/`, datos);
+  return data;
+};
+export const retirarAvisoDestacado = async (id) => {
+  const { data } = await api.post(`/api/admin/avisos-destacados/${id}/retirar/`);
+  return data;
+};
+
+// H70: versiones restaurables (base + fotos de la misma ejecución) e historial de restauraciones.
+// Solo lectura: restaurar se hace con scripts/restaurar_version.sh en el servidor, nunca desde el panel.
+export const getVersionesRespaldo = async (numero) => pagina('/api/admin/respaldos/versiones/', {}, numero);
+export const getRestauraciones = async (numero) => pagina('/api/admin/restauraciones/', {}, numero);
+
+// H56: reportes de mensajes del chat (solo ADMIN): descartar, advertir o suspender al autor
+export const getReportesMensajes = async (filtros, numero) => pagina('/api/admin/reportes-mensajes/', filtros, numero);
+export const resolverReporteMensaje = async (id, { accion, resolucion }) => {
+  const { data } = await api.post(`/api/admin/reportes-mensajes/${id}/resolver/`, { accion, resolucion });
+  return data;
+};
+
+// Impacto: objetos devueltos por mes y por vía (biblioteca o entre personas), solo conteos
+export const getImpacto = async () => {
+  const { data } = await api.get('/api/admin/metricas/impacto/');
+  return data;
+};
+
+// Mapa de pérdidas: puntos agrupados por cercanía (unos 11 m), con perdidos y encontrados
+export const getMapaPerdidas = async ({ tipo, desde, hasta } = {}) => {
+  const params = {};
+  if (tipo) params.tipo = tipo;
+  if (desde) params.desde = desde;
+  if (hasta) params.hasta = hasta;
+  const { data } = await api.get('/api/admin/metricas/mapa/', { params });
+  return data;
+};
+
+// H67: alcance de las campañas (visitas y registros por origen, sin datos personales)
+export const getAlcanceCampanas = async ({ desde, hasta } = {}) => {
+  const params = {};
+  if (desde) params.desde = desde;
+  if (hasta) params.hasta = hasta;
+  const { data } = await api.get('/api/admin/campanas/alcance/', { params });
+  return data;
+};
+export const getAlcanceCampana = async (id, { desde, hasta } = {}) => {
+  const params = {};
+  if (desde) params.desde = desde;
+  if (hasta) params.hasta = hasta;
+  const { data } = await api.get(`/api/admin/campanas/${id}/alcance/`, { params });
+  return data;
+};
+
+// H66: promociones en redes (preparar el texto y registrar lo publicado)
+export const getSugerenciaPromocion = async (campana, red) => {
+  const { data } = await api.get('/api/admin/promociones/sugerencia/', { params: { campana, red } });
+  return data;
+};
+export const getPromociones = async (filtros, numero) => pagina('/api/admin/promociones/', filtros, numero);
+export const registrarPromocion = async (datos) => {
+  const { data } = await api.post('/api/admin/promociones/', datos);
+  return data;
+};
+
+// H69: avisos masivos con vista previa, código de confirmación y registro
+export const vistaPreviaEnvioMasivo = async (datos) => {
+  const { data } = await api.post('/api/admin/envios-masivos/vista-previa/', datos);
+  return data;
+};
+export const enviarEnvioMasivo = async (datos) => {
+  const { data } = await api.post('/api/admin/envios-masivos/', datos);
+  return data;
+};
+export const getEnviosMasivos = async (numero) => pagina('/api/admin/envios-masivos/', {}, numero);
+export const getDestinatariosEnvio = async (id, numero) => pagina(`/api/admin/envios-masivos/${id}/destinatarios/`, {}, numero);
+
+// H59: historial de respaldos, filtrable por tipo (BASE o FOTOS)
+export const getRespaldos = async (filtros, numero) => pagina('/api/admin/respaldos/', filtros, numero);
 
 // Archivos (PDF/Excel): se piden con el token y se devuelven como Blob.
 // Si el servidor responde un error, el cuerpo JSON llega como Blob: se convierte para leer "detail".
@@ -262,3 +411,38 @@ export const registrarRetiro = async (token, etiqueta) => {
 };
 
 export default api;
+
+// H62: foto privada de un mensaje del chat, con el token del panel.
+export const getFotoChat = async (url) => {
+  const { data } = await chatApi.get(url, { responseType: 'blob' });
+  return data;
+};
+
+// H70: pedir la restauración de una versión (doble confirmación) y seguir su avance.
+export const solicitarRestauracion = async (version, { confirmacionVersion, confirmacionTexto }) => {
+  const { data } = await api.post(`/api/admin/respaldos/versiones/${encodeURIComponent(version)}/restaurar/`, { confirmacionVersion, confirmacionTexto });
+  return data;
+};
+export const getRestauracion = async (id) => {
+  const { data } = await api.get(`/api/admin/restauraciones/${id}/`);
+  return data;
+};
+
+// H34: solicitudes de eliminación de cuenta (solo ADMIN)
+export const getSolicitudesEliminacion = async (filtros, numero) => pagina('/api/admin/solicitudes-eliminacion/', filtros, numero);
+export const getEliminacion = async (id) => {
+  const { data } = await api.get(`/api/admin/solicitudes-eliminacion/${id}/`);
+  return data;
+};
+export const atenderEliminacion = async (id, confirmacion) => {
+  const { data } = await api.post(`/api/admin/solicitudes-eliminacion/${id}/atender/`, { confirmacion });
+  return data;
+};
+export const rechazarEliminacion = async (id, motivo) => {
+  const { data } = await api.post(`/api/admin/solicitudes-eliminacion/${id}/rechazar/`, { motivo });
+  return data;
+};
+export const reaplicarEliminaciones = async () => {
+  const { data } = await api.post('/api/admin/solicitudes-eliminacion/reaplicar/');
+  return data;
+};

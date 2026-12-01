@@ -1,8 +1,11 @@
 import axios from 'axios';
+import { origenGuardado } from '../utils/campanas';
 
 // VITE_API_URL=auto (solo para probar desde el celular en la red local): usa el mismo host
 // con el que se abrió la web y el puerto de la API, así un cambio de IP no obliga a reiniciar.
 function urlApi(valor) {
+  // VITE_API_URL=mismo-origen (modo celular por HTTPS): Vite pasa /api y /uploads a Spring
+  if (valor === 'mismo-origen' && typeof window !== 'undefined') return window.location.origin;
   if (valor === 'auto' && typeof window !== 'undefined') {
     return `${window.location.protocol}//${window.location.hostname}:8081`;
   }
@@ -68,8 +71,16 @@ export const login = async (correo, password) => {
 };
 
 export const register = async ({ invitacion, ...datos }) => {
-  const { data } = await api.post('/api/auth/register', datos, invitacion ? { params: { invitacion } } : undefined);
+  // H67: si la persona llegó por el enlace de una campaña, el registro lleva su origen (sin datos personales)
+  const origen = origenGuardado();
+  const cuerpo = origen ? { ...datos, origen } : datos;
+  const { data } = await api.post('/api/auth/register', cuerpo, invitacion ? { params: { invitacion } } : undefined);
   return data;
+};
+
+// H67: una visita por origen y pestaña (público). El visitaId es al azar y no identifica a nadie
+export const registrarVisitaCampana = async ({ origen, visitaId }) => {
+  await axios.post(`${API_URL}/api/campanas/visitas`, { origen, visitaId }, { timeout: 5000 });
 };
 
 // H11: verificación de correo
@@ -164,6 +175,80 @@ export const getQrRetiro = async (id) => {
   return data;
 };
 
+// H55 a H63: chat interno (docs/api/sprint4-h55.md). Solo participantes; una conversación ajena da 404.
+// Se inicia desde un contacto (entre personas) o desde un reclamo en custodia (con la biblioteca).
+export const iniciarConversacion = async ({ contactoId, reclamoId }) => {
+  const { data } = await api.post('/api/conversaciones', contactoId ? { contactoId } : { reclamoId });
+  return data;
+};
+
+export const getConversaciones = async () => {
+  const { data } = await api.get('/api/conversaciones');
+  return Array.isArray(data) ? data : [];
+};
+
+export const getConversacion = async (id) => {
+  const { data } = await api.get(`/api/conversaciones/${id}`);
+  return data;
+};
+
+// Mensajes con id mayor al cursor (hasta 50) + ultimoId, soloLectura y bloqueada
+export const getMensajes = async (id, despuesDe = 0, { signal } = {}) => {
+  const { data } = await api.get(`/api/conversaciones/${id}/mensajes`, { params: { despuesDe }, signal });
+  return data;
+};
+
+export const enviarMensaje = async (id, texto) => {
+  const { data } = await api.post(`/api/conversaciones/${id}/mensajes`, { texto });
+  return data;
+};
+
+// H62: foto del chat (JPEG o PNG, hasta 5 MiB) con texto opcional
+export const enviarFotoChat = async (id, foto, texto = '') => {
+  const formulario = new FormData();
+  formulario.append('foto', foto);
+  if (texto.trim()) formulario.append('texto', texto.trim());
+  const { data } = await api.post(`/api/conversaciones/${id}/mensajes`, formulario);
+  return data;
+};
+
+// H64: foto de perfil de la otra persona de la conversación (privada: se pide con la sesión).
+// 404 si no tiene foto, si hay un bloqueo o si es la biblioteca: se muestran las iniciales.
+export const getFotoConversacion = async (id) => {
+  try {
+    const { data } = await api.get(`/api/conversaciones/${id}/foto`, { responseType: 'blob' });
+    return data;
+  } catch (e) {
+    if (statusDe(e) === 404) return null;
+    throw e;
+  }
+};
+
+export const marcarConversacionLeida = async (id) => {
+  await api.post(`/api/conversaciones/${id}/leida`);
+};
+
+// H56: bloquear impide escribir a ambos lados; desbloquear quita solo el bloqueo propio
+export const bloquearConversacion = async (id) => {
+  const { data } = await api.post(`/api/conversaciones/${id}/bloqueo`);
+  return data;
+};
+
+export const desbloquearConversacion = async (id) => {
+  const { data } = await api.delete(`/api/conversaciones/${id}/bloqueo`);
+  return data;
+};
+
+export const reportarMensaje = async (id, mensajeId, motivo) => {
+  await api.post(`/api/conversaciones/${id}/mensajes/${mensajeId}/reporte`, { motivo });
+};
+
+// H71: avisos destacados vigentes hoy (público, máximo 5). Sin avisos devuelve []
+export const getAvisosDestacados = async () => {
+  const { data } = await axios.get(`${API_URL}/api/avisos-destacados`, { timeout: 8000 });
+  return Array.isArray(data) ? data : [];
+};
+
 // H41: lo que abre el QR de la etiqueta de custodia (público, sin datos personales)
 export const verificarCustodia = async (t) => {
   const { data } = await axios.get(`${API_URL}/api/custodias/verificar`, { params: { t }, timeout: 10000 });
@@ -188,6 +273,43 @@ export const eliminarObjeto = async (id) => {
 
 export const getCoincidencias = async (id) => {
   const { data } = await api.get(`/api/objetos/${id}/coincidencias`);
+  return data;
+};
+
+// Coincidencias por imagen: la IA compara la foto de mi publicación con las de sus coincidencias
+export const compararFotosCoincidencias = async (id) => {
+  const { data } = await api.post(`/api/objetos/${id}/coincidencias/comparar-fotos`);
+  return data;
+};
+
+// Etiqueta QR preventiva: mis pertenencias con QR y lo que ve quien escanea
+export const getEtiquetas = async () => {
+  const { data } = await api.get('/api/etiquetas');
+  return data;
+};
+
+export const crearEtiqueta = async ({ nombre, descripcion }) => {
+  const { data } = await api.post('/api/etiquetas', { nombre, descripcion });
+  return data;
+};
+
+export const desactivarEtiqueta = async (id) => {
+  await api.delete(`/api/etiquetas/${id}`);
+};
+
+export const getEtiquetaPublica = async (codigo) => {
+  const { data } = await api.get(`/api/etiquetas/publica/${encodeURIComponent(codigo)}`);
+  return data;
+};
+
+export const avisarEtiqueta = async (codigo, mensaje) => {
+  const { data } = await api.post(`/api/etiquetas/publica/${encodeURIComponent(codigo)}/avisar`, { mensaje });
+  return data;
+};
+
+// Quien encontró el objeto avisa que ya lo devolvió: la publicación queda cerrada
+export const marcarDevuelto = async (id) => {
+  const { data } = await api.post(`/api/objetos/${id}/devuelto`);
   return data;
 };
 
@@ -234,6 +356,35 @@ export const obtenerVozFindi = async (texto, { signal } = {}) => {
 // Perfil
 export const getPerfil = async () => {
   const { data } = await api.get('/api/perfil');
+  return data;
+};
+
+// H64: foto de perfil privada. La imagen solo se entrega con sesión, así que no sirve un <img src>
+// directo: se descarga con el token y se muestra como blob. Sin foto, la API responde 404.
+export const getFotoPerfil = async (url = '/api/perfil/foto') => {
+  try {
+    const { data } = await api.get(url, { responseType: 'blob' });
+    return data;
+  } catch (e) {
+    if (statusDe(e) === 404) return null;
+    throw e;
+  }
+};
+
+export const subirFotoPerfil = async (archivo) => {
+  const formulario = new FormData();
+  formulario.append('archivo', archivo);
+  const { data } = await api.post('/api/perfil/foto', formulario);
+  return data; // { fotoPerfilUrl: '/api/perfil/foto?v=…' }
+};
+
+export const quitarFotoPerfil = async () => {
+  await api.delete('/api/perfil/foto');
+};
+
+// Reconocimiento a quien devuelve: objetos que entregué en la biblioteca y mi insignia (solo la cuenta propia)
+export const getReconocimiento = async () => {
+  const { data } = await api.get('/api/perfil/reconocimiento');
   return data;
 };
 
@@ -289,9 +440,11 @@ export const getPreferenciasNotificaciones = async ({ signal } = {}) => {
 };
 
 // H53: "recordatorios" es opcional en el contrato; si no llega, el servidor conserva el valor guardado
-export const guardarPreferenciasNotificaciones = async ({ coincidencias, contactos, reclamos, recordatorios }) => {
+// H68: "canales" (PUSH, CORREO, AMBOS o NINGUNO por tipo de aviso) es opcional: lo que no llega se conserva
+export const guardarPreferenciasNotificaciones = async ({ coincidencias, contactos, reclamos, recordatorios, canales }) => {
   const cuerpo = { coincidencias, contactos, reclamos };
   if (typeof recordatorios === 'boolean') cuerpo.recordatorios = recordatorios;
+  if (canales && typeof canales === 'object') cuerpo.canales = canales;
   const { data } = await api.put('/api/notificaciones/preferencias', cuerpo);
   return data;
 };
@@ -324,3 +477,9 @@ export const marcarNotificacionLeida = async (id) => {
 };
 
 export default api;
+
+// H62: la foto de un mensaje del chat es privada; se descarga con el token de la sesión.
+export const getFotoChat = async (url) => {
+  const { data } = await api.get(url, { responseType: 'blob' });
+  return data;
+};

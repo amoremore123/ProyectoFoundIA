@@ -16,6 +16,8 @@ open class AccionViewModel : ViewModel() {
     val evento=_evento.asStateFlow()
     fun consumirEvento() {_evento.value=null}
     protected fun emitirEvento(valor:String) {_evento.value=valor}
+    /** Quita un mensaje de resultado anterior (por ejemplo, el «Entrega registrada» al empezar otra entrega). No interrumpe una acción en curso. */
+    fun descartarAviso() {if(!_accion.value.ocupada)_accion.value=EstadoAccion()}
     protected fun informar(mensaje:String) {_accion.value=_accion.value.copy(mensaje=mensaje)}
     protected fun rechazar(mensaje:String) {_accion.value=EstadoAccion(error=mensaje)}
     protected fun ejecutar(bloque:suspend()->Unit) {
@@ -40,6 +42,19 @@ open class CargaViewModel<T>(private val cargar:suspend()->T) : AccionViewModel(
             try {_estado.value=EstadoConsulta(datos=cargar(),cargando=false)}
             catch(e:CancellationException){throw e}
             catch(e:Exception){_estado.value=EstadoConsulta(cargando=false,error=e.comoErrorDatos().mensaje)}
+        }
+    }
+    /**
+     * Al volver a la pantalla (por ejemplo, tras editar una publicación): renueva los datos sin vaciar lo que ya se ve.
+     * Si la carga inicial sigue en curso no la repite, y si la renovación falla conserva los datos anteriores.
+     */
+    fun refrescarAlVolver() {
+        if(_estado.value.cargando) return
+        carga?.cancel()
+        carga=viewModelScope.launch {
+            try {_estado.value=EstadoConsulta(datos=cargar(),cargando=false)}
+            catch(e:CancellationException){throw e}
+            catch(e:Exception){}
         }
     }
     protected fun actualizar(dato:T) {_estado.value=EstadoConsulta(datos=dato,cargando=false)}

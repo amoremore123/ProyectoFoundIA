@@ -6,6 +6,8 @@ import Icono from '../components/Icono';
 import Cargando from '../components/Cargando';
 import MensajeError from '../components/MensajeError';
 import useCategorias from '../hooks/useCategorias';
+import AvisosDestacados from '../components/AvisosDestacados';
+import OpcionesCategoria from '../components/OpcionesCategoria';
 import { listarObjetos, mensajeError } from '../services/api';
 
 export default function Inicio() {
@@ -49,6 +51,7 @@ export default function Inicio() {
 
   return (
     <div className="pagina">
+      <AvisosDestacados />
       <section className="hero">
         <span className="hero-etiqueta">COMUNIDAD TECSUP</span>
         <h1>Tus cosas tienen vuelta.</h1>
@@ -74,11 +77,7 @@ export default function Inicio() {
               disabled={cargandoCategorias || !!errorCategorias}
             >
               <option value="">{cargandoCategorias ? 'Cargando categorías...' : 'Todas'}</option>
-              {categorias.map((c) => (
-                <option key={c.id} value={c.id}>
-                  {c.nombre}{c.estado === false ? ' (desactivada)' : ''}
-                </option>
-              ))}
+              <OpcionesCategoria categorias={categorias} />
             </select>
           </label>
           <label className="campo">

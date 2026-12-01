@@ -2,10 +2,10 @@ import { act, cleanup, fireEvent, render, screen, within } from '@testing-librar
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import Reportes from './Reportes';
 import { ToastProvider } from '../context/ToastContext';
-import { getReportes, resolverReporte } from '../services/api';
+import { getPublicacion, getReportes, resolverReporte } from '../services/api';
 
 vi.mock('../services/api', async (importOriginal) => ({
-  ...await importOriginal(), getReportes: vi.fn(), resolverReporte: vi.fn(),
+  ...await importOriginal(), getReportes: vi.fn(), resolverReporte: vi.fn(), getPublicacion: vi.fn(),
 }));
 
 const LISTA = [
@@ -18,7 +18,8 @@ async function renderizar() {
 }
 
 beforeEach(() => {
-  getReportes.mockReset(); resolverReporte.mockReset();
+  getReportes.mockReset(); resolverReporte.mockReset(); getPublicacion.mockReset();
+  getPublicacion.mockResolvedValue({ id: 15, nombre: 'Mochila', estado: 'OCULTO', descripcion: 'Texto reportado', publicado_por: 'Luis Ramos', fotos: ['/uploads/a.jpg'] });
   getReportes.mockResolvedValue(LISTA.map((r) => ({ ...r })));
 });
 afterEach(() => cleanup());
@@ -33,6 +34,17 @@ describe('H28 - Resolución de reportes', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Todos' }));
     expect(screen.getByText('Foto retirada')).toBeTruthy();
     expect(screen.getByText('Cerrado')).toBeTruthy();
+  });
+
+  it('muestra la publicación reportada, con sus fotos, aunque esté oculta', async () => {
+    await renderizar();
+    await act(async () => { fireEvent.click(screen.getByRole('button', { name: 'Resolver reporte #4' })); });
+    expect(getPublicacion).toHaveBeenCalledWith(15);
+    const vista = await screen.findByRole('region', { name: 'Publicación reportada #15' });
+    expect(vista.textContent).toContain('Texto reportado');
+    expect(vista.textContent).toContain('OCULTO');
+    expect(vista.textContent).toContain('Publicado por Luis Ramos');
+    expect(vista.querySelector('img').getAttribute('src')).toMatch(/\/uploads\/a\.jpg$/);
   });
 
   it('exige una explicación antes de enviar', async () => {

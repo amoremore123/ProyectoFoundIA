@@ -136,7 +136,7 @@ export default function Publicaciones() {
             <tbody>
               {publicaciones.map((p) => (
                 <tr key={p.id}>
-                  <td data-label="Nombre">{p.nombre}</td>
+                  <td data-label="Nombre">{p.nombre}<span className="celda-detalle">#{p.id}</span></td>
                   <td data-label="Tipo">
                     <span className={`chip ${p.tipo === 'PERDIDO' ? 'chip-perdido' : 'chip-encontrado'}`}>
                       {p.tipo === 'PERDIDO' ? 'Perdido' : 'Encontrado'}

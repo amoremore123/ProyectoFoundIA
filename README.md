@@ -1,6 +1,113 @@
 # FoundIA — Plataforma de Objetos Perdidos y Encontrados
 
-## Entrega actual: Sprint 3 (20 historias)
+## Entrega actual: Sprint 4 (cierre del proyecto)
+
+Estado al **29/11/2026: Sprint 4 integrado en `dev/leonel`**, con la CI en verde en las cinco capas
+(Spring 637 pruebas, Django 247, web de usuarios 374, panel 103 y Android 172). Pasa a `main` con la etiqueta
+`sprint-4` cuando el equipo lo autorice por escrito.
+
+- Historias: chat (H55, H56 y H61 a H63), push y Firebase (H57 y H72), respaldos (H58, H59 y H70), difusión
+  (H60, H66, H67, H69 y H71), foto de perfil (H64), sin conexión (H65), canal por tipo de aviso (H68), WebView (H73),
+  eliminación real de la cuenta (H34) y las tareas de Android M1 a M6. Contratos en
+  [`docs/api/sprint4-*.md`](docs/api/).
+- Entregas: [Leonel](docs/integracion/entrega-leonel-sprint4.md),
+  [Yajaira](docs/integracion/entrega-yajaira-sprint4.md) y
+  [Amore](docs/integracion/entrega-amore-sprint4.md). Cada una dice qué se probó, dónde y qué no.
+- Plan y reparto: [`docs/planificacion/sprint4-cierre-del-proyecto.md`](docs/planificacion/sprint4-cierre-del-proyecto.md).
+- Las cuentas `ADMIN` solo entran por el panel; la web y la app usan cuentas personales.
+- Se presenta en local, en una laptop, con HTTPS (ver abajo). Publicarlo en internet quedó fuera del alcance.
+
+### Swagger para ver la API en vivo
+
+Apagado por defecto. Para la demo: `SWAGGER_HABILITADO=true docker compose up -d api` y abrir
+<http://localhost:8081/swagger-ui.html>. Detalles en [`docs/api/swagger.md`](docs/api/swagger.md).
+
+### HTTPS local para la presentación (C1)
+
+FoundIA se presenta en local, en la laptop de Amore, con HTTPS mediante un proxy inverso (nginx) y un
+certificado propio. No se publica en internet (fuera del alcance). Con el certificado en `.certs-dev/` y las
+líneas de C1 de `.env.example` en `.env`:
+
+```bash
+docker compose --profile https up -d --build
+```
+
+Web `https://IP:8443`, panel `https://IP:8444`, Spring `https://IP:8445` y Django `https://IP:8446`. Sin
+`--profile https` todo sigue en `localhost` como siempre. Guía completa, firewall, Android y pruebas:
+[`docs/integracion/https-local.md`](docs/integracion/https-local.md).
+
+### Antes de usar el backend del Sprint 4: aplicar 16 migraciones
+
+El Sprint 4 agrega cambios a la base de datos. Tu MySQL local **no los tiene** hasta que apliques
+las migraciones. Hazlo **una vez**, después de traer los cambios y **antes de levantar Spring**:
+
+| Migración | Historia | Qué agrega |
+| --- | --- | --- |
+| `database/migracion_h34_eliminacion_real.sql` | H34 | Eliminación real de la cuenta: estado `ELIMINADO`, solicitud atendida y fotos por borrar |
+| `database/migracion_h55_chat.sql` | H55 a H63 | Tablas del chat |
+| `database/migracion_h56_resolver_reportes_mensaje.sql` | H56 | Resolución de reportes de mensajes (después de la del chat) |
+| `database/migracion_h57_dispositivos.sql` | H57 | Tabla `dispositivos` y marca de push en `notificaciones` |
+| `database/migracion_h68_canal_avisos.sql` | H68 | Canal de cada tipo de aviso (push, correo, ambos o solo la bandeja). Si ya aplicaste la versión anterior, vuelve a ejecutarla: pasa lo guardado |
+| `database/migracion_h65_idempotencia.sql` | H65 | Clave `Idempotency-Key` para que los reintentos no dupliquen |
+| `database/migracion_h69_envios_masivos.sql` | H69 | Tabla `envios_masivos` y el envío de cada aviso en `notificaciones` |
+| `database/migracion_h70_restauraciones.sql` | H70 | Versiones restaurables: `respaldos.eliminado_en` y tabla `restauraciones` (sin ella, el panel de respaldos falla) |
+| `database/migracion_h59_respaldo_fotos.sql` | H59 | Columna `tipo` en `respaldos` |
+| `database/migracion_h60_campanas.sql` | H60 | Tabla `campanas` |
+| `database/migracion_h66_promociones.sql` | H66 | Tabla `promociones_campana` (después de la de H60) |
+| `database/migracion_h67_alcance_campanas.sql` | H67 | Tabla `alcance_campanas` (después de la de H60) |
+| `database/migracion_h70b_restaurar_desde_panel.sql` | H70 | Restaurar una versión desde el panel (estado `SOLICITADA`) |
+| `database/migracion_h71_avisos_destacados.sql` | H71 | Tabla `avisos_destacados` (después de la de H60) |
+| `database/migracion_h64_foto_perfil.sql` | H64 | Columna `foto_perfil_url` en `usuarios` |
+| `database/migracion_extra_etiquetas_qr.sql` | Extra (etiqueta QR) | Tabla `pertenencias` y columna `conversaciones.pertenencia_id` (después de la del chat) |
+
+> **La de H64 es obligatoria:** sin esa columna, Spring falla al buscar usuarios (por ejemplo, al
+> iniciar sesión).
+>
+> **La de las etiquetas QR también:** sin `conversaciones.pertenencia_id`, `GET /api/conversaciones`
+> responde 500 y el chat no abre ni en la web ni en la app.
+
+1. Saca un respaldo antes (funciona aunque todavía no apliques las migraciones):
+
+   ```bash
+   docker compose build respaldo
+   docker compose run --rm -e RESPALDO_UNA_VEZ=1 respaldo
+   ```
+
+2. Aplica las 16 migraciones con MySQL encendido (`docker compose up -d mysql`).
+
+   En **Git Bash**:
+
+   ```bash
+   for m in h34_eliminacion_real h55_chat extra_etiquetas_qr h56_resolver_reportes_mensaje h57_dispositivos h59_respaldo_fotos h60_campanas h64_foto_perfil h65_idempotencia h66_promociones h67_alcance_campanas h68_canal_avisos h69_envios_masivos h70_restauraciones h70b_restaurar_desde_panel h71_avisos_destacados; do docker exec -i foundia-mysql mysql -uroot -proot < database/migracion_$m.sql; done
+   ```
+
+   En **PowerShell** (el `<` de PowerShell no funciona aquí; se usa `cmd`):
+
+   ```powershell
+   foreach ($m in 'h34_eliminacion_real','h55_chat','extra_etiquetas_qr','h56_resolver_reportes_mensaje','h57_dispositivos','h59_respaldo_fotos','h60_campanas','h64_foto_perfil','h65_idempotencia','h66_promociones','h67_alcance_campanas','h68_canal_avisos','h69_envios_masivos','h70_restauraciones','h70b_restaurar_desde_panel','h71_avisos_destacados') { cmd /c "docker exec -i foundia-mysql mysql -uroot -proot < database\migracion_$m.sql" }
+   ```
+
+3. Levanta lo demás: `docker compose up -d --build`.
+
+Son **re-ejecutables**: si ya estaban aplicadas, solo muestran «ya existe» y no cambian nada.
+
+**M1 (datos):** cuando el equipo confirme las dos categorías de prueba, aplica también
+`database/datos_m1_desactivar_categorias_qa.sql` (las desactiva por nombre, sin borrar nada).
+Detalle en [`docs/api/sprint4-m1.md`](docs/api/sprint4-m1.md).
+**No** uses `docker compose down -v` ni vuelvas a importar `script.sql` o `seed.sql`: borrarían tus datos.
+Si tu contenedor de MySQL no se llama `foundia-mysql`, revisa el nombre con `docker ps`.
+
+**Push con Firebase (H57), opcional:** sin configurarlo el push queda apagado y todo lo demás funciona.
+Para activarlo, en el `.env` de la raíz (que Git ignora) pon la cuenta de servicio **en una sola línea**:
+
+```text
+FIREBASE_CREDENCIALES_JSON={"type":"service_account","project_id":"…","private_key":"…",…}
+```
+
+La clave se pide por privado a quien administra el proyecto de Firebase. **Nunca** la copies dentro de
+la carpeta del proyecto ni la subas a Git.
+
+## Sprint 3 (20 historias) · cerrado el 19/11/2026 (etiqueta `sprint-3`)
 
 Estado al **19/11/2026: Sprint 3 integrado en `main`** (`c9c7034`), con la CI en verde
 en las cinco capas: Spring, Django, web de usuario, panel y Android.
@@ -18,7 +125,7 @@ en las cinco capas: Spring, Django, web de usuario, panel y Android.
   fotos y objetos en custodia. Es re-ejecutable. Usarlo solo en una base de QA.
 - Queda para el Sprint 4 (M2): las pruebas en teléfono físico de H44, H46, H50, H51 y H52.
 
-### Instrucciones para el equipo después del cierre del Sprint 3
+### Instrucciones que se dieron al equipo al cerrar el Sprint 3 (19/11/2026)
 
 1. **Todos:** traer el nuevo `main` a la rama en la que trabajan antes de seguir.
 
@@ -200,8 +307,14 @@ PROYECTO-INTEGRADOR/
 ```bash
 git clone https://github.com/amoremore123/ProyectoFoundIA.git
 cd ProyectoFoundIA
+cp .env.example .env
+# En .env, completa JWT_SECRET y DJANGO_SECRET_KEY con un texto largo al azar cada uno:
+#   python -c "import secrets; print(secrets.token_urlsafe(48))"
 docker compose up
 ```
+
+> **Sin `JWT_SECRET` y `DJANGO_SECRET_KEY` en `.env`, `docker compose` no arranca** y dice cuál falta.
+> El `.env` no se sube a Git. Al cambiar `JWT_SECRET`, las sesiones abiertas dejan de valer.
 
 Levanta MySQL (con `script.sql` + `seed.sql` automáticos), la API de Spring
 Boot, la API de Django y el frontend usuario.

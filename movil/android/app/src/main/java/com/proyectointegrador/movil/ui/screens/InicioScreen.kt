@@ -25,6 +25,7 @@ import com.proyectointegrador.movil.ui.viewmodel.*
  LaunchedEffect(Unit){viewModel.cargarRecientes();viewModel.cargarCategorias()}
  Surface(color=MarinoFindi,modifier=Modifier.fillMaxSize()) {
   LazyColumn(Modifier.statusBarsPadding().background(MaterialTheme.colorScheme.background),contentPadding=PaddingValues(start=16.dp,end=16.dp,top=8.dp,bottom=24.dp),verticalArrangement=Arrangement.spacedBy(20.dp)) {
+   item {AvisosDestacadosInicio(abrir)}
    item {
     Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(28.dp)).background(DegradadoMarca).padding(18.dp),verticalArrangement=Arrangement.spacedBy(12.dp)) {
      Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically) {
@@ -68,7 +69,7 @@ import com.proyectointegrador.movil.ui.viewmodel.*
     Text("Explora por categoría",style=MaterialTheme.typography.titleLarge);Spacer(Modifier.height(10.dp))
     LazyRow(horizontalArrangement=Arrangement.spacedBy(8.dp)) {
      item{FilterChip(selected=filtro.categoriaId==null,onClick={viewModel.elegirCategoria(null)},label={Text("Todo")})}
-     items(categorias,key={it.id}){c->FilterChip(selected=filtro.categoriaId==c.id,onClick={viewModel.elegirCategoria(if(filtro.categoriaId==c.id)null else c.id)},label={Text(c.nombre?:"Categoría")},leadingIcon={Icon(Simbolos.Caja,null,Modifier.size(16.dp))})}
+     items(categorias,key={it.id},contentType={"categoria"}){c->FilterChip(selected=filtro.categoriaId==c.id,onClick={viewModel.elegirCategoria(if(filtro.categoriaId==c.id)null else c.id)},label={Text(c.nombre?:"Categoría")},leadingIcon={Icon(Simbolos.Caja,null,Modifier.size(16.dp))})}
     }
    }
    errorCategorias?.let {item{AvisoEstado(it)}}
@@ -85,7 +86,7 @@ import com.proyectointegrador.movil.ui.viewmodel.*
     state.cargando->item{Esqueleto()}
     state.error!=null->item{AvisoEstado(state.error!!,true);BotonPrincipal("Reintentar",viewModel::cargarRecientes)}
     state.objetos.isEmpty()->item{Vacio("Cada objeto tiene una historia","Aún no hay publicaciones en esta selección. Puedes explorar otra categoría.")}
-    else->items(state.objetos,key={it.id}){objeto->ObjetoCard(objeto,{onObjetoClick(objeto.id)})}
+    else->items(state.objetos,key={it.id},contentType={"objeto"}){objeto->ObjetoCard(objeto,{onObjetoClick(objeto.id)})}
    }
   }
  }

@@ -3,6 +3,7 @@ import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { useTema } from '../context/TemaContext';
 import { useNotificaciones } from '../hooks/useNotificaciones';
+import { useMiFotoPerfil } from '../hooks/useMiFotoPerfil';
 import Logo from './Logo';
 import Icono from './Icono';
 import { EXTRAS_HABILITADOS } from '../config/alcance';
@@ -61,6 +62,7 @@ export default function Navbar() {
   };
 
   const siglas = iniciales(user);
+  const miFoto = useMiFotoPerfil(token, user?.id);
 
   return (
     <header className={`navbar${conScroll ? ' con-scroll' : ''}`}>
@@ -81,6 +83,7 @@ export default function Navbar() {
           <NavLink to="/buscar">Buscar objeto</NavLink>
           {EXTRAS_HABILITADOS ? <NavLink to="/historial">Historial</NavLink> : <NavLink to="/explorar">Explorar</NavLink>}
           {token && <NavLink to="/mis-publicaciones">Mis reportes</NavLink>}
+          {token && <NavLink to="/mensajes">Mensajes</NavLink>}
           <a href="/#proceso-recuperacion" onClick={irAAyuda}>Ayuda</a>
         </nav>
 
@@ -94,7 +97,9 @@ export default function Navbar() {
           )}
           {token ? (
             <NavLink to="/perfil" className={({ isActive }) => `navbar-avatar${isActive ? ' activo' : ''}`} aria-label={`Perfil${siglas ? ` ${siglas}` : ''}`} title="Mi perfil">
-              <span aria-hidden="true">{siglas || <Icono nombre="usuario" tamano={18} />}</span>
+              {miFoto
+                ? <img src={miFoto} alt="" className="navbar-avatar-foto" />
+                : <span aria-hidden="true">{siglas || <Icono nombre="usuario" tamano={18} />}</span>}
             </NavLink>
           ) : (
             <Link to="/login" className="btn btn-primario navbar-entrar">Iniciar sesión</Link>

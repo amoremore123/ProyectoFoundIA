@@ -50,3 +50,80 @@
 /* Reclamo pendiente cuando otra persona ya fue aceptada: solo se puede rechazar */
 .aviso-otro-aceptado { margin: 0; padding: 10px 12px; border-radius: 8px; border: 1px solid #fedf89; background: #fffaeb; color: #93370d; font-size: 14px; line-height: 1.5; }
 :root[data-tema="oscuro"] .aviso-otro-aceptado { background: #4e1d09; border-color: #93370d; color: #fedf89; }
+
+/* H58/H59: página de respaldos */
+.respaldos-ultimos { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); gap: 16px; margin-bottom: 24px; }
+.respaldos-historial { display: grid; gap: 12px; margin-bottom: 24px; }
+/* Que la tabla de versiones no ensanche la página en celular (320 px) */
+.respaldos-historial > * { min-width: 0; }
+.respaldos-historial .seccion-titulo { margin: 0; }
+.respaldo-nombre { overflow-wrap: anywhere; }
+.respaldos-procedimiento { display: grid; gap: 10px; }
+.respaldos-procedimiento h2 { margin: 0; display: flex; align-items: center; gap: 8px; font-size: 17px; }
+.respaldos-pasos { margin: 0; padding-left: 22px; display: grid; gap: 8px; line-height: 1.55; color: var(--text); }
+.respaldos-procedimiento code, .respaldo-datos code, .respaldos-historial code { font-size: 12px; overflow-wrap: anywhere; }
+
+/* H60: campañas de difusión */
+.campana-form { display: grid; gap: 12px; margin-bottom: 20px; }
+.campana-form h2 { margin: 0; }
+.campana-fila { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); gap: 12px; }
+.campana-enlace { display: block; margin-bottom: 6px; font-size: 12px; overflow-wrap: anywhere; color: var(--text-soft); }
+.acciones-celda { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+
+/* H63: bandeja de conversaciones de la biblioteca */
+.bandeja-chat { display: grid; grid-template-columns: minmax(240px, 340px) minmax(0, 1fr); gap: 16px; align-items: start; }
+.bandeja-chat-lista ul { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 6px; max-height: 65vh; overflow-y: auto; }
+.bandeja-chat-item { width: 100%; text-align: left; display: grid; gap: 2px; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--border); background: transparent; color: var(--text); cursor: pointer; font: inherit; }
+.bandeja-chat-item:hover, .bandeja-chat-item.activo { border-color: var(--azul, #1f6feb); }
+.bandeja-chat-item.activo { background: rgba(31, 111, 235, .08); }
+.bandeja-chat-fila { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.bandeja-chat-previa { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.bandeja-chat-conversacion { display: grid; gap: 12px; min-height: 320px; }
+.bandeja-chat-cabecera h2 { margin: 0; font-size: 17px; }
+.bandeja-chat-mensajes { list-style: none; margin: 0; padding: 4px; display: flex; flex-direction: column; gap: 10px; max-height: 50vh; overflow-y: auto; }
+.bandeja-chat-burbuja { max-width: 80%; padding: 9px 12px; border-radius: 14px; display: grid; gap: 3px; overflow-wrap: anywhere; }
+.bandeja-chat-burbuja p { margin: 0; line-height: 1.5; white-space: pre-wrap; }
+.bandeja-chat-burbuja time, .bandeja-chat-autor { font-size: 11.5px; opacity: .85; }
+.bandeja-chat-autor { font-weight: 700; }
+.bandeja-chat-burbuja img { max-width: 100%; max-height: 220px; border-radius: 8px; }
+.bandeja-chat-burbuja.reclamante { align-self: flex-start; background: var(--surface-2, #f2f4f7); border: 1px solid var(--border); color: var(--text); }
+.bandeja-chat-burbuja.personal { align-self: flex-end; background: #12355b; color: #fff; }
+.bandeja-chat-responder { display: grid; gap: 8px; border-top: 1px solid var(--border); padding-top: 10px; }
+@media (max-width: 860px) { .bandeja-chat { grid-template-columns: 1fr; } }
+
+/* H70: comando para restaurar una versión */
+.comando-restaurar { margin: 0; padding: 12px; border-radius: 8px; background: #0f172a; color: #e2e8f0; font-size: 12px; line-height: 1.5; white-space: pre-wrap; overflow-wrap: anywhere; }
+
+/* H56: mensaje reportado del chat */
+.reporte-chat-mensaje { margin: 0; padding: 12px 14px; border-left: 4px solid #f79009; border-radius: 8px; background: var(--surface-2, #f2f4f7); display: grid; gap: 6px; }
+.reporte-chat-mensaje p { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; color: var(--text); }
+.reporte-chat-mensaje img { max-width: 220px; border-radius: 8px; }
+.resolver-opciones-columna { flex-direction: column; align-items: flex-start; }
+
+/* H66: promociones en redes */
+.promocion-preparar { align-self: end; }
+.promocion-form { display: grid; gap: 12px; }
+.promocion-excedido { color: #b42318; font-weight: 700; }
+.promocion-lista { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.promocion-lista li { padding: 10px 12px; border: 1px solid var(--border); border-radius: 8px; }
+
+/* H67: alcance de las campañas */
+.alcance-rango { display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-end; }
+.alcance-rango .campo { margin: 0; }
+.alcance-detalle { display: grid; gap: 10px; }
+.alcance-barras { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.alcance-barras li { display: grid; grid-template-columns: 70px minmax(0, 1fr) auto; align-items: center; gap: 10px; font-size: 13px; }
+.alcance-barra { height: 10px; border-radius: 999px; background: var(--surface-2, #f2f4f7); overflow: hidden; }
+.alcance-barra span { display: block; height: 100%; background: #1f6feb; border-radius: 999px; }
+.alcance-cifras { color: var(--text-soft); white-space: nowrap; }
+
+/* H69: vista previa del aviso masivo */
+.masivo-vista { padding: 12px 14px; border-radius: 8px; background: rgba(31, 111, 235, .08); border: 1px solid rgba(31, 111, 235, .3); display: grid; gap: 4px; }
+.masivo-vista p { margin: 0; }
+
+
+/* Reportes: vista previa de la publicación reportada */
+.vista-publicacion { display: grid; gap: 6px; margin: 8px 0 12px; }
+.vista-publicacion p { margin: 0; }
+.vista-publicacion-fotos { display: flex; flex-wrap: wrap; gap: 8px; }
+.vista-publicacion-fotos img { width: 120px; height: 120px; object-fit: cover; border-radius: 10px; display: block; }

@@ -1,0 +1,155 @@
+{
+  "fecha": "2026-11-30T04:50:02.817Z",
+  "casos": [
+    {
+      "caso": "Cuenta de prueba creada y verificada desde la web",
+      "esperado": "Cuenta ACTIVO",
+      "obtenido": "id 40, ACTIVO",
+      "ok": true
+    },
+    {
+      "caso": "Publicación con foto, creada desde la web",
+      "esperado": "La foto se sirve (200)",
+      "obtenido": "objeto 28, foto 200",
+      "ok": true
+    },
+    {
+      "caso": "Chat con foto, enviado desde la web",
+      "esperado": "La otra persona ve la foto (200)",
+      "obtenido": "conversación 8, foto 200",
+      "ok": true
+    },
+    {
+      "caso": "Archivos de las dos fotos en el volumen",
+      "esperado": "Existen los dos",
+      "obtenido": "2",
+      "ok": true
+    },
+    {
+      "caso": "Solicitud enviada desde Perfil",
+      "esperado": "PENDIENTE; la cuenta sigue activa",
+      "obtenido": "PENDIENTE / ACTIVO",
+      "ok": true
+    },
+    {
+      "caso": "Vista previa en el panel",
+      "esperado": "1 publicación, 1 foto de publicación, 1 mensaje y 1 foto del chat",
+      "obtenido": "1, 1, 1, 1",
+      "ok": true
+    },
+    {
+      "caso": "Escribir otro correo en el panel",
+      "esperado": "«Atender y eliminar» deshabilitado",
+      "obtenido": "Deshabilitado",
+      "ok": true
+    },
+    {
+      "caso": "Panel, solicitudes atendidas",
+      "esperado": "ATENDIDA, sin nombre ni correo de la persona",
+      "obtenido": "Cuenta eliminada eliminada-40@foundia.invalid 29/11/26, 11:48 p. m. 2026-12-11 ATENDIDA Ver",
+      "ok": true
+    },
+    {
+      "caso": "Iniciar sesión con el correo y la contraseña de antes (API)",
+      "esperado": "401",
+      "obtenido": "401",
+      "ok": true
+    },
+    {
+      "caso": "Usar la sesión abierta antes de la eliminación (API)",
+      "esperado": "401",
+      "obtenido": "401",
+      "ok": true
+    },
+    {
+      "caso": "Iniciar sesión desde la pantalla de la web",
+      "esperado": "401 y sigue en el inicio de sesión",
+      "obtenido": "401, /login",
+      "ok": true
+    },
+    {
+      "caso": "Cuenta en la base",
+      "esperado": "Cuenta eliminada, apellido vacío, eliminada-40@foundia.invalid, ELIMINADO",
+      "obtenido": "Cuenta eliminada |  | eliminada-40@foundia.invalid | ELIMINADO | sin foto",
+      "ok": true
+    },
+    {
+      "caso": "Publicación en la base",
+      "esperado": "ELIMINADO, descripción reemplazada, sin ubicación y 0 fotos",
+      "obtenido": "ELIMINADO | [eliminada a pedido de la persona] | sin ubicación | 0",
+      "ok": true
+    },
+    {
+      "caso": "Abrir la publicación eliminada",
+      "esperado": "404",
+      "obtenido": "404",
+      "ok": true
+    },
+    {
+      "caso": "Mensaje del chat en la base",
+      "esperado": "Mensaje eliminado, sin foto",
+      "obtenido": "Mensaje eliminado | sin foto",
+      "ok": true
+    },
+    {
+      "caso": "Foto de la publicación (misma dirección que antes daba 200)",
+      "esperado": "404",
+      "obtenido": "404 (a los 50 s)",
+      "ok": true
+    },
+    {
+      "caso": "Foto del chat, pedida por la otra persona (antes daba 200)",
+      "esperado": "404",
+      "obtenido": "404",
+      "ok": true
+    },
+    {
+      "caso": "Archivos de las dos fotos en el volumen",
+      "esperado": "Ninguno",
+      "obtenido": "0 (a los 50 s)",
+      "ok": true
+    },
+    {
+      "caso": "Tabla archivos_por_borrar",
+      "esperado": "0 filas",
+      "obtenido": "0",
+      "ok": true
+    },
+    {
+      "caso": "Chat que ve la otra persona",
+      "esperado": "«Cuenta eliminada» y «Mensaje eliminado», sin nombre, apellido, correo ni texto",
+      "obtenido": "Mensajes C Cuenta eliminada Termo verde e75f8f52 Cuenta eliminada Mensaje eliminado 11:48 p. m. Reportar La conversación terminó: el objeto ya se resolvió. Puedes seguir leyendo los mensajes.",
+      "ok": true
+    },
+    {
+      "caso": "Chat que ve la otra persona: fotos y escritura",
+      "esperado": "0 fotos y sin campo para escribir",
+      "obtenido": "0 fotos, 0 campos",
+      "ok": true
+    },
+    {
+      "caso": "Lista de conversaciones (API): datos de la persona eliminada",
+      "esperado": "Ninguno",
+      "obtenido": "Ninguno",
+      "ok": true
+    },
+    {
+      "caso": "Mensajes de la conversación (API): datos de la persona eliminada",
+      "esperado": "Ninguno",
+      "obtenido": "Ninguno",
+      "ok": true
+    },
+    {
+      "caso": "Avisos de la otra persona (API): datos de la persona eliminada",
+      "esperado": "Ninguno",
+      "obtenido": "Ninguno",
+      "ok": true
+    },
+    {
+      "caso": "Correo de confirmación en Mailpit",
+      "esperado": "Llega a la dirección original",
+      "obtenido": "FoundIA | Tu cuenta fue eliminada",
+      "ok": true
+    }
+  ]
+}

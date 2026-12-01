@@ -73,3 +73,24 @@ describe('H35 - Enlace para recuperar la contraseña', () => {
     expect(enlace.getAttribute('href')).toBe('/recuperar-password?correo=ana%40tecsup.edu.pe');
   });
 });
+
+describe('Cuentas que no entran a la web', () => {
+  it('a una cuenta de administración le muestra el mensaje del servidor sin ofrecer verificar el correo', async () => {
+    login.mockRejectedValueOnce({ response: { status: 403, data: {
+      mensaje: 'Esta es una cuenta de administración: entra por el panel. Para usar la web o la app, usa tu cuenta personal.',
+    } } });
+    renderizar();
+    await intentar('admin@foundia.dev');
+    expect(screen.getByRole('alert').textContent).toContain('entra por el panel');
+    expect(screen.queryByRole('button', { name: 'Enviar código y verificar' })).toBeNull();
+  });
+
+  it('a una cuenta sin verificar le sigue ofreciendo verificar el correo', async () => {
+    login.mockRejectedValueOnce({ response: { status: 403, data: {
+      mensaje: 'Debes verificar tu correo antes de iniciar sesión.',
+    } } });
+    renderizar();
+    await intentar();
+    expect(screen.getByRole('button', { name: 'Enviar código y verificar' })).toBeTruthy();
+  });
+});

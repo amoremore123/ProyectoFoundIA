@@ -20,6 +20,14 @@ import java.util.UUID;
 @Service
 public class AlmacenamientoImagenService {
 
+    /** H64: subcarpeta privada de las fotos de perfil dentro del directorio de imágenes. */
+    public static final String CARPETA_PERFILES = "perfiles";
+    private static final String RUTA_PERFIL = "perfiles/[0-9a-fA-F-]{36}\\.(jpg|png)";
+    /** H62: subcarpeta privada de las fotos del chat; la ruta pública /uploads/chat/** está bloqueada. */
+    public static final String CARPETA_CHAT = "chat";
+    private static final String RUTA_CHAT = "chat/[0-9a-fA-F-]{36}\\.(jpg|png)";
+    private static final String RUTA_PUBLICA_ANTERIOR = "/uploads/[0-9a-fA-F-]{36}\\.(jpg|png)";
+
     private final Path directorio;
     private final long maximoBytes;
     private final long maximoPixeles;
@@ -34,6 +42,111 @@ public class AlmacenamientoImagenService {
     }
 
     public ImagenGuardada guardar(MultipartFile archivo) {
+        String nombre = guardarEn(archivo, directorio);
+        return new ImagenGuardada(nombre, "/uploads/" + nombre);
+    }
+
+    /**
+     * H64: guarda la foto de perfil en la subcarpeta privada {@code perfiles/}, con las
+     * mismas reglas que las fotos de publicaciones. Devuelve la ruta interna
+     * ({@code perfiles/<uuid>.jpg}); la ruta pública {@code /uploads/perfiles/**} está bloqueada.
+     */
+    public String guardarPerfil(MultipartFile archivo) {
+        return CARPETA_PERFILES + "/" + guardarEn(archivo, directorio.resolve(CARPETA_PERFILES));
+    }
+
+    /** H64: archivo de una foto de perfil, o vacío si la ruta no es válida o no existe. */
+    public java.util.Optional<Path> archivoPerfil(String ruta) {
+        if (ruta == null || !ruta.matches(RUTA_PERFIL)) {
+            return java.util.Optional.empty();
+        }
+        Path archivo = directorio.resolve(ruta).normalize();
+        return archivo.startsWith(directorio.resolve(CARPETA_PERFILES)) && Files.isRegularFile(archivo)
+                ? java.util.Optional.of(archivo) : java.util.Optional.empty();
+    }
+
+    /** H62: guarda la foto de un mensaje del chat en la subcarpeta privada; devuelve {@code chat/<uuid>.jpg}. */
+    public String guardarChat(MultipartFile archivo) {
+        return CARPETA_CHAT + "/" + guardarEn(archivo, directorio.resolve(CARPETA_CHAT));
+    }
+
+    /**
+     * H62: archivo de una foto del chat. Acepta la ruta privada ({@code chat/...}) y, mientras no se
+     * haya movido, la pública anterior ({@code /uploads/...}). Vacío si la ruta no es válida o no existe.
+     */
+    public java.util.Optional<Path> archivoChat(String ruta) {
+        if (ruta == null) return java.util.Optional.empty();
+        Path archivo;
+        Path base;
+        if (ruta.matches(RUTA_CHAT)) {
+            base = directorio.resolve(CARPETA_CHAT);
+            archivo = directorio.resolve(ruta).normalize();
+        } else if (ruta.matches(RUTA_PUBLICA_ANTERIOR)) {
+            base = directorio;
+            archivo = directorio.resolve(ruta.substring("/uploads/".length())).normalize();
+        } else {
+            return java.util.Optional.empty();
+        }
+        return archivo.getParent().equals(base) && Files.isRegularFile(archivo)
+                ? java.util.Optional.of(archivo) : java.util.Optional.empty();
+    }
+
+    /**
+     * H62: mueve a {@code chat/} una foto del chat guardada antes en la carpeta pública y devuelve su
+     * ruta nueva. Si el archivo ya no existe, igual devuelve la ruta privada: deja de apuntar a la pública.
+     */
+    public String moverAChat(String rutaPublica) throws IOException {
+        if (rutaPublica == null || !rutaPublica.matches(RUTA_PUBLICA_ANTERIOR)) {
+            throw new IllegalArgumentException("No es una ruta pública de foto del chat");
+        }
+        String nombre = rutaPublica.substring("/uploads/".length());
+        Path origen = directorio.resolve(nombre).normalize();
+        Path carpeta = directorio.resolve(CARPETA_CHAT);
+        Files.createDirectories(carpeta);
+        if (Files.isRegularFile(origen)) {
+            Files.move(origen, carpeta.resolve(nombre), java.nio.file.StandardCopyOption.REPLACE_EXISTING);
+        }
+        return CARPETA_CHAT + "/" + nombre;
+    }
+
+    /**
+     * H34: borra una foto anotada al eliminar una cuenta: de perfil ({@code perfiles/...}), del chat
+     * ({@code chat/...}) o de una publicación ({@code /uploads/<uuid>.jpg}). Cualquier otra ruta se rechaza,
+     * para que una fila manipulada no pueda borrar otra cosa del volumen.
+     *
+     * @return {@code true} si la ruta era válida (exista o no el archivo)
+     */
+    public boolean borrarFotoAnotada(String ruta) {
+        java.util.Optional<Path> archivo;
+        if (ruta != null && ruta.matches(RUTA_PERFIL)) {
+            archivo = archivoPerfil(ruta);
+        } else if (ruta != null && (ruta.matches(RUTA_CHAT) || ruta.matches(RUTA_PUBLICA_ANTERIOR))) {
+            archivo = archivoChat(ruta);
+        } else {
+            return false;
+        }
+        archivo.ifPresent(a -> {
+            try {
+                Files.deleteIfExists(a);
+            } catch (IOException ignorado) {
+                // Se vuelve a intentar en la siguiente vuelta: la fila no se borra si el archivo sigue ahí
+            }
+        });
+        return true;
+    }
+
+    /** H64: borra una foto de perfil; no hace nada con rutas que no sean de {@code perfiles/}. */
+    public void eliminarPerfil(String ruta) {
+        archivoPerfil(ruta).ifPresent(archivo -> {
+            try {
+                Files.deleteIfExists(archivo);
+            } catch (IOException ignored) {
+                // La limpieza es compensatoria; un archivo huérfano no afecta a la cuenta.
+            }
+        });
+    }
+
+    private String guardarEn(MultipartFile archivo, Path carpeta) {
         if (archivo == null || archivo.isEmpty()) {
             throw new ImagenInvalidaException("Selecciona una imagen JPEG o PNG.");
         }
@@ -49,18 +162,28 @@ public class AlmacenamientoImagenService {
         }
         String extension = validarImagen(contenido);
         String nombre = UUID.randomUUID() + extension;
-        Path destino = directorio.resolve(nombre).normalize();
-        if (!destino.getParent().equals(directorio)) {
+        Path destino = carpeta.resolve(nombre).normalize();
+        if (!destino.getParent().equals(carpeta.normalize())) {
             throw new ImagenInvalidaException("El nombre de archivo no es válido.");
         }
 
         try {
-            Files.createDirectories(directorio);
+            Files.createDirectories(carpeta);
             Files.write(destino, contenido, StandardOpenOption.CREATE_NEW, StandardOpenOption.WRITE);
-            return new ImagenGuardada(nombre, "/uploads/" + nombre);
+            return nombre;
         } catch (IOException ex) {
             throw new IllegalStateException("No se pudo guardar la imagen.", ex);
         }
+    }
+
+    /** Coincidencias por imagen: archivo de la foto de una publicación, o vacío si el nombre no es válido. */
+    public java.util.Optional<Path> archivoPublicacion(String nombre) {
+        if (nombre == null || !nombre.matches("[0-9a-fA-F-]{36}\\.(jpg|png)")) {
+            return java.util.Optional.empty();
+        }
+        Path archivo = directorio.resolve(nombre).normalize();
+        return archivo.getParent().equals(directorio) && Files.isRegularFile(archivo)
+                ? java.util.Optional.of(archivo) : java.util.Optional.empty();
     }
 
     public void eliminar(String nombre) {

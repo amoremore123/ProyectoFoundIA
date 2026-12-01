@@ -85,7 +85,8 @@ def main():
         assert version == documentos["version"] and fecha is not None and huella == documentos["sha256"]
     registrar("H33", consentimientoReal=True, version=version)
     luis = peticion("POST", "/api/auth/login", {"correo": "luis@foundia.dev", "password": "Admin123!"})["token"]
-    admin = peticion("POST", "/api/auth/login", {"correo": "admin@foundia.dev", "password": "Admin123!"})["token"]
+    # Las cuentas ADMIN solo entran por el panel (Django); el token se usa contra el panel
+    admin = peticion("POST", "/api/admin/auth/login/", {"correo": "admin@foundia.dev", "password": "Admin123!"}, base=ADMIN)["token"]
     categorias = peticion("GET", "/api/categorias")
     categoria = next(c["id"] for c in categorias if c["estado"])
 

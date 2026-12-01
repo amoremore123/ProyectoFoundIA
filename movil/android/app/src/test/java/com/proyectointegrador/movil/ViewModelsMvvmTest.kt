@@ -103,7 +103,7 @@ class ViewModelsMvvmTest {
         val vm=NuevaClaveViewModel(repo,"corto");vm.password("Segura123!");vm.confirmar("Segura123!");vm.guardar()
         assertFalse(vm.enlaceValido);assertNotNull(vm.accion.value.error);assertEquals(0,servidor.requestCount)
     }
-    @Test fun soloLaBusquedaMasRecienteActualizaLaPantalla()=runTest {
+    @Test fun soloLaBusquedaMasRecienteActualizaLaPantalla()=runBlocking {
         val fake=object:PublicacionesRepository {
             override fun buscar(q:String?,tipo:String?)=flow {delay(if(q=="lenta")1000 else 10);emit(Lectura(listOf(Objeto(id=1,nombre=q.orEmpty()))))}
             override fun listar(tipo:String?)=buscar("inicio",tipo)
@@ -114,7 +114,7 @@ class ViewModelsMvvmTest {
             override suspend fun vigente(id:Long)=Objeto(id=id)
             override suspend fun invalidar(){}
         }
-        val vm=ObjetosViewModel(fake);vm.editarBusqueda("lenta");advanceTimeBy(310);vm.editarBusqueda("rápida");advanceUntilIdle()
+        val vm=ObjetosViewModel(fake);vm.editarBusqueda("lenta");dispatcher.scheduler.advanceTimeBy(310);vm.editarBusqueda("rápida");dispatcher.scheduler.advanceUntilIdle()
         assertEquals("rápida",vm.state.value.objetos.single().nombre);assertNull(vm.state.value.error)
     }
     @Test fun validacionesDeAccesoNoPermitenCorreoNiClaveVacios() {

@@ -8,6 +8,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.*
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -17,8 +18,11 @@ import com.proyectointegrador.movil.domain.urlImagen
 
 @Composable fun TipoChip(tipo:String,modifier:Modifier=Modifier) {
  val perdido=tipo=="PERDIDO"
- Surface(color=if(perdido)MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.secondaryContainer,shape=RoundedCornerShape(8.dp),modifier=modifier) {
-  Text(if(perdido)"Perdido" else "Encontrado",Modifier.padding(horizontal=10.dp,vertical=5.dp),color=if(perdido)MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSecondaryContainer,style=MaterialTheme.typography.labelSmall)
+ val oscuro=MaterialTheme.colorScheme.background.luminance()<.25f
+ val fondo=if(perdido)(if(oscuro)Color(0xFF3B2512) else Color(0xFFFFF2E5)) else (if(oscuro)Color(0xFF15315F) else Color(0xFFEEF4FF))
+ val texto=if(perdido)(if(oscuro)Color(0xFFFFB366) else Color(0xFFAD5300)) else (if(oscuro)Color(0xFF8AB8FF) else Color(0xFF0552C7))
+ Surface(color=fondo,shape=RoundedCornerShape(10.dp),border=BorderStroke(1.dp,texto.copy(alpha=.4f)),modifier=modifier) {
+  Text(if(perdido)"Perdido" else "Encontrado",Modifier.padding(horizontal=10.dp,vertical=5.dp),color=texto,style=MaterialTheme.typography.labelSmall)
  }
 }
 @Composable fun FotoObjeto(objeto:Objeto,modifier:Modifier=Modifier) {
@@ -32,7 +36,7 @@ import com.proyectointegrador.movil.domain.urlImagen
 }
 @Composable private fun SinFoto(texto:String){Column(Modifier.fillMaxSize(),horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.Center){Icon(Simbolos.Foto,null,Modifier.size(28.dp),tint=MaterialTheme.colorScheme.onSurfaceVariant);Spacer(Modifier.height(6.dp));Text(texto,style=MaterialTheme.typography.bodySmall,color=MaterialTheme.colorScheme.onSurfaceVariant)}}
 @Composable fun ObjetoCard(objeto:Objeto,onClick:()->Unit,modifier:Modifier=Modifier,compacto:Boolean=false) {
- Card(onClick=onClick,modifier=modifier.fillMaxWidth(),shape=RoundedCornerShape(22.dp),colors=CardDefaults.cardColors(containerColor=MaterialTheme.colorScheme.surface),border=BorderStroke(1.dp,MaterialTheme.colorScheme.outlineVariant)) {
+ Card(onClick=onClick,modifier=modifier.fillMaxWidth(),shape=RoundedCornerShape(24.dp),colors=CardDefaults.cardColors(containerColor=MaterialTheme.colorScheme.surface),elevation=CardDefaults.cardElevation(defaultElevation=3.dp),border=BorderStroke(1.dp,MaterialTheme.colorScheme.outlineVariant)) {
   if(compacto)Row(Modifier.padding(10.dp),horizontalArrangement=Arrangement.spacedBy(14.dp),verticalAlignment=Alignment.CenterVertically){
    FotoObjeto(objeto,Modifier.size(96.dp).clip(RoundedCornerShape(16.dp)))
    Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(6.dp)){TipoChip(objeto.tipoSeguro);Text(objeto.nombre,style=MaterialTheme.typography.titleMedium,maxLines=2,overflow=TextOverflow.Ellipsis);FilaDato(Simbolos.Lugar,objeto.ubicacion?:"Sin ubicación")}

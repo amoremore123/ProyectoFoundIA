@@ -27,6 +27,10 @@ HABILITAR_EXTRAS = os.environ.get("HABILITAR_EXTRAS", "false").lower() == "true"
 # H41: el QR de la etiqueta abre esta web para ver el objeto en custodia
 FOUNDIA_WEB_URL = os.environ.get("FOUNDIA_WEB_URL", "http://localhost:5173").rstrip("/")
 
+# H72: cuenta de servicio de Firebase (solo por variable de entorno) para revocar sesiones de Firebase Auth
+FIREBASE_CREDENCIALES_JSON = os.environ.get("FIREBASE_CREDENCIALES_JSON", "")
+FIREBASE_PROYECTO_ID = os.environ.get("FIREBASE_PROYECTO_ID", "")
+
 ALLOWED_HOSTS = ["*"] if DEBUG else [
     h.strip() for h in os.environ.get("DJANGO_HOSTS", "").split(",") if h.strip()
 ]
@@ -45,6 +49,10 @@ INSTALLED_APPS = [
 
 MIDDLEWARE = [
     "corsheaders.middleware.CorsMiddleware",
+    # Mismo formato de error que Spring: agrega "status" y "mensaje" a los errores de /api/
+    "nucleo.formato_errores.FormatoErrorMiddleware",
+    # H70: mientras se restaura una versión, las escrituras del panel responden 503
+    "nucleo.restaurar_panel.ModoMantenimientoMiddleware",
     "django.middleware.security.SecurityMiddleware",
     "django.contrib.sessions.middleware.SessionMiddleware",
     "django.middleware.common.CommonMiddleware",
@@ -109,7 +117,9 @@ AUTH_PASSWORD_VALIDATORS = [
 
 LANGUAGE_CODE = "es"
 
-TIME_ZONE = "UTC"
+# Hora de Lima en las etiquetas, constancias y reportes. La base guarda en UTC (USE_TZ) y se
+# convierte al mostrar con timezone.localtime. MySQL necesita sus tablas de zonas horarias (la imagen las trae).
+TIME_ZONE = os.environ.get("DJANGO_TIME_ZONE", "America/Lima")
 
 USE_I18N = True
 
@@ -136,3 +146,13 @@ CORS_ALLOWED_ORIGINS = [
     for o in os.environ.get("CORS_ALLOWED_ORIGINS", "http://localhost:5174").split(",")
     if o.strip()
 ]
+
+# H34: correo de confirmación al eliminar una cuenta. El mismo servidor que usa Spring (Mailpit en desarrollo).
+EMAIL_BACKEND = "django.core.mail.backends.smtp.EmailBackend"
+EMAIL_HOST = os.environ.get("MAIL_HOST", "localhost")
+EMAIL_PORT = int(os.environ.get("MAIL_PORT", "1025"))
+EMAIL_HOST_USER = os.environ.get("MAIL_USERNAME", "")
+EMAIL_HOST_PASSWORD = os.environ.get("MAIL_PASSWORD", "")
+EMAIL_USE_TLS = os.environ.get("MAIL_STARTTLS", "false").lower() == "true"
+EMAIL_TIMEOUT = 10
+DEFAULT_FROM_EMAIL = os.environ.get("MAIL_FROM", "no-reply@foundia.dev")

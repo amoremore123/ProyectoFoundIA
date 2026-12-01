@@ -4,6 +4,8 @@ import com.proyectointegrador.entity.EstadoObjeto;
 import com.proyectointegrador.entity.Objeto;
 import com.proyectointegrador.entity.TipoObjeto;
 import jakarta.persistence.LockModeType;
+import org.springframework.data.domain.Sort;
+import org.springframework.data.jpa.domain.Specification;
 import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
@@ -16,6 +18,18 @@ import java.util.List;
 import java.util.Optional;
 
 public interface ObjetoRepository extends JpaRepository<Objeto, Long>, JpaSpecificationExecutor<Objeto> {
+
+    /**
+     * Listados con filtros: trae autor, categoría y fotos en una sola consulta. Sin esto cada objeto
+     * disparaba consultas aparte (606 objetos = más de 600 consultas por petición).
+     */
+    @Override
+    @EntityGraph(attributePaths = {"usuario", "categoria", "fotos"})
+    List<Objeto> findAll(Specification<Objeto> spec, Sort sort);
+
+    @Override
+    @EntityGraph(attributePaths = {"usuario", "categoria", "fotos"})
+    List<Objeto> findAll(Specification<Objeto> spec);
 
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("select o from Objeto o where o.id = :id")
@@ -42,4 +56,7 @@ public interface ObjetoRepository extends JpaRepository<Objeto, Long>, JpaSpecif
     long countByUsuarioId(Long usuarioId);
 
     long countByUsuarioIdAndEstado(Long usuarioId, EstadoObjeto estado);
+
+    /** H65 */
+    java.util.Optional<Objeto> findByUsuarioIdAndIdCliente(Long usuarioId, String idCliente);
 }

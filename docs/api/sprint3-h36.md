@@ -66,6 +66,13 @@ recibe token, pero las rutas de sistema (`usuarios`, `dashboard`, `categorias`,
 `reportes`) responden `403`. Las rutas de custodia y reclamos de H41/H43 usan
 `EsBibliotecaOAdmin`.
 
+## La web y la app no aceptan cuentas ADMIN (29/11/2026)
+
+`POST /api/auth/login` (Spring, el de la web y la app) responde `403` a una cuenta `ADMIN` con la contraseña
+correcta: «Esta es una cuenta de administración: entra por el panel…». Con una contraseña incorrecta responde el
+`401` de siempre (no revela el rol). `USUARIO` y `BIBLIOTECA` no cambian. Detalle en
+[endpoints.md](endpoints.md), sección de `POST /api/auth/login`.
+
 ## Datos
 
 - `usuarios.rol` admite `USUARIO`, `BIBLIOTECA`, `ADMIN`.

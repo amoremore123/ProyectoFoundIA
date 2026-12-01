@@ -4,6 +4,8 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -23,6 +25,23 @@ import androidx.compose.ui.text.input.*
   Column(Modifier.fillMaxSize().statusBarsPadding().imePadding().verticalScroll(desplazamiento?:rememberScrollState()).padding(horizontal=20.dp).padding(bottom=28.dp),verticalArrangement=Arrangement.spacedBy(16.dp)) {
    Cabecera(titulo,volver=volver);contenido()
   }
+ }
+}
+/** Como [Pagina], pero con lista perezosa: solo se dibujan los elementos visibles. Para pantallas con listas largas. */
+@Composable fun PaginaLazy(titulo:String,volver:(()->Unit)?=null,contenido:LazyListScope.()->Unit) {
+ Surface(color=MaterialTheme.colorScheme.background,modifier=Modifier.fillMaxSize()) {
+  LazyColumn(Modifier.fillMaxSize().statusBarsPadding().imePadding().padding(horizontal=20.dp),contentPadding=PaddingValues(bottom=28.dp),verticalArrangement=Arrangement.spacedBy(16.dp)) {
+   item(key="cabecera",contentType="cabecera"){Cabecera(titulo,volver=volver)}
+   contenido()
+  }
+ }
+}
+/** Versión de [Consulta] para listas perezosas: cada estado emite sus propios elementos. */
+fun <T> LazyListScope.consultaLazy(estado:com.proyectointegrador.movil.ui.viewmodel.EstadoConsulta<T>,reintentar:()->Unit,contenido:LazyListScope.(T,()->Unit)->Unit) {
+ when {
+  estado.cargando->item(key="cargando",contentType="estado"){Esqueleto()}
+  estado.error!=null->item(key="error",contentType="estado"){Column(verticalArrangement=Arrangement.spacedBy(16.dp)){AvisoEstado(estado.error,true);OutlinedButton(onClick=reintentar){Text("Reintentar")}}}
+  estado.datos!=null->contenido(estado.datos,reintentar)
  }
 }
 @Composable fun Campo(etiqueta:String,valor:String,cambiar:(String)->Unit,secreto:Boolean=false,habilitado:Boolean=true) {

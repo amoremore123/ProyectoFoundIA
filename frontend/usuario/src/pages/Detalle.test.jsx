@@ -3,7 +3,7 @@ import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { AuthProvider } from '../context/AuthContext';
 import Detalle from './Detalle';
-import { getCoincidencias, getMiReclamoCustodia, getObjeto, getQrRetiro, iniciarContacto, reclamarObjeto } from '../services/api';
+import { compararFotosCoincidencias, marcarDevuelto, getCoincidencias, getMiReclamoCustodia, getObjeto, getQrRetiro, iniciarContacto, reclamarObjeto } from '../services/api';
 
 vi.mock('../services/api', async (importOriginal) => ({
   ...await importOriginal(),
@@ -13,6 +13,8 @@ vi.mock('../services/api', async (importOriginal) => ({
   reclamarObjeto: vi.fn(),
   getMiReclamoCustodia: vi.fn(async () => ({ estado: 'SIN_RECLAMO' })),
   getQrRetiro: vi.fn(),
+  compararFotosCoincidencias: vi.fn(),
+  marcarDevuelto: vi.fn(),
 }));
 vi.mock('qrcode', () => ({ default: { toDataURL: vi.fn(async () => 'data:image/png;base64,QR') } }));
 
@@ -75,6 +77,8 @@ describe('H18 - contacto desde coincidencia de un objeto propio', () => {
     const conToken = renderizar(true);
     await screen.findByRole('heading', { name: 'Mochila encontrada' });
     expect(screen.getByText('Amalia A.')).toBeTruthy();
+    // El número que pide Custodia del panel («#12») se ve en la publicación
+    expect(screen.getByText(/^Publicación #\d+$/)).toBeTruthy();
     expect(screen.queryByText(/@/)).toBeNull();
 
     fireEvent.click(screen.getByRole('button', { name: 'Contactar' }));
@@ -139,7 +143,8 @@ describe('H20 - reclamo de un objeto encontrado', () => {
     expect(reclamarObjeto).not.toHaveBeenCalled();
     fireEvent.click(screen.getByRole('button', { name: 'Sí, reclamar' }));
 
-    expect(await screen.findByText(/Reclamo enviado\. Quien lo publicó recibió un aviso/)).toBeTruthy();
+    expect(await screen.findByText(/Reclamo enviado\. Quien lo publicó fue avisado\. Para conversar, publica tu objeto como perdido/)).toBeTruthy();
+    expect(screen.queryByText(/coordinar la entrega/)).toBeNull();
     expect(reclamarObjeto).toHaveBeenCalledWith(27);
     conToken.unmount();
   });
@@ -210,6 +215,25 @@ describe('H20 - reclamo de un objeto encontrado', () => {
     expect(screen.queryByRole('button', { name: 'Reclamar este objeto' })).toBeNull();
   });
 
+  it('en custodia no pide coincidencias (la API respondería 404) ni muestra un error', async () => {
+    getObjeto.mockResolvedValue({ ...hallazgoAjeno, estado: 'EN_CUSTODIA' });
+    renderizar(true);
+    await screen.findByRole('heading', { name: hallazgoAjeno.nombre, level: 1 });
+    expect(screen.getByText('En custodia')).toBeTruthy();
+    expect(screen.getByLabelText(/Qué detalle del objeto/)).toBeTruthy();
+    expect(getCoincidencias).not.toHaveBeenCalled();
+    expect(screen.queryByRole('heading', { name: 'Coincidencias sugeridas' })).toBeNull();
+    expect(screen.queryByText(/No se pudieron cargar las coincidencias/)).toBeNull();
+  });
+
+  it('un objeto activo sigue pidiendo y mostrando sus coincidencias', async () => {
+    getObjeto.mockResolvedValue(hallazgoAjeno);
+    renderizar(true);
+    expect(await screen.findByRole('heading', { name: 'Coincidencias sugeridas' })).toBeTruthy();
+    await waitFor(() => expect(getCoincidencias).toHaveBeenCalledWith('15'));
+    expect(screen.queryByText('En custodia')).toBeNull();
+  });
+
   it('H42: tras enviar el reclamo en custodia queda «en revisión»', async () => {
     getObjeto.mockResolvedValue({ ...hallazgoAjeno, estado: 'EN_CUSTODIA' });
     reclamarObjeto.mockResolvedValue({ id: 4, estado: 'PENDIENTE', repetido: false });
@@ -218,5 +242,76 @@ describe('H20 - reclamo de un objeto encontrado', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Reclamar este objeto' }));
     fireEvent.click(screen.getByRole('button', { name: 'Sí, reclamar' }));
     expect(await screen.findByRole('heading', { name: 'Reclamo en revisión' })).toBeTruthy();
+  });
+});
+
+describe('Coincidencias por imagen: comparar fotos con IA', () => {
+  it('quien publicó con foto compara y ve el resultado en cada coincidencia', async () => {
+    getObjeto.mockResolvedValue({ ...objetoPerdido, fotos: [{ id: 1, url: '/uploads/a.png' }] });
+    compararFotosCoincidencias.mockResolvedValue({
+      resultados: [{ objetoId: 27, coincidenciaId: '15-27', parecido: 86, nivel: 'ALTO', motivo: 'Mismo llavero y color' }],
+      sinFoto: 2,
+    });
+    renderizar(true);
+    fireEvent.click(await screen.findByRole('button', { name: /Comparar fotos con IA/ }));
+
+    expect(await screen.findByText('Mismo llavero y color')).toBeTruthy();
+    expect(screen.getByText('Foto muy parecida')).toBeTruthy();
+    expect(screen.getByText(/86%/)).toBeTruthy();
+    expect(screen.getByRole('status').textContent).toMatch(/Se compararon 1 foto\. 2 sin foto/);
+    expect(compararFotosCoincidencias).toHaveBeenCalledWith(15);
+  });
+
+  it('si la IA no está disponible muestra el error y deja reintentar', async () => {
+    getObjeto.mockResolvedValue({ ...objetoPerdido, fotos: [{ id: 1, url: '/uploads/a.png' }] });
+    compararFotosCoincidencias.mockRejectedValue({ response: { status: 503, data: { mensaje: 'La IA no está configurada' } } });
+    renderizar(true);
+    fireEvent.click(await screen.findByRole('button', { name: /Comparar fotos con IA/ }));
+    expect((await screen.findByRole('alert')).textContent).toBeTruthy();
+    expect(screen.getByRole('button', { name: /Comparar fotos con IA/ })).toBeTruthy();
+  });
+
+  it('sin foto propia o sin sesión no ofrece comparar', async () => {
+    renderizar(true);
+    await screen.findByRole('heading', { name: 'Mochila encontrada' });
+    expect(screen.queryByRole('button', { name: /Comparar fotos/ })).toBeNull();
+    cleanup();
+    getObjeto.mockResolvedValue({ ...objetoPerdido, fotos: [{ id: 1, url: '/uploads/a.png' }] });
+    renderizar(false);
+    await screen.findByRole('heading', { name: 'Mochila encontrada' });
+    expect(screen.queryByRole('button', { name: /Comparar fotos/ })).toBeNull();
+  });
+});
+
+describe('Cerrar un objeto encontrado cuando vuelve a su dueño', () => {
+  const hallazgoPropio = { ...objetoPerdido, tipo: 'ENCONTRADO', nombre: 'Llavero azul' };
+
+  it('quien lo encontró lo marca como devuelto y desaparece la opción', async () => {
+    getObjeto.mockResolvedValue(hallazgoPropio);
+    marcarDevuelto.mockResolvedValue({ ...hallazgoPropio, estado: 'RECUPERADO' });
+    renderizar(true);
+    expect(await screen.findByText('Buscando a su dueño')).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Ya lo devolví' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Sí, ya lo devolví' }));
+    expect(await screen.findByText('Devuelto · caso cerrado')).toBeTruthy();
+    expect(screen.getByText(/ya volvió a su dueño/)).toBeTruthy();
+    expect(screen.queryByRole('button', { name: 'Ya lo devolví' })).toBeNull();
+    expect(marcarDevuelto).toHaveBeenCalledWith(15);
+  });
+
+  it('un objeto devuelto no se puede reclamar', async () => {
+    getObjeto.mockResolvedValue({ ...hallazgoPropio, estado: 'RECUPERADO', publicadoPor: { id: 9, nombre: 'Luis' } });
+    renderizar(true);
+    expect(await screen.findByText('Devuelto · caso cerrado')).toBeTruthy();
+    expect(screen.queryByRole('button', { name: /Reclamar este objeto/ })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Ya lo devolví' })).toBeNull();
+  });
+
+  it('un hallazgo ajeno y abierto se puede reclamar y dice que busca a su dueño', async () => {
+    getObjeto.mockResolvedValue({ ...hallazgoPropio, publicadoPor: { id: 9, nombre: 'Luis' } });
+    renderizar(true);
+    expect(await screen.findByText('Buscando a su dueño')).toBeTruthy();
+    expect(screen.getByRole('button', { name: /Reclamar este objeto/ })).toBeTruthy();
+    expect(screen.queryByRole('button', { name: 'Ya lo devolví' })).toBeNull();
   });
 });

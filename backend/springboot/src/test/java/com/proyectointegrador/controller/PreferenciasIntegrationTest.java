@@ -62,9 +62,9 @@ class PreferenciasIntegrationTest extends Sprint2Fixtures {
     }
 
     @Test void noBorraHistorialYNuevosContactosReclamosRespetanPreferencias() {
-        notificar.notificarReclamo(ana,1L);
+        notificar.notificarReclamo(ana, 1L, "Mochila");
         servicio.guardar(ana.getId(),new PreferenciasRequest(false,false,false));
-        notificar.notificarReclamo(ana,2L); notificar.notificarSolicitudContacto(ana,2L);
+        notificar.notificarReclamo(ana, 2L, "Mochila"); notificar.notificarSolicitudContacto(ana,2L);
         assertThat(notificaciones.count()).isEqualTo(1);
         assertThat(servicio.permite(ana.getId(),"CONTACTO_RECIBIDO")).isFalse();
         assertThat(servicio.permite(ana.getId(),"RECLAMO_RECIBIDO")).isFalse();

@@ -12,6 +12,9 @@ CRITICO:
   (fecha_registro, fecha_objeto, fecha_publicacion, fecha_actualizacion,
   fecha_subida, fecha_creacion, fecha_contacto, fecha_reporte, fecha_resolucion).
 """
+import datetime as _dt
+from urllib.parse import urlencode
+
 from django.db import models
 from django.utils import timezone
 
@@ -24,6 +27,7 @@ ROL_CHOICES = [
 ESTADO_USUARIO_CHOICES = [
     ("ACTIVO", "ACTIVO"),
     ("SUSPENDIDO", "SUSPENDIDO"),
+    ("ELIMINADO", "ELIMINADO"),  # H34: cuenta anonimizada a pedido de la persona (Ley 29733)
 ]
 
 TIPO_OBJETO_CHOICES = [
@@ -106,6 +110,10 @@ class Usuario(models.Model):
     )
     fecha_registro = models.DateTimeField(default=timezone.now, blank=True)
     fecha_actualizacion = models.DateTimeField(auto_now=True)
+    # H11/H64: columnas de Spring que H34 limpia al anonimizar la cuenta
+    verificado = models.BooleanField(default=False)  # igual que la base: sin verificar hasta el código
+    codigo_verificacion = models.CharField(max_length=6, null=True, blank=True)
+    foto_perfil_url = models.CharField(max_length=80, null=True, blank=True)
 
     class Meta:
         managed = False
@@ -283,6 +291,11 @@ class Notificacion(models.Model):
     enlace = models.CharField(max_length=500, null=True, blank=True)
     leida = models.BooleanField(default=False)
     fecha_creacion = models.DateTimeField(default=timezone.now, blank=True)
+    # H69: el envío masivo que creó este aviso (null en los avisos normales)
+    envio_masivo = models.ForeignKey(
+        "EnvioMasivo", on_delete=models.DO_NOTHING, db_column="envio_masivo_id", null=True, blank=True,
+        related_name="notificaciones",
+    )
 
     class Meta:
         managed = False
@@ -463,6 +476,9 @@ class Respaldo(models.Model):
     esta tabla solo permite consultar el resultado desde el panel.
     """
 
+    TIPOS = ("BASE", "FOTOS")  # H59: base de datos o volumen de fotos
+
+    tipo = models.CharField(max_length=10, default="BASE")
     nombre_archivo = models.CharField(max_length=255, unique=True)
     huella_sha256 = models.CharField(max_length=64, null=True, blank=True)
     tamano_bytes = models.BigIntegerField(null=True, blank=True)
@@ -470,6 +486,8 @@ class Respaldo(models.Model):
     iniciado_en = models.DateTimeField()
     finalizado_en = models.DateTimeField(null=True, blank=True)
     mensaje = models.CharField(max_length=500, null=True, blank=True)
+    # H70: la retención borró el archivo; la fila queda como historial.
+    eliminado_en = models.DateTimeField(null=True, blank=True)
 
     class Meta:
         managed = False
@@ -478,3 +496,373 @@ class Respaldo(models.Model):
 
     def __str__(self):
         return f"Respaldo {self.nombre_archivo} ({self.estado})"
+
+
+class Restauracion(models.Model):
+    """H70: cada ensayo o restauración aplicada de una versión anterior.
+
+    La escribe scripts/restaurar_version.sh; el panel solo la consulta.
+    """
+
+    version = models.CharField(max_length=20)
+    modo = models.CharField(max_length=10)  # ENSAYO | APLICADA
+    estado = models.CharField(max_length=12, default="EN_PROCESO")  # EN_PROCESO | COMPLETADA | FALLIDA
+    respaldo_base = models.CharField(max_length=255)
+    respaldo_fotos = models.CharField(max_length=255)
+    respaldo_seguridad = models.CharField(max_length=20, null=True, blank=True)
+    responsable = models.CharField(max_length=120, null=True, blank=True)
+    iniciado_en = models.DateTimeField()
+    finalizado_en = models.DateTimeField(null=True, blank=True)
+    mensaje = models.CharField(max_length=1000, null=True, blank=True)
+
+    class Meta:
+        managed = False
+        db_table = "restauraciones"
+        ordering = ["-iniciado_en", "-id"]
+
+    def __str__(self):
+        return f"Restauración {self.version} ({self.modo}, {self.estado})"
+
+
+ZONA_LIMA = _dt.timezone(_dt.timedelta(hours=-5), "America/Lima")  # Perú no usa horario de verano
+
+
+def hoy_en_lima():
+    return timezone.now().astimezone(ZONA_LIMA).date()
+
+
+def inicio_dia_lima(fecha):
+    """Las 00:00 de ese día en Lima, como instante. Para filtrar «del día X al día Y» en hora de Lima:
+    campo >= inicio_dia_lima(X) y campo < inicio_dia_lima(Y + 1 día). La base guarda en UTC."""
+    return _dt.datetime.combine(fecha, _dt.time.min, tzinfo=ZONA_LIMA)
+
+
+def filtro_dias_lima(consulta, campo, desde=None, hasta=None):
+    """Filtra por días del calendario de Lima (no de UTC: a las 19:00 en Lima ya es el día siguiente en UTC)."""
+    if desde is not None:
+        consulta = consulta.filter(**{f"{campo}__gte": inicio_dia_lima(desde)})
+    if hasta is not None:
+        consulta = consulta.filter(**{f"{campo}__lt": inicio_dia_lima(hasta + _dt.timedelta(days=1))})
+    return consulta
+
+
+class Campana(models.Model):
+    """H60: campaña de difusión con enlace de origen para medir su alcance (H67)."""
+
+    nombre = models.CharField(max_length=120)
+    descripcion = models.CharField(max_length=500, null=True, blank=True)
+    origen = models.CharField(max_length=40, unique=True)
+    destino = models.CharField(max_length=255, default="/")
+    fecha_inicio = models.DateField()
+    fecha_fin = models.DateField()
+    creada_por = models.ForeignKey(
+        Usuario, on_delete=models.DO_NOTHING, db_column="creada_por_id",
+        related_name="campanas_creadas",
+    )
+    finalizada_en = models.DateTimeField(null=True, blank=True)
+    fecha_creacion = models.DateTimeField(default=timezone.now)
+    fecha_actualizacion = models.DateTimeField(default=timezone.now)
+
+    class Meta:
+        managed = False
+        db_table = "campanas"
+        ordering = ["-fecha_inicio", "-id"]
+
+    def estado(self, hoy=None):
+        # Las fechas de la campaña son del calendario de Lima, aunque Django trabaje en UTC
+        hoy = hoy or hoy_en_lima()
+        if hoy < self.fecha_inicio:
+            return "PROGRAMADA"
+        if self.finalizada_en is not None or hoy > self.fecha_fin:
+            return "FINALIZADA"
+        return "ACTIVA"
+
+    def __str__(self):
+        return f"Campaña {self.origen}"
+
+
+class PromocionCampana(models.Model):
+    """H66: una promoción de campaña publicada a mano en una red social y registrada en el panel."""
+
+    campana = models.ForeignKey(Campana, on_delete=models.DO_NOTHING, db_column="campana_id",
+                                related_name="promociones")
+    red = models.CharField(max_length=10)
+    texto = models.CharField(max_length=2200)
+    enlace = models.CharField(max_length=400)
+    url_publicacion = models.CharField(max_length=500, null=True, blank=True)
+    publicada_en = models.DateTimeField()
+    registrada_por = models.ForeignKey(Usuario, on_delete=models.DO_NOTHING, db_column="registrada_por_id",
+                                       related_name="promociones_registradas")
+    fecha_registro = models.DateTimeField(default=timezone.now)
+
+    class Meta:
+        managed = False
+        db_table = "promociones_campana"
+        ordering = ["-publicada_en", "-id"]
+
+    def __str__(self):
+        return f"Promoción {self.red} de {self.campana_id}"
+
+
+class AlcanceCampana(models.Model):
+    """H67: una visita o un registro que llegó por el enlace de una campaña. Lo escribe Spring.
+
+    Sin datos personales: ni IP ni cuenta; las visitas solo tienen un identificador al azar de la web.
+    """
+
+    campana = models.ForeignKey(Campana, on_delete=models.DO_NOTHING, db_column="campana_id",
+                                related_name="alcance")
+    tipo = models.CharField(max_length=10)  # VISITA | REGISTRO
+    visita_id = models.CharField(max_length=64, null=True, blank=True)
+    fecha = models.DateTimeField()
+
+    class Meta:
+        managed = False
+        db_table = "alcance_campanas"
+
+
+class EnvioMasivo(models.Model):
+    """H69: aviso enviado a muchas cuentas desde el panel, con su autor y sus destinatarios."""
+
+    titulo = models.CharField(max_length=150)
+    mensaje = models.CharField(max_length=1000)
+    enlace = models.CharField(max_length=255, null=True, blank=True)
+    destinatarios = models.CharField(max_length=12)  # TODOS | USUARIOS | BIBLIOTECA
+    total_destinatarios = models.IntegerField()
+    autor = models.ForeignKey(Usuario, on_delete=models.DO_NOTHING, db_column="autor_id",
+                              related_name="envios_masivos")
+    enviado_en = models.DateTimeField()
+
+    class Meta:
+        managed = False
+        db_table = "envios_masivos"
+        ordering = ["-enviado_en", "-id"]
+
+    def __str__(self):
+        return f"Envío masivo {self.titulo}"
+
+
+class AvisoDestacado(models.Model):
+    """H71: aviso que todos ven arriba en la web y en la app mientras está vigente.
+
+    Lo administra el panel (Django); Spring lo expone sin sesión en GET /api/avisos-destacados.
+    """
+
+    titulo = models.CharField(max_length=80)
+    texto = models.CharField(max_length=300)
+    destino = models.CharField(max_length=255, null=True, blank=True)
+    campana = models.ForeignKey(
+        Campana, on_delete=models.DO_NOTHING, db_column="campana_id", null=True, blank=True,
+        related_name="avisos_destacados",
+    )
+    fecha_inicio = models.DateField()
+    fecha_fin = models.DateField()
+    retirado_en = models.DateTimeField(null=True, blank=True)
+    creado_por = models.ForeignKey(
+        Usuario, on_delete=models.DO_NOTHING, db_column="creado_por_id", related_name="avisos_destacados",
+    )
+    fecha_creacion = models.DateTimeField(default=timezone.now)
+    fecha_actualizacion = models.DateTimeField(default=timezone.now)
+
+    ESTADOS = ("PROGRAMADO", "VIGENTE", "VENCIDO", "RETIRADO")
+
+    class Meta:
+        managed = False
+        db_table = "avisos_destacados"
+        ordering = ["-fecha_inicio", "-id"]
+
+    def estado(self, hoy=None):
+        # Fechas del calendario de Lima, como las campañas (H60)
+        if self.retirado_en is not None:
+            return "RETIRADO"
+        hoy = hoy or hoy_en_lima()
+        if hoy < self.fecha_inicio:
+            return "PROGRAMADO"
+        if hoy > self.fecha_fin:
+            return "VENCIDO"
+        return "VIGENTE"
+
+    def enlace(self):
+        if self.campana_id:
+            return f"{self.campana.destino}?{urlencode({'origen': self.campana.origen})}"
+        return self.destino or None
+
+    def __str__(self):
+        return f"Aviso destacado {self.titulo}"
+
+
+class MensajeChat(models.Model):
+    """H55: mensaje del chat (lo escribe Spring); Django solo lo lee para moderar (H56)."""
+
+    conversacion_id = models.BigIntegerField()
+    autor = models.ForeignKey(
+        Usuario, on_delete=models.DO_NOTHING, db_column="autor_id", related_name="mensajes_chat",
+    )
+    texto = models.TextField(null=True, blank=True)
+    imagen_url = models.CharField(max_length=500, null=True, blank=True)
+    enviado_en = models.DateTimeField(default=timezone.now)
+
+    class Meta:
+        managed = False
+        db_table = "mensajes_chat"
+
+
+class ReporteMensaje(models.Model):
+    """H56: reporte de un mensaje del chat; lo crea Spring y se resuelve desde el panel."""
+
+    ACCIONES = {"DESCARTAR": "RECHAZADO", "ADVERTIR": "RESUELTO", "SUSPENDER": "RESUELTO"}
+
+    mensaje = models.ForeignKey(
+        MensajeChat, on_delete=models.DO_NOTHING, db_column="mensaje_id", related_name="reportes",
+    )
+    usuario = models.ForeignKey(
+        Usuario, on_delete=models.DO_NOTHING, db_column="usuario_id", related_name="reportes_mensaje_hechos",
+    )
+    motivo = models.CharField(max_length=255)
+    estado = models.CharField(max_length=20, default="PENDIENTE")
+    creado_en = models.DateTimeField(default=timezone.now)
+    accion = models.CharField(max_length=20, null=True, blank=True)
+    resolucion = models.CharField(max_length=1000, null=True, blank=True)
+    resuelto_por = models.ForeignKey(
+        Usuario, on_delete=models.DO_NOTHING, db_column="resuelto_por_id", null=True, blank=True,
+        related_name="reportes_mensaje_resueltos",
+    )
+    fecha_resolucion = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        managed = False
+        db_table = "reportes_mensaje"
+        ordering = ["creado_en", "id"]
+
+
+class Dispositivo(models.Model):
+    """H57: teléfono que recibe push (lo registra Spring). Django solo lo borra al cerrar sesión o suspender."""
+
+    usuario = models.ForeignKey(
+        Usuario, on_delete=models.CASCADE, db_column="usuario_id", related_name="dispositivos",
+    )
+    token = models.CharField(max_length=512, unique=True)
+    plataforma = models.CharField(max_length=10)
+    sesion_jti = models.CharField(max_length=64, null=True, blank=True)
+    fecha_registro = models.DateTimeField(default=timezone.now)
+    fecha_ultimo_uso = models.DateTimeField(default=timezone.now)
+
+    class Meta:
+        managed = False
+        db_table = "dispositivos"
+
+
+# --- H34: eliminación real de la cuenta. Modelos mínimos de tablas que escribe Spring; Django las usa
+# solo para borrar o anonimizar los datos de la persona.
+
+class SolicitudEliminacion(models.Model):
+    ESTADOS = ("PENDIENTE", "ATENDIDA", "RECHAZADA")
+
+    usuario = models.OneToOneField(Usuario, on_delete=models.DO_NOTHING, db_column="usuario_id",
+                                   related_name="solicitud_eliminacion")
+    estado = models.CharField(max_length=20, default="PENDIENTE")
+    fecha_solicitud = models.DateTimeField(default=timezone.now)
+    atendida_por = models.ForeignKey(Usuario, on_delete=models.DO_NOTHING, db_column="atendida_por_id",
+                                     null=True, blank=True, related_name="eliminaciones_atendidas")
+    fecha_atencion = models.DateTimeField(null=True, blank=True)
+    motivo_rechazo = models.CharField(max_length=500, null=True, blank=True)
+
+    class Meta:
+        managed = False
+        db_table = "solicitudes_eliminacion"
+        ordering = ["fecha_solicitud", "id"]
+
+
+class ArchivoPorBorrar(models.Model):
+    """H34: foto que Spring debe borrar del volumen (Django no tiene acceso a él)."""
+
+    ruta = models.CharField(max_length=255)
+    anotado_en = models.DateTimeField(default=timezone.now)
+
+    class Meta:
+        managed = False
+        db_table = "archivos_por_borrar"
+
+
+class PreferenciaNotificacion(models.Model):
+    usuario = models.OneToOneField(Usuario, on_delete=models.DO_NOTHING, db_column="usuario_id",
+                                   primary_key=True, related_name="+")
+    fecha_actualizacion = models.DateTimeField(default=timezone.now)
+
+    class Meta:
+        managed = False
+        db_table = "preferencias_notificacion"
+
+
+class TokenRecuperacionPassword(models.Model):
+    usuario = models.ForeignKey(Usuario, on_delete=models.DO_NOTHING, db_column="usuario_id", related_name="+")
+    token_hash = models.CharField(max_length=64)
+    creado_en = models.DateTimeField(default=timezone.now)
+    expira_en = models.DateTimeField(default=timezone.now)
+
+    class Meta:
+        managed = False
+        db_table = "tokens_recuperacion_password"
+
+
+class Invitacion(models.Model):
+    codigo_hash = models.CharField(max_length=64, primary_key=True)
+    usuario = models.ForeignKey(Usuario, on_delete=models.DO_NOTHING, db_column="usuario_id", related_name="+")
+
+    class Meta:
+        managed = False
+        db_table = "invitaciones"
+
+
+class Conversacion(models.Model):
+    tipo = models.CharField(max_length=20)
+    objeto_id = models.BigIntegerField()
+    usuario_a = models.ForeignKey(Usuario, on_delete=models.DO_NOTHING, db_column="usuario_a_id", related_name="+")
+    usuario_b = models.ForeignKey(Usuario, on_delete=models.DO_NOTHING, db_column="usuario_b_id", null=True,
+                                  blank=True, related_name="+")
+    estado = models.CharField(max_length=20, default="ABIERTA")
+
+    class Meta:
+        managed = False
+        db_table = "conversaciones"
+
+
+class LecturaChat(models.Model):
+    conversacion_id = models.BigIntegerField()
+    usuario = models.ForeignKey(Usuario, on_delete=models.DO_NOTHING, db_column="usuario_id", related_name="+")
+    ultimo_mensaje_id = models.BigIntegerField(default=0)
+
+    class Meta:
+        managed = False
+        db_table = "lecturas_chat"
+
+
+class BloqueoChat(models.Model):
+    bloqueador = models.ForeignKey(Usuario, on_delete=models.DO_NOTHING, db_column="bloqueador_id", related_name="+")
+    bloqueado = models.ForeignKey(Usuario, on_delete=models.DO_NOTHING, db_column="bloqueado_id", related_name="+")
+    creado_en = models.DateTimeField(default=timezone.now)
+
+    class Meta:
+        managed = False
+        db_table = "bloqueos_chat"
+
+
+class AvisoCoincidencia(models.Model):
+    objeto_perdido_id = models.BigIntegerField()
+    objeto_encontrado_id = models.BigIntegerField()
+    notificacion_id = models.BigIntegerField(null=True, blank=True)
+
+    class Meta:
+        managed = False
+        db_table = "avisos_coincidencia"
+
+
+class RecordatorioObjeto(models.Model):
+    objeto_id = models.BigIntegerField()
+    periodo = models.CharField(max_length=7)
+    notificacion_id = models.BigIntegerField(null=True, blank=True)
+    fecha_creacion = models.DateTimeField(default=timezone.now)
+
+    class Meta:
+        managed = False
+        db_table = "recordatorios_objeto"

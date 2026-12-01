@@ -48,5 +48,24 @@ Thumbs.db
 logs/
 tmp/
 uploads/
+!backend/springboot/src/main/resources/semilla/uploads/
 *.tmp
 *.swp
+
+# C2: resultados e informe de Playwright (se generan al correr npm run e2e)
+frontend/usuario/e2e-resultados/
+frontend/usuario/e2e-informe/
+
+# Configuración local de la herramienta de diseño
+.impeccable/
+
+# ===================== Firebase (H57 y H72) =====================
+# Configuración y claves de Firebase: nunca en Git (ver docs/api/sprint4-h57.md)
+google-services.json
+google-services*.json
+GoogleService-Info.plist
+*firebase-adminsdk*.json
+*-cuenta-servicio*.json
+
+# Modo celular (HTTPS local): certificado y clave solo de esta laptop
+.certs-dev/

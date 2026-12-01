@@ -21,7 +21,11 @@ import Notificaciones from './pages/Notificaciones';
 import Legal from './pages/Legal';
 import Cookies from './pages/Cookies';
 import VerificarCustodia from './pages/VerificarCustodia';
+import Etiqueta from './pages/Etiqueta';
+import Mensajes from './pages/Mensajes';
+import Conversacion from './pages/Conversacion';
 import AvisoCookies from './components/AvisoCookies';
+import { ContadorCampanas } from './utils/campanas';
 import { EXTRAS_HABILITADOS } from './config/alcance';
 
 function RutaProtegida({ children }) {
@@ -51,6 +55,7 @@ export default function App() {
                 <Route path="/terminos" element={<Legal tipo="terminos" />} />
                 <Route path="/cookies" element={<Cookies />} />
                 <Route path="/custodia/verificar" element={<VerificarCustodia />} />
+                <Route path="/etiqueta/:codigo" element={<Etiqueta />} />
                 <Route path="/objeto/:id" element={<Detalle />} />
                 <Route path="/coincidencias/:id" element={<DetalleCoincidencia />} />
                 <Route
@@ -61,6 +66,9 @@ export default function App() {
                     </RutaProtegida>
                   }
                 />
+                {/* H55: chat interno, solo con sesión */}
+                <Route path="/mensajes" element={<RutaProtegida><Mensajes /></RutaProtegida>} />
+                <Route path="/mensajes/:id" element={<RutaProtegida><Conversacion /></RutaProtegida>} />
                 <Route
                   path="/perfil"
                   element={
@@ -98,6 +106,8 @@ export default function App() {
             </Routes>
             {/* Aviso de cookies y almacenamiento local, en todas las pantallas */}
             <AvisoCookies />
+            {/* H67: cuenta una visita al llegar por el enlace de una campaña (?origen=) */}
+            <ContadorCampanas />
           </BrowserRouter>
         </AuthProvider>
       </ToastProvider>

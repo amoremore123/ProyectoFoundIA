@@ -128,7 +128,14 @@ Bases existentes: aplicar `database/migracion_h11_limites_codigo.sql` (solo agre
 | `401` | Credenciales incorrectas | `Correo o contraseña incorrectos. Te quedan 3 intentos.` |
 | `401` | Cuenta suspendida | `Tu cuenta está suspendida. Contacta al administrador.` |
 | `403` | Correo sin verificar | `Debes verificar tu correo antes de iniciar sesión.` |
+| `403` | Cuenta `ADMIN` (desde el 29/11/2026): solo entra por el panel | `Esta es una cuenta de administración: entra por el panel. Para usar la web o la app, usa tu cuenta personal.` |
 | `423` | 5.º intento fallido o cuenta aún bloqueada | `Tu cuenta está bloqueada por demasiados intentos fallidos. Intenta de nuevo en 12 minutos.` |
+
+Cuentas `ADMIN`: la web y la app no las aceptan (mínimo privilegio: la cuenta de administración se usa solo
+para administrar; quien administra usa su cuenta personal para lo demás). El rechazo se hace **después** de
+comprobar la contraseña, así que a quien no la sabe se le responde el mismo `401` de siempre y no se le revela el
+rol. El panel entra por `POST /api/admin/auth/login/` (Django) y su token sigue sirviendo en Spring para el chat y
+las fotos. Las cuentas `BIBLIOTECA` siguen entrando a la web: está pendiente de decisión del equipo.
 
 Bloqueo: al **5.º intento fallido consecutivo** la cuenta se bloquea **15 minutos**
 (columna `bloqueado_hasta`). Mientras dure, se rechaza incluso la contraseña

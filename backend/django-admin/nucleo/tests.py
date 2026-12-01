@@ -120,6 +120,18 @@ class PanelAdministracionTests(APITestCase):
         self.ana.refresh_from_db()
         self.assertEqual(self.ana.estado, "ACTIVO")
 
+    def test_cuenta_eliminada_no_se_suspende_reactiva_ni_cambia_de_rol(self):
+        self.ana.estado = "ELIMINADO"
+        self.ana.save(update_fields=["estado"])
+        self.como(self.admin)
+        for cuerpo in ({"estado": "SUSPENDIDO"}, {"estado": "ACTIVO"},
+                       {"rol": "BIBLIOTECA", "confirmar": True, "motivo": "Prueba de rol"}):
+            r = self.client.patch(f"/api/admin/usuarios/{self.ana.id}/", cuerpo, format="json")
+            self.assertEqual(r.status_code, 409, cuerpo)
+            self.assertIn("eliminada", r.data["detail"])
+        self.ana.refresh_from_db()
+        self.assertEqual((self.ana.estado, self.ana.rol), ("ELIMINADO", "USUARIO"))
+
     def test_admin_no_se_suspende_a_si_mismo(self):
         self.como(self.admin)
         r = self.client.patch(f"/api/admin/usuarios/{self.admin.id}/", {"estado": "SUSPENDIDO"}, format="json")

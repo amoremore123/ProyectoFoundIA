@@ -1,5 +1,9 @@
 server:
   port: 8081
+  compression:
+    enabled: true
+    mime-types: application/json
+    min-response-size: 1024
 
 spring:
   datasource:
@@ -38,6 +42,28 @@ spring:
           writetimeout: 5000
   jackson:
     time-zone: UTC
+  # Caché de categorías: vence sola porque las edita el panel de Django
+  cache:
+    type: ${CACHE_TYPE:caffeine}
+    cache-names: categorias
+    caffeine:
+      spec: maximumSize=50,expireAfterWrite=60s
+
+# Swagger UI en /swagger-ui.html y el contrato OpenAPI en /v3/api-docs
+# Actuator: solo /actuator/health, con el estado de cada parte (base de datos, disco) sin detalles
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+  endpoint:
+    health:
+      show-components: always
+      show-details: never
+  health:
+    # El correo no impide usar la API: si el SMTP cae, la API sigue «UP»
+    mail:
+      enabled: false
 
 app:
   upload:
@@ -49,6 +75,20 @@ app:
   web:
     # H35: dirección de la web de usuario para armar el enlace de recuperación
     url: ${WEB_URL:http://localhost:5173}
+  # H57: push con Firebase Cloud Messaging. Sin cuenta de servicio el push queda apagado
+  # y los avisos se guardan igual. La cuenta de servicio va solo en variables de entorno.
+  push:
+    firebase-credenciales-json: ${FIREBASE_CREDENCIALES_JSON:}
+    firebase-proyecto-id: ${FIREBASE_PROYECTO_ID:}
+    intervalo-ms: ${PUSH_INTERVALO_MS:15000}
+    retraso-inicial-ms: ${PUSH_RETRASO_INICIAL_MS:20000}
+    ventana-minutos: ${PUSH_VENTANA_MINUTOS:30}
+  # H68: avisos por correo para quien eligió ese canal (usa el mismo servidor de correo de arriba).
+  correo-avisos:
+    intervalo-ms: ${CORREO_AVISOS_INTERVALO_MS:60000}
+    retraso-inicial-ms: ${CORREO_AVISOS_RETRASO_INICIAL_MS:30000}
+    ventana-minutos: ${CORREO_AVISOS_VENTANA_MINUTOS:30}
+    chat-minutos: ${CORREO_AVISOS_CHAT_MINUTOS:30}
   # H53: recordatorios de objetos perdidos sin resolver.
   recordatorios:
     habilitados: ${RECORDATORIOS_HABILITADOS:true}
@@ -89,3 +129,15 @@ app:
     timeout-ms: ${VOZ_TIMEOUT_MS:10000}
     limite-por-minuto: ${VOZ_LIMITE_POR_MINUTO:10}
     limite-caracteres-dia: ${VOZ_LIMITE_CARACTERES_DIA:2000}
+
+# Swagger/OpenAPI: documentación de la API en vivo. Apagado por defecto: en producción no se publica el mapa
+# completo de la API. Para la demo o en desarrollo: SWAGGER_HABILITADO=true → /swagger-ui.html
+springdoc:
+  api-docs:
+    enabled: ${SWAGGER_HABILITADO:false}
+  swagger-ui:
+    enabled: ${SWAGGER_HABILITADO:false}
+    path: /swagger-ui.html
+    tags-sorter: alpha
+    operations-sorter: alpha
+
