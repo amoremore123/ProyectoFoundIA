@@ -360,6 +360,9 @@ html[data-tema='oscuro'] .fc-barra.escuchando { color: #fda4af; }
 html[data-tema='oscuro'] .fc-barra.hablando { color: #8ab8ff; }
 .fc-barra button { padding: 5px 12px; border-radius: 999px; border: 1px solid currentColor; background: transparent; color: inherit; font: inherit; font-size: 12px; font-weight: 700; cursor: pointer; }
 .fc-mic-pulso { display: grid; place-items: center; flex: 0 0 auto !important; width: 24px; height: 24px; border-radius: 50%; background: #e11d48; color: #fff; animation: fc-pulso 1.4s ease-in-out infinite; }
+/* Dar por terminada la conversación: la X solo la oculta */
+.fc-terminar { display: inline-flex; align-items: center; align-self: center; gap: 6px; min-height: 32px; padding: 4px 12px; border: 1px solid var(--fc-burbuja-borde); border-radius: 999px; background: transparent; color: var(--fc-suave); font: inherit; font-size: 12.5px; font-weight: 600; cursor: pointer; }
+.fc-terminar:hover { color: var(--fc-texto); }
 .fc-nota { margin: 0; padding: 0 4px; font-size: 12px; color: var(--fc-suave); }
 .fc-nota.error { color: #c2410c; }
 html[data-tema='oscuro'] .fc-nota.error { color: #ffa94d; }

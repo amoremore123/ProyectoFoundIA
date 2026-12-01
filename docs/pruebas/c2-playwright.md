@@ -201,3 +201,20 @@ omitidas y sin reintentos. Punto 11 del PDF «Sprint 4 · Cierre definitivo».
 
 Al terminar se revisaron los registros del QA: ningún choque de `uq_lecturas_chat`, ningún «Error inesperado» en Spring
 y ninguna respuesta `500` en Django. La prueba de H70 canceló sin enviar (0 filas en `restauraciones`).
+
+## Resultado del 30/11/2026: FINDI y ojito en las contraseñas
+
+**30 de 30 pruebas en verde en la primera corrida** (5,2 minutos, de 1:04 a. m. a 1:10 a. m.), sin fallas, sin pruebas
+omitidas y sin reintentos. Se repitió porque cambiaron FINDI, Iniciar sesión y Crear cuenta.
+
+- Código: `1dab6ff` (`dev/leonel`) más los cambios de FINDI y del ojito, que al correr la prueba todavía no tenían
+  commit. Desde `55c71fd`, `dev/leonel` solo cambió documentos y evidencias.
+- Servicios: proyecto de Compose aislado `foundia-qa-c2`, con una base nueva (36 tablas, 4 cuentas y 6 objetos al
+  empezar) y la web y el panel en contenedores. Se usó ese nombre, en vez de `foundia-qa`, para no borrar los datos del
+  QA anterior. El reenvío de correos estaba apagado. No se usó la base de la presentación.
+- Playwright 1.65.1 con Chrome, una prueba a la vez. Por archivo: `chat` 4, `cuenta` 3, `custodia` 2, `extras` 5,
+  `panel-y-perfil` 5, `publicacion` 3, `sprint4-avisos` 4 y `sprint4-difusion` 4.
+- Registros del QA al terminar: ningún choque de `uq_lecturas_chat`, ningún «Error inesperado» en Spring y ninguna
+  respuesta `500` en Django. La prueba de H70 canceló sin enviar (0 filas en `restauraciones`).
+- **Qué no cubre:** C2 usa los nuevos campos de contraseña, pero no tiene un recorrido para el historial de FINDI ni para
+  el ojito. Sus pruebas están en `docs/pruebas/sprint4-yajaira/findi-y-ojito/README.md`.

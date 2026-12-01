@@ -5,6 +5,7 @@
 //   - foundia-tema: el modo claro u oscuro. Preferencia: solo si la persona lo permite.
 //   - foundia-borrador-publicar (sessionStorage): lo escrito en Publicar. Esencial y temporal (H52).
 //   - foundia-embebido (sessionStorage): la página se abrió dentro de la app. Esencial y temporal (H73).
+//   - foundia-findi (sessionStorage): conversación con FINDI y si el chat estaba abierto, sin fotos. Esencial y temporal.
 //   - foundia-avisos-ocultos (sessionStorage): avisos destacados que cerraste. Preferencia temporal (H71).
 //   - foundia-origen y foundia-visitas (sessionStorage): campaña por la que llegaste. Temporal y sin datos personales (H67).
 export const CLAVE_CONSENTIMIENTO = 'foundia-almacenamiento';

@@ -5,6 +5,7 @@ import {
 } from '../utils/almacenamiento';
 import { CLAVE_BORRADOR } from '../utils/borradorPublicar';
 import { CLAVE_EMBEBIDO } from '../utils/embebido';
+import { CLAVE_FINDI } from '../utils/conversacionFindi';
 
 // Política de cookies y almacenamiento local: pública, se lee sin iniciar sesión.
 // Lo que dice esta página debe coincidir con lo que la web guarda (ver utils/almacenamiento.js).
@@ -14,6 +15,7 @@ const GUARDADO = [
   { nombre: CLAVE_CONSENTIMIENTO, para: 'Recordar la opción que elegiste en este aviso.', tipo: 'Esencial', dura: 'Hasta que la cambies o borres los datos del navegador.' },
   { nombre: CLAVE_BORRADOR, para: 'Recuperar lo que escribiste en Publicar si el navegador recarga la página (por ejemplo, al volver de la cámara).', tipo: 'Esencial', dura: 'Solo en esa pestaña; se borra al publicar o al cerrarla.' },
   { nombre: CLAVE_EMBEBIDO, para: 'Mostrar la página sin menú cuando la abres desde la app de FoundIA.', tipo: 'Esencial', dura: 'Solo dentro de la app o de esa pestaña.' },
+  { nombre: CLAVE_FINDI, para: 'Mantener tu conversación con FINDI si la página se recarga o pasas por Iniciar sesión. Las fotos no se guardan.', tipo: 'Esencial', dura: 'Solo en esa pestaña; se borra al terminar la conversación, cerrar sesión o cerrar la pestaña.' },
   { nombre: 'foundia-avisos-ocultos', para: 'No volver a mostrarte en esta pestaña los avisos destacados que cerraste.', tipo: 'Esencial', dura: 'Solo en esa pestaña; se borra al cerrarla.' },
   { nombre: 'foundia-origen y foundia-visitas', para: 'Si llegaste por el enlace de una campaña, contar tu visita una sola vez y saber si te registraste por ella. Usa un número al azar, no tus datos.', tipo: 'Esencial', dura: 'Solo en esa pestaña; se borra al cerrarla.' },
   { nombre: CLAVE_TEMA, para: 'Recordar si prefieres el modo claro u oscuro.', tipo: 'Preferencia', dura: 'Solo si eliges «Recordar mis preferencias».' },

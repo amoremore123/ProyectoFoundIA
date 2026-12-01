@@ -16,6 +16,7 @@ import { buscarObjetos, buscarPorFoto, getMisObjetos, interpretarConIA, listarCa
 import { archivoADataUrl, reducirFoto } from '../utils/fotos';
 import { ACCESOS_FINDI, SUGERENCIAS_INICIALES, adaptarInterpretacion, interpretar, responder, responderAcceso, saludoFindi } from '../utils/asistente';
 import { accionesValidas, ajustarATarjetaObjeto, datosPrellenado, tarjetasValidas } from '../utils/tarjetasFindi';
+import { borrarConversacion, duenoDe, guardarConversacion, leerConversacion, mensajesRecuperados, perteneceA } from '../utils/conversacionFindi';
 
 // Primer mensaje: saludo personalizado (hora del día y nombre si hay sesión) con los accesos rápidos
 const bienvenida = (nombre) => ({ id: 'bienvenida', de: 'bot', texto: saludoFindi(nombre), accesos: true });
@@ -52,7 +53,7 @@ const AVISO_VOZ = 'Para entender tu voz, tu navegador envía el audio a su servi
 // Chat flotante del asistente de búsqueda (disponible en todas las páginas del MainLayout)
 // Miniatura de la foto enviada a FINDI; si el navegador no puede mostrarla, un recuadro en su lugar
 function FotoEnviada({ src }) {
-  const [fallo, setFallo] = useState(false);
+  const [fallo, setFallo] = useState(!src);
   if (fallo) return <span className="fc-foto-enviada fc-foto-sin-vista"><Icono nombre="imagen" tamano={18} /> Foto adjunta</span>;
   return <img className="fc-foto-enviada" src={src} alt="Foto enviada para buscar" onError={() => setFallo(true)} />;
 }
@@ -63,7 +64,15 @@ export default function ChatAsistente() {
   const navigate = useNavigate();
   const location = useLocation();
   const [saludando, setSaludando] = useState(false);
-  const yaSaludo = useRef(false);
+  // Conversación de esta pestaña y de esta cuenta, si la había (ver utils/conversacionFindi.js)
+  const dueno = duenoDe(auth?.user);
+  const [recuperados] = useState(() => mensajesRecuperados(leerConversacion(dueno)));
+  const duenoActual = useRef(dueno);
+  // Cambia al terminar la conversación: una respuesta que llegue tarde ya no se agrega
+  const turno = useRef(0);
+  const [confirmandoFin, setConfirmandoFin] = useState(false);
+  const [terminada, setTerminada] = useState(false);
+  const yaSaludo = useRef(Boolean(recuperados));
   // Resultado reciente de la última consulta (coincidencia, sin resultados o acción lista)
   const [desenlace, setDesenlace] = useState(null);
   const [buscando, setBuscando] = useState(false);
@@ -74,10 +83,10 @@ export default function ChatAsistente() {
   const coincidenciasNuevas = notificaciones.filter((n) => !n.leida && n.tipo === 'COINCIDENCIA_NUEVA').length;
   const coincidenciasVistas = useRef(0);
   const [alertaNotificacion, setAlertaNotificacion] = useState(false);
-  const ultimaConsulta = useRef(null);
+  const ultimaConsulta = useRef([...(recuperados || [])].reverse().find((m) => m.consulta)?.consulta ?? null);
   const [enLinea, setEnLinea] = useState(() => typeof navigator === 'undefined' || navigator.onLine !== false);
   const nombreUsuario = auth?.user?.nombre || '';
-  const [mensajes, setMensajes] = useState(() => [bienvenida(nombreUsuario)]);
+  const [mensajes, setMensajes] = useState(() => recuperados || [bienvenida(nombreUsuario)]);
   // El saludo se dice en voz alta una sola vez (al abrir con la lectura activada o al activarla)
   const saludoLeido = useRef(false);
   const [texto, setTexto] = useState('');
@@ -85,7 +94,9 @@ export default function ChatAsistente() {
   const categoriasRef = useRef(null);
   const finRef = useRef(null);
   const inputRef = useRef(null);
-  const contador = useRef(0);
+  const contador = useRef(Math.max(0, ...(recuperados || []).map((m) => Number(m.id) || 0)));
+  // Si el chat vuelve abierto tras recargar, no se quita el foco de la página
+  const abiertoAlCargar = useRef(abierto);
   const abiertoRef = useRef(abierto);
   abiertoRef.current = abierto;
   const [leerRespuestas, setLeerRespuestas] = useState(false);
@@ -111,6 +122,7 @@ export default function ChatAsistente() {
 
   const agregar = (mensaje) => {
     const id = ++contador.current;
+    setTerminada(false);
     setMensajes((prev) => [...prev, { hora: horaActual(), ...mensaje, id }]);
     return id;
   };
@@ -124,6 +136,44 @@ export default function ChatAsistente() {
     }
     return id;
   };
+
+  const reiniciar = () => {
+    turno.current += 1;
+    mensajes.forEach((m) => { if (m.foto?.startsWith('blob:')) URL.revokeObjectURL?.(m.foto); });
+    ultimaConsulta.current = null;
+    setMensajes([bienvenida(nombreUsuario)]);
+    setTexto('');
+    setDictado(false);
+    setDesenlace(null);
+    setPresentandoId(null);
+    setAccionPendiente(null);
+    setBuscando(false);
+    setPensando(false);
+    voz.detener();
+    voz.callar();
+    borrarConversacion();
+  };
+
+  // La persona da por terminada la conversación: se borra y el chat queda listo para otra
+  const terminarConversacion = () => {
+    setConfirmandoFin(false);
+    reiniciar();
+    setTerminada(true);
+  };
+
+  // Guarda la conversación. Si cambia la cuenta o se cierra la sesión, se borra en vez de guardarse.
+  useEffect(() => {
+    const anterior = duenoActual.current;
+    duenoActual.current = dueno;
+    if (!perteneceA(anterior, dueno)) {
+      setConfirmandoFin(false);
+      reiniciar();
+      cerrar();
+      return;
+    }
+    guardarConversacion({ mensajes, dueno, abierto });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [mensajes, dueno, abierto]);
 
   // El chat permanece montado al cerrarlo: detener también las tareas de voz.
   useEffect(() => {
@@ -154,6 +204,8 @@ export default function ChatAsistente() {
   const preguntar = useCallback(async (pregunta, { repetir = false } = {}) => {
     const limpio = pregunta.trim();
     if (!limpio || pensando) return;
+    const esteTurno = turno.current;
+    const vigente = () => esteTurno === turno.current;
     setDesenlace(null);
     // Al reintentar no se repite el mensaje del usuario
     if (!repetir) agregar({ de: 'usuario', texto: limpio });
@@ -167,6 +219,7 @@ export default function ChatAsistente() {
       if (!categoriasRef.current) categoriasRef.current = lista(await listarCategorias());
       // El backend interpreta el mensaje; ante errores se usa el motor local de la web.
       const ia = await interpretarConIA(limpio).catch(() => null);
+      if (!vigente()) return;
       let consulta = adaptarInterpretacion(ia, categoriasRef.current);
       const local = interpretar(limpio, categoriasRef.current);
       // Estas acciones de la web aún no forman parte del vocabulario compartido de H45.
@@ -189,6 +242,7 @@ export default function ChatAsistente() {
           if (!repetir) agregar({ de: 'bot', texto: '¡Voy a revisar los reportes! 💙', aviso: true });
         }
         objetosPublicos = lista(await buscarObjetos({ q: '' }));
+        if (!vigente()) return;
       }
       const tarjetas = tarjetasIa.map((t) => (t.tipo === 'OBJETO' && t.datos?.id
         ? { ...t, objeto: objetosPublicos.find((o) => o.id === t.datos.id) }
@@ -196,6 +250,7 @@ export default function ChatAsistente() {
       const respuesta = intencion === 'mis_reportes'
         ? await responderMisReportes()
         : ajustarATarjetaObjeto(responder(limpio, { objetos: objetosPublicos, categorias: categoriasRef.current, consulta: elegida }), tarjetas);
+      if (!vigente()) return;
       if (intencion === 'buscar' && respuesta.consulta) ultimaConsulta.current = respuesta.consulta;
       // H45: se indica con transparencia si respondió la IA o el motor local de respaldo
       const fuente = consulta && ia?.fuente !== 'local' ? 'ia' : 'local';
@@ -204,6 +259,7 @@ export default function ChatAsistente() {
       setDesenlace(desenlaceDe({ ...respuesta, tarjetas }, { buscaba: intencion === 'buscar' }));
       if (leerRespuestas && abiertoRef.current) voz.leer(sinEmojis(respuesta.texto));
     } catch (e) {
+      if (!vigente()) return;
       agregar({
         de: 'bot',
         error: true,
@@ -211,7 +267,7 @@ export default function ChatAsistente() {
         texto: `No pude consultar las publicaciones (${mensajeError(e, 'error de conexión')}). Revisa que la API esté encendida e inténtalo de nuevo.`,
       });
     } finally {
-      setPensando(false);
+      if (vigente()) setPensando(false);
     }
   }, [pensando, leerRespuestas, voz.leer, auth?.token]);
 
@@ -235,6 +291,8 @@ export default function ChatAsistente() {
       agregar({ de: 'bot', error: true, texto: 'Elige una foto (JPEG o PNG) del objeto.' });
       return;
     }
+    const esteTurno = turno.current;
+    const vigente = () => esteTurno === turno.current;
     setDesenlace(null);
     setBuscando(true);
     setPensando(true);
@@ -243,12 +301,14 @@ export default function ChatAsistente() {
     // permiso de lectura vencido) y salía como imagen rota.
     let reducida = archivo;
     try { reducida = await reducirFoto(archivo, 1024); } catch { reducida = archivo; }
+    if (!vigente()) return;
     const vista = typeof URL.createObjectURL === 'function' ? URL.createObjectURL(reducida) : '';
     agregar({ de: 'usuario', texto: 'Busca objetos como este', foto: vista });
     const publicarConFoto = { texto: 'Publicar con esta foto', to: '/publicar', state: { fotoAdjunta: archivo } };
     try {
       if (!categoriasRef.current) categoriasRef.current = lista(await listarCategorias());
       const [datos, r] = await Promise.all([buscarObjetos({ q: '' }), buscarPorFoto(await archivoADataUrl(reducida))]);
+      if (!vigente()) return;
       const consulta = adaptarInterpretacion({
         intencion: 'buscar', tipoBuscado: '', categoria: r.categoria, ubicacion: '',
         palabras: r.palabras || [], colores: r.colores || [],
@@ -270,6 +330,7 @@ export default function ChatAsistente() {
       });
       setDesenlace(desenlaceDe(respuesta, { buscaba: true }));
     } catch (e) {
+      if (!vigente()) return;
       const limite = statusDe(e) === 429;
       agregar({
         de: 'bot',
@@ -280,7 +341,7 @@ export default function ChatAsistente() {
         acciones: [publicarConFoto],
       });
     } finally {
-      setPensando(false);
+      if (vigente()) setPensando(false);
     }
   };
 
@@ -294,7 +355,8 @@ export default function ChatAsistente() {
   }, [mensajes, pensando, abierto]);
 
   useEffect(() => {
-    if (abierto) inputRef.current?.focus();
+    if (abierto && !abiertoAlCargar.current) inputRef.current?.focus();
+    if (!abierto) abiertoAlCargar.current = false;
   }, [abierto]);
 
   // Si la persona inicia o cierra sesión antes de conversar, el saludo usa su nombre
@@ -608,7 +670,7 @@ export default function ChatAsistente() {
                     : <span className="fc-avatar-mini" aria-hidden="true"><img src={AVATAR_FINDI} alt="" /></span>)}
                   <div className="fc-columna">
                     <div className={`fc-burbuja${m.error ? ' error' : ''}${m.id === presentandoId ? ' presentando' : ''}`}>
-                      {m.foto && <FotoEnviada src={m.foto} />}
+                      {(m.foto || m.fotoNoGuardada) && <FotoEnviada src={m.foto} />}
                       <p>{m.texto}</p>
                       {m.reintentar && (
                         <button type="button" className="fc-reintentar" onClick={() => preguntar(m.reintentar, { repetir: true })} disabled={pensando}>
@@ -662,6 +724,12 @@ export default function ChatAsistente() {
             )}
             {voz.errorVoz && <p className="fc-nota error" role="alert">{voz.errorVoz}</p>}
             {leerRespuestas && voz.avisoLectura && <p className="fc-nota">{voz.avisoLectura}</p>}
+            {terminada && <p className="fc-nota" role="status">Conversación terminada. Puedes empezar otra cuando quieras.</p>}
+            {!soloBienvenida && (
+              <button type="button" className="fc-terminar" onClick={() => setConfirmandoFin(true)}>
+                <Icono nombre="check" tamano={14} /> Terminar conversación
+              </button>
+            )}
 
             <form className="fc-entrada" onSubmit={enviar}>
               <span className="fc-campo">
@@ -729,6 +797,14 @@ export default function ChatAsistente() {
         onCapturar={buscarConFoto}
         onCerrar={() => setCamaraAbierta(false)}
         onElegirArchivo={() => { setCamaraAbierta(false); entradaFotoChat.current?.click(); }}
+      />
+      <ConfirmarDialogo
+        abierto={confirmandoFin}
+        titulo="¿Terminar la conversación?"
+        mensaje="Se borrarán los mensajes de este chat y no podrás recuperarlos. Si solo quieres ocultarlo, usa la X: la conversación se conserva."
+        textoConfirmar="Sí, terminar"
+        onConfirmar={terminarConversacion}
+        onCancelar={() => setConfirmandoFin(false)}
       />
       <ConfirmarDialogo
         abierto={Boolean(accionPendiente)}

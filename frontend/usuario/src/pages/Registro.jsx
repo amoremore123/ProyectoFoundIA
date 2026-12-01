@@ -4,6 +4,7 @@ import { useAuth } from '../context/AuthContext';
 import AuthLayout from '../layouts/AuthLayout';
 import Logo from '../components/Logo';
 import Icono from '../components/Icono';
+import CampoPassword from '../components/CampoPassword';
 import TextoLegal from '../components/TextoLegal';
 import { getDocumentosLegales, mensajeError, statusDe } from '../services/api';
 import { REGLAS_PASSWORD, validarRegistro } from '../utils/validaciones';
@@ -127,6 +128,19 @@ export default function Registro() {
     </label>
   );
 
+  const campoPassword = (campo, etiqueta, ayudaBoton) => (
+    <CampoPassword
+      etiqueta={etiqueta}
+      ayudaBoton={ayudaBoton}
+      error={mostrar(campo) || ''}
+      value={form[campo]}
+      onChange={cambiar(campo)}
+      onBlur={salir(campo)}
+      autoComplete="new-password"
+      maxLength={72}
+    />
+  );
+
   return (
     <AuthLayout>
       <form className="auth-tarjeta" onSubmit={enviar} noValidate>
@@ -150,11 +164,7 @@ export default function Registro() {
           autoComplete: 'email',
           maxLength: 150,
         })}
-        {campoTexto('password', 'Contraseña', {
-          type: 'password',
-          autoComplete: 'new-password',
-          maxLength: 72,
-        })}
+        {campoPassword('password', 'Contraseña', 'Mostrar contraseña')}
 
         <ul className="reglas-password" aria-label="Requisitos de la contraseña">
           {REGLAS_PASSWORD.map((r) => (
@@ -164,11 +174,7 @@ export default function Registro() {
           ))}
         </ul>
 
-        {campoTexto('confirmar', 'Confirmar contraseña', {
-          type: 'password',
-          autoComplete: 'new-password',
-          maxLength: 72,
-        })}
+        {campoPassword('confirmar', 'Confirmar contraseña', 'Mostrar la confirmación')}
 
         <section className="legal" aria-labelledby="legal-titulo">
           <h2 id="legal-titulo" className="legal-titulo">Términos y privacidad</h2>
